@@ -1,0 +1,1 @@
+v29: Refined satellite-to-form handoff. During the seam sweep Earth moves right, satellite tilts 25deg, and form content fades in late. Previous scenes/assets preserved from v28.

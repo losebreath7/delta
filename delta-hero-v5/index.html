@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- saved from url=(0056)https://delta-technical-vision.losebreath0.chatgpt.site/ -->
+<html lang="ru"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07090c"><meta name="description" content="DELTA — датчики и оборудование для мониторинга транспорта. Интерактивная концепция."><title>DELTA — Контроль в каждой детали</title><link rel="stylesheet" href="assets/style.css"></head>
+<body><main><section class="hero" aria-labelledby="headline">
+<div class="copy"><h1 id="headline">КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1><p>Оборудование DELTA помогает отслеживать транспорт, контролировать ключевые показатели и управлять процессами с высокой точностью.</p><a class="button" href="#catalog" id="hero-catalog-link">каталог</a></div>
+<div class="visual" id="visual"><img class="solid-fallback" src="assets/car-solid.png" alt="Автомобиль анфас и механик, устанавливающий датчик"></div><canvas id="reveal-canvas" aria-label="Интерактивный рентген автомобиля: проведите курсором или пальцем" width="1074" height="966"></canvas></section></main>
+<script src="assets/reveal.js"></script>
+<script>document.getElementById('hero-catalog-link')?.addEventListener('click',function(event){event.preventDefault();window.parent.postMessage({type:'delta-open-catalog-from-hero'},window.location.origin);});</script>
+<script id="delta-hero-scroll-bridge">
+// Wheel and touch gestures inside an iframe do not bubble to the parent page.
+// Forward vertical gestures so the interactive image never traps scrolling.
+(function(){
+  function send(dy){
+    if(!Number.isFinite(dy)||dy===0)return;
+    window.parent.postMessage({type:'delta-hero-scroll',dy:dy},location.origin);
+  }
+  window.addEventListener('wheel',function(e){
+    if(e.ctrlKey)return; // leave browser zoom intact
+    e.preventDefault();
+    var factor=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
+    send(e.deltaY*factor);
+  },{passive:false,capture:true});
+  var lastY=null,lastX=null;
+  window.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1){lastY=null;return;}
+    lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;
+  },{passive:true,capture:true});
+  window.addEventListener('touchmove',function(e){
+    if(e.touches.length!==1||lastY===null)return;
+    var x=e.touches[0].clientX,y=e.touches[0].clientY;
+    var dx=x-lastX,dy=lastY-y;
+    lastX=x;lastY=y;
+    if(Math.abs(dy)<Math.abs(dx))return;
+    if(e.cancelable)e.preventDefault();
+    send(dy);
+  },{passive:false,capture:true});
+  window.addEventListener('touchend',function(){lastY=null;lastX=null;},{passive:true});
+  window.addEventListener('touchcancel',function(){lastY=null;lastX=null;},{passive:true});
+})();
+</script>
+</body></html>

@@ -1,0 +1,1 @@
+DELTA v23: hero reveal CPU mask paused offscreen and capped at ~30fps; footer WebGL renderer paused offscreen and ~30fps with 1.25 DPR; both iframes deferred until near viewport. Main orbit camera and source assets unchanged. Catalog remains gated by existing catalog.js. Browser FPS not independently benchmarked.

@@ -1,0 +1,23 @@
+DELTA visual-system pass — 23.10.2026
+
+CHANGED
+- index.html: linked delta-design-system.css last in the stylesheet sequence.
+- delta-design-system.css: unified core colors, typography hierarchy, spacing,
+  buttons, filters, product cards, dialogs, forms, map, footer and breakpoints.
+
+UNCHANGED
+- All JavaScript, 3D engine, map routes and scroll handling.
+- Product catalog data, basket mechanics, both form submit handlers.
+- Images, logos and existing sections.
+
+DESIGN NOTES
+- Main blue #5687F4; dark #05080E; dark surfaces #101B2D.
+- Exo reused from the existing bundle; brand SVGs and illustrated headings
+  remain unchanged.
+- Final CSS is a non-destructive override layer for easier rollback.
+
+TEST RECOMMENDATIONS
+- Preview by running a local HTTP server from this folder, not file://.
+- Check 390px, 768px, 1440px and 1920px; hover and reduced motion.
+- Check catalog dialogs, both forms, map, sticky hero and desktop scroll.
+- Live browser regression/performance checks were not available in this pass.

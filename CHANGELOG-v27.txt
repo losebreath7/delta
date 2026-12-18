@@ -1,0 +1,1 @@
+DELTA v27, based strictly on v25. Fixed trapped wheel/touch scroll in the embedded X-ray hero. The interactive reveal and catalog button remain operational. No v26 scroll changes have been carried over.

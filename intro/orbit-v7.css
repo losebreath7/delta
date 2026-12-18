@@ -1,0 +1,18 @@
+
+#delta-orbit-v7{height:520vh!important;min-height:520vh!important;position:relative!important;isolation:isolate;background:#06182d;z-index:1}
+#delta-orbit-v7 .ov7-sticky{position:sticky!important;top:0!important;width:100%;height:100vh!important;overflow:hidden;background:#092e53;isolation:isolate}
+#delta-orbit-v7 .ov7-sticky>*{position:absolute;pointer-events:none}
+#delta-orbit-v7 .ov7-ocean{inset:0;background:#092e53 url('../native/6a44eec1ed1af2c4c403e981_a44825c5ffe02b6cfe7c994f6b46794b_ocean%20(1).jpg') center/cover}
+#delta-orbit-v7 .ov7-roadworld{inset:-60%;transform-origin:center;will-change:transform,opacity}
+#delta-orbit-v7 .ov7-road{position:absolute;left:50%;top:-10%;width:clamp(110px,8.2vw,155px);height:120%;transform:translateX(-50%);background:#101215;box-shadow:-7px 0 #b8bec5,7px 0 #b8bec5,0 0 35px #0006}
+#delta-orbit-v7 .ov7-lines{position:absolute;inset:0 48.5%;background:repeating-linear-gradient(to bottom,#b9c1ca 0 55px,transparent 55px 180px)}
+#delta-orbit-v7 .ov7-truck{position:absolute;left:50%;top:50%;width:105px;height:290px;transform:translate(-50%,-50%);filter:drop-shadow(9px 10px 7px #0008)}
+#delta-orbit-v7 .ov7-tractor{position:absolute;width:100%;height:auto;left:0;top:28%;object-fit:contain}
+#delta-orbit-v7 .ov7-container{position:absolute;width:91%;height:auto;left:4.5%;top:0;object-fit:contain}
+#delta-orbit-v7 .ov7-haze{inset:-25%;opacity:0;background:radial-gradient(ellipse at 25% 42%,#ffffff 0 9%,#e7f0f6df 15%,transparent 38%),radial-gradient(ellipse at 76% 65%,#fff 0 8%,#e7f0f6db 17%,transparent 41%);filter:blur(28px);will-change:opacity,transform}
+#delta-orbit-v7 .ov7-space{inset:0;opacity:0;background:radial-gradient(ellipse at 50% 100%,#13335a,#020610 80%);will-change:opacity}
+#delta-orbit-v7 .ov7-earth{width:100%;height:100%;display:block}
+#delta-orbit-v7 .ov7-stars{position:absolute;inset:0;opacity:.55;background-image:radial-gradient(1px 1px at 20% 25%,#fff 99%,transparent),radial-gradient(1px 1px at 76% 62%,#fff 99%,transparent),radial-gradient(2px 2px at 40% 75%,#fff 99%,transparent);background-size:220px 170px,310px 290px,470px 330px}
+#delta-orbit-v7 .ov7-next{inset:0;background:white;clip-path:inset(0 100% 0 0);z-index:5;will-change:clip-path;overflow:hidden}
+#delta-orbit-v7 .ov7-satellite{left:0;top:50%;z-index:6;width:min(78vw,950px);height:auto;max-width:none;transform:translate(-150%,-50%) rotate(90deg);opacity:0;filter:drop-shadow(0 16px 18px #0005);will-change:transform,opacity}
+@media(max-width:767px){#delta-orbit-v7{height:440vh!important;min-height:440vh!important}#delta-orbit-v7 .ov7-satellite{width:125vw}}

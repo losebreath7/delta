@@ -1,0 +1,25 @@
+.delta-inquiry{position:relative;z-index:8;display:grid;grid-template-columns:42% minmax(0,1fr);gap:8%;padding:9rem var(--container--padding);background:#fff;color:#101419;font-family:Exo,Arial,sans-serif;isolation:isolate}
+.delta-inquiry *{box-sizing:border-box}
+.inquiry-kicker{display:flex;align-items:center;gap:1rem;font-size:1.2rem;line-height:1.4;letter-spacing:.08em;text-transform:uppercase;color:#627187;margin:0 0 2.8rem}
+.inquiry-kicker>span{width:.6rem;height:.6rem;border-radius:50%;background:#5687f4;flex:none}
+.delta-inquiry h2{font:750 5.2rem/1.06 Exo,Arial,sans-serif;letter-spacing:-.045em;text-transform:uppercase;margin:0;max-width:57rem}
+.inquiry-copy{font-size:1.8rem;line-height:1.5;color:#657084;max-width:36rem;margin:2.6rem 0 0}
+.inquiry-form{padding-top:.2rem;min-width:0;margin:0}
+.inquiry-fields{display:grid;grid-template-columns:1fr 1fr;gap:3.2rem 3rem}
+.inquiry-fields label{display:block;min-width:0;font-size:1.3rem;line-height:1.4;font-weight:500;color:#344155}
+.inquiry-fields label>span{font-weight:400;color:#8c95a3;font-size:1.15rem}
+.inquiry-fields input,.inquiry-fields textarea{display:block;width:100%;border:0;border-bottom:1px solid #cdd3dc;border-radius:0;outline:none;padding:1.4rem 0;background:transparent;color:#111b2b;font:400 1.7rem/1.45 Exo,Arial,sans-serif;box-shadow:none;transition:border-color .2s}
+.inquiry-fields input{height:5.6rem}
+.inquiry-fields textarea{min-height:8.4rem;resize:vertical}
+.inquiry-fields input::placeholder,.inquiry-fields textarea::placeholder{color:#949da9;opacity:1}
+.inquiry-fields input:focus,.inquiry-fields textarea:focus{border-bottom-color:#5687f4;box-shadow:0 1px 0 #5687f4}
+.inquiry-task{grid-column:1/-1}
+.inquiry-actions{display:flex;align-items:center;gap:2.4rem;margin-top:3.5rem}
+.inquiry-actions button{display:flex;align-items:center;justify-content:space-between;gap:3rem;border:0;border-radius:999px;padding:1.8rem 2.6rem;background:#5687f4;color:#fff;font:500 1.7rem/1.2 Exo,Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s}
+.inquiry-actions button:hover{background:#345fd0;transform:translateY(-2px)}
+.inquiry-actions button:focus-visible{outline:2px solid #0e2a57;outline-offset:4px}
+.inquiry-actions svg{width:2rem;height:2rem;stroke:currentColor;stroke-width:1.5;fill:none}
+.inquiry-note{font-size:1.1rem;line-height:1.5;color:#8a929f;margin:0;max-width:22rem}
+@media(max-width:1100px){.delta-inquiry{gap:6%;grid-template-columns:40% minmax(0,1fr)}.delta-inquiry h2{font-size:4.4rem}.inquiry-actions{gap:1.5rem}.inquiry-actions button{font-size:1.5rem;gap:1.7rem;padding:1.6rem 2rem}}
+@media(max-width:767px){.delta-inquiry{display:block;padding:5.6rem 2rem}.inquiry-kicker{font-size:1rem;margin-bottom:2rem}.delta-inquiry h2{font-size:3.6rem;line-height:1.06}.inquiry-copy{font-size:1.5rem;margin-top:2rem;max-width:31rem}.inquiry-form{margin-top:3.6rem;padding:0}.inquiry-fields{grid-template-columns:1fr;gap:2.2rem}.inquiry-task{grid-column:auto}.inquiry-fields label{font-size:1.25rem}.inquiry-fields input,.inquiry-fields textarea{font-size:1.6rem}.inquiry-actions{align-items:flex-start;flex-direction:column;gap:1.5rem;margin-top:2.8rem}.inquiry-actions button{width:100%;font-size:1.6rem;padding:1.7rem 2.2rem}.inquiry-note{font-size:1.1rem;max-width:none}.inquiry-note br{display:none}}
+@media(prefers-reduced-motion:reduce){.delta-inquiry *{transition:none!important}}

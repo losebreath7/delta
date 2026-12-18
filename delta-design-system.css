@@ -1,0 +1,215 @@
+/* DELTA / visual system v1. All functional modules remain unchanged.
+   Layered last to unify surfaces, type, controls and motion. */
+:root {
+  --delta-ink:#101a2a;
+  --delta-black:#05080e;
+  --delta-navy:#101b2d;
+  --delta-blue:#5687f4;
+  --delta-blue-hover:#3d70e6;
+  --delta-paper:#f3f6fb;
+  --delta-white:#fff;
+  --delta-muted:#63728a;
+  --delta-border:rgba(16,35,64,.16);
+  --delta-border-dark:rgba(183,207,255,.23);
+  --delta-pad:clamp(20px,3.65vw,72px);
+  --delta-radius:14px;
+  --delta-ease:cubic-bezier(.22,1,.36,1);
+  --delta-speed:320ms;
+}
+body {color:var(--delta-ink);background:var(--delta-white);font-family:Exo,Arial,sans-serif;}
+body :where(button,input,textarea,select){font-family:Exo,Arial,sans-serif;}
+/* Follow the existing display hierarchy without replacing image titles or SVG wordmarks. */
+.delta-intro{--blue:var(--delta-blue);--ink:var(--delta-ink);--pad:var(--delta-pad);--display:"Exo 2","Segoe UI",sans-serif;--text:"Exo 2","Segoe UI",sans-serif;}
+/* Keep the animated first-screen titles on their native metrics. */
+.delta-intro .who-title{letter-spacing:.01em;font-size:clamp(48px, 7.4vw, 128px);line-height:1;white-space:nowrap;max-width:100%;}
+.delta-intro .about-title{letter-spacing:-.03em;max-width:11em;line-height:.96;}
+.delta-intro .hero .lead{max-width:340px;color:#c5ced6;font-weight:300;font-size:13px;line-height:1.45;}
+.delta-intro .about{background:var(--delta-white);color:var(--delta-ink);}
+.delta-intro .about-col p{color:var(--delta-ink);}
+.delta-intro .stat-line{background:var(--delta-border);}
+.delta-intro .kicker{letter-spacing:.14em;}
+/* Action vocabulary: quiet line / strong primary, same curves and hover timing. */
+.delta-intro .btn,.catalog-filters button,.catalog-cart-open,.catalog-search input,
+.catalog-primary,.catalog-empty button,.inquiry-actions button,.coverage-find,
+#delta-footer .consultation-button,.intro-cert-dialog button {
+  border-radius:999px;
+  transition:background-color var(--delta-speed) var(--delta-ease),
+    border-color var(--delta-speed) var(--delta-ease),
+    color var(--delta-speed) var(--delta-ease),
+    transform var(--delta-speed) var(--delta-ease),
+    box-shadow var(--delta-speed) var(--delta-ease);
+}
+.delta-intro .btn:hover{transform:translateY(-2px);}
+.delta-intro .btn-fill{background:var(--delta-paper);border-color:var(--delta-paper);color:var(--delta-ink);}
+.delta-intro .btn-fill:hover{background:var(--delta-blue);border-color:var(--delta-blue);color:var(--delta-white);}
+.delta-intro .btn-line.dark{border-color:var(--delta-ink);color:var(--delta-ink);}
+.delta-intro .btn-line.dark:hover{background:var(--delta-ink);color:var(--delta-white);}
+/* Benefits and industry typesetting: stable scaling and common rhythm. */
+.home-service-main{--_color---primary:var(--delta-blue);}
+.home-service-item-title h3,.home-service-sub-title h3{color:inherit;font-weight:650;letter-spacing:-.04em;}
+.home-service-item-desc .txt,.delta-points{line-height:1.55;}
+.delta-number{color:var(--delta-muted);letter-spacing:.12em;font-weight:500;}
+.delta-points li:before{background:var(--delta-blue);}
+/* Product catalog: a cohesive engineering interface rather than store-like tiles. */
+.delta-catalog{background:var(--delta-navy);color:var(--delta-white);}
+.delta-catalog:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(5,8,14,.25),rgba(5,8,14,.08) 45%,rgba(5,8,14,.32));}
+.catalog-content{padding:clamp(76px,8vw,125px) var(--delta-pad) clamp(80px,8vw,120px);}
+.catalog-toolbar{gap:28px;margin-bottom:clamp(42px,6vw,76px);}
+.catalog-filters{gap:9px;}
+.catalog-filters button{font-size:1.5rem;min-height:3.9rem;padding:.8rem 1.7rem;
+ background:rgba(11,23,45,.45);color:#d6e2f5;border-color:var(--delta-border-dark);}
+.catalog-filters button[aria-pressed=true]{background:var(--delta-paper);border-color:var(--delta-paper);color:var(--delta-ink);}
+.catalog-filters button:hover{background:#dce7ff;color:var(--delta-ink);border-color:#dce7ff;}
+.catalog-search input,.catalog-cart-open{font-size:1.5rem;border-color:var(--delta-border-dark);background:rgba(11,23,45,.38);color:var(--delta-white);}
+.catalog-search input::placeholder{color:#c0cce0;}
+.catalog-search input:focus,.catalog-cart-open:hover{border-color:#91b0ff;background:rgba(60,104,190,.3);}
+.catalog-grid{column-gap:clamp(12px,2.25vw,36px);row-gap:clamp(20px,3vw,44px);}
+.catalog-card{position:relative;background:var(--delta-paper);color:var(--delta-ink);
+ border:1px solid rgba(190,205,229,.42);border-radius:var(--delta-radius);
+ padding:clamp(12px,1.3vw,20px);box-shadow:0 14px 34px rgba(0,9,24,.08);overflow:hidden;}
+.catalog-card:before{content:"";position:absolute;inset:0 0 auto;height:2px;
+ background:var(--delta-blue);opacity:0;transition:opacity var(--delta-speed) var(--delta-ease);pointer-events:none;}
+.catalog-card-image{height:clamp(125px,11vw,185px);margin-bottom:clamp(16px,1.6vw,23px);}
+.catalog-card-image img{max-width:100%;}
+.catalog-card h3{font-weight:650;font-size:clamp(1.6rem,1.2vw,1.95rem);line-height:1.2;letter-spacing:-.03em;}
+.catalog-card-description{color:#58677e;line-height:1.42;min-height:5.2rem;}
+.catalog-card-controls{gap:1rem;padding-top:clamp(18px,2.3vw,30px);}
+.catalog-round,.catalog-quantity{border-color:#b2bfd4;color:var(--delta-ink);}
+.catalog-round{transition:background var(--delta-speed),color var(--delta-speed),border-color var(--delta-speed);}
+.catalog-round:hover{border-color:var(--delta-blue);background:var(--delta-blue);color:#fff;}
+.catalog-quantity button:hover{color:var(--delta-blue-hover);}
+.catalog-round[data-add].is-added{background:var(--delta-blue);border-color:var(--delta-blue);}
+@media(hover:hover){.catalog-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(0,9,24,.22);border-color:rgba(118,159,241,.7)}.catalog-card:hover:before{opacity:1;}}
+/* Product and cart dialogs share the same quiet surfaces. */
+.catalog-dialog,.intro-cert-dialog{background:var(--delta-paper);color:var(--delta-ink);
+ border:1px solid rgba(186,207,241,.7);border-radius:18px;}
+.catalog-dialog::backdrop,.intro-cert-dialog::backdrop{background:rgba(3,9,20,.76);}
+.catalog-dialog-close,.catalog-round{display:inline-flex;align-items:center;justify-content:center;}
+.catalog-dialog-close{border-color:#bbc8da;color:var(--delta-ink);}
+.catalog-detail-specs div,.catalog-cart-row{border-bottom-color:var(--delta-border);}
+.catalog-detail-category,.catalog-detail-specs dt,.catalog-cart-row p{color:var(--delta-muted);}
+.catalog-primary,.intro-cert-dialog button{background:var(--delta-blue);color:#fff;}
+.catalog-primary:hover,.intro-cert-dialog button:hover{background:var(--delta-blue-hover);}
+.catalog-toast{background:var(--delta-navy);border-color:var(--delta-border-dark);}
+/* Partners and forms: shared light section surface and dividers. */
+.delta-partners-wrap,.delta-inquiry{background:var(--delta-white);color:var(--delta-ink);}
+.delta-partners-wrap{--_color---content--soft:var(--delta-muted);}
+.delta-partners-wrap .home-partners-label .txt,.delta-partners-wrap .home-partners-cate .txt{letter-spacing:.01em;}
+.delta-inquiry{padding:clamp(65px,7.5vw,120px) var(--delta-pad);gap:clamp(34px,6vw,90px);}
+.delta-inquiry h2{font-weight:750;letter-spacing:-.05em;line-height:1.06;}
+.inquiry-kicker{color:var(--delta-muted);letter-spacing:.14em;}
+.inquiry-kicker>span{background:var(--delta-blue);}
+.inquiry-copy{color:var(--delta-muted);line-height:1.55;}
+.inquiry-fields label{color:#384961;}
+.inquiry-fields input,.inquiry-fields textarea{border-bottom-color:#c4d0df;color:var(--delta-ink);}
+.inquiry-fields input:focus,.inquiry-fields textarea:focus{border-bottom-color:var(--delta-blue);box-shadow:0 1px 0 var(--delta-blue);}
+.inquiry-actions button{background:var(--delta-blue);min-height:50px;}
+.inquiry-actions button:hover{background:var(--delta-blue-hover);transform:translateY(-2px);}
+/* Map and footer together form the dark closing chapter. */
+.delta-coverage{background:var(--delta-black);padding:clamp(56px,5.5vw,90px) var(--delta-pad) clamp(50px,5vw,82px);}
+.coverage-heading h2{font-weight:750;letter-spacing:-.05em;}
+.coverage-eyebrow,.coverage-office-label{color:#98a9c5;}
+.coverage-office{border-top-color:var(--delta-border-dark);}
+.coverage-office address{color:#c6d3e5;}
+.coverage-find{border-color:var(--delta-border-dark);}
+.coverage-find:hover{background:var(--delta-paper);color:var(--delta-ink);}
+#delta-footer{background:var(--delta-black);padding-inline:var(--delta-pad);}
+#delta-footer .footer-content{border-bottom-color:var(--delta-border-dark);gap:clamp(22px,4vw,72px);}
+#delta-footer .section-title{color:#c5d4ec;font-weight:500;letter-spacing:.035em;}
+#delta-footer .contact-line{color:#f2f5fa;}
+#delta-footer .contact-line:hover{color:#91b0ff;}
+#delta-footer .consultation-button{min-height:38px;border-color:var(--delta-border-dark);padding:9px 14px;}
+#delta-footer .consultation-button:hover{background:var(--delta-paper);color:var(--delta-ink);}
+#delta-footer .privacy-note{color:#8495ae;}
+/* Predictable accessible focus treatment without changing click handlers. */
+:where(.delta-intro,.delta-catalog,.delta-inquiry,.delta-coverage,.delta-partners-wrap,#delta-footer)
+ :is(a,button,input,textarea):focus-visible{outline:2px solid var(--delta-blue);outline-offset:4px;}
+@media(max-width:1099px){.catalog-toolbar{gap:20px}.catalog-grid{column-gap:20px}.delta-inquiry{gap:5%;}}
+@media(max-width:767px){
+ :root{--delta-pad:20px;--delta-radius:12px;}
+ .delta-intro .hero .lead{line-height:1.55;}
+ .delta-intro .hero-actions{gap:10px;}
+ .catalog-content{padding:70px var(--delta-pad) 75px;}
+ .catalog-toolbar{margin-bottom:35px;}
+ .catalog-filters{gap:8px;}
+ .catalog-filters button{font-size:1.25rem;min-height:3.5rem;padding:7px 12px;}
+ .catalog-grid{gap:14px 12px;}
+ .catalog-card{padding:13px;}
+ .catalog-card-image{height:12.5rem;margin-bottom:15px;}
+ .catalog-card h3{font-size:1.55rem;}
+ .catalog-card-description{font-size:1.2rem;min-height:5rem;}
+ .catalog-card-controls{padding-top:18px;gap:6px;}
+ .catalog-round{height:3.2rem;width:3.2rem;}
+ .catalog-quantity{height:3.2rem;}
+ .catalog-dialog{border-radius:14px;}
+ .delta-inquiry{padding:65px var(--delta-pad);}
+ .delta-inquiry h2{font-size:clamp(30px,8.2vw,42px);}
+ .delta-coverage{padding:55px var(--delta-pad) 55px;}
+ .coverage-heading h2{font-size:clamp(30px,8vw,42px);}
+ #delta-footer{padding:0 var(--delta-pad) 20px;}
+ #delta-footer .footer-content{gap:25px;}
+}
+@media(prefers-reduced-motion:reduce){
+ .catalog-card,.catalog-card:before,.delta-intro .btn,.catalog-filters button,
+ .catalog-cart-open,.catalog-primary,.inquiry-actions button,.coverage-find,
+ #delta-footer .consultation-button{transition:none!important;}
+ .catalog-card:hover,.delta-intro .btn:hover,.inquiry-actions button:hover{transform:none!important;}
+}
+
+@media(max-width:700px){.delta-intro .who-title{white-space:normal;}}
+
+/* DELTA type v1.7. Exo 2 is the existing licensed project face used in the intro;
+   do not override vector logo artwork or SVG scene labels. */
+:root { --delta-type: "Exo 2", "Segoe UI", Arial, sans-serif; }
+:where(.home-service, .home-service-mb, .delta-catalog, .delta-partners-wrap, .delta-inquiry, .delta-coverage, #delta-footer, .catalog-dialog, .intro-cert-dialog) {
+  font-family: var(--delta-type) !important;
+}
+:where(.home-service, .home-service-mb, .delta-catalog, .delta-partners-wrap, .delta-inquiry, .delta-coverage, #delta-footer, .catalog-dialog, .intro-cert-dialog)
+:is(h1,h2,h3,h4,p,a,button,input,textarea,select,label,output,address,small,strong,dt,dd,.txt,.heading,.delta-number,.inquiry-note,.catalog-card-description,.catalog-detail-specs,.catalog-cart-total,.contact-line,.section-title) {
+  font-family: var(--delta-type) !important;
+}
+.home-service .home-service-item-title h3,
+.home-service .home-service-sub-title h3,
+.delta-catalog .catalog-card h3,
+.delta-inquiry h2, .delta-coverage .coverage-heading h2,
+#delta-footer .section-title {
+  font-family:var(--delta-type) !important;
+}
+/* This title used to be a raster PNG masquerading as an h2 at font-size:0.
+   Its real text now uses the same Exo 2 family and line reveal as other h2s. */
+.home-service .delta-benefits-heading,
+.home-service-mb .home-service-mb-title .delta-benefits-heading {
+  background: none !important;
+  width: min(48rem, 100%) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font: 900 clamp(2.5rem, 3.1vw, 4.6rem)/1.04 var(--delta-type) !important;
+  letter-spacing: -.045em !important;
+  color: inherit;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.home-service .delta-benefits-heading .split-line-p {
+  background-image: linear-gradient(90deg, var(--color-final) 0%, var(--color-final) 30%, #5687F4 40%, transparent 50%, transparent 60%, transparent 100%);
+}
+.delta-scroll-wipe {
+  --delta-reveal: 30;
+  color: transparent !important;
+  background-image: linear-gradient(90deg, var(--delta-final) 0%, var(--delta-final) 30%, #5687F4 40%, transparent 50%, transparent 60%, transparent 100%) !important;
+  background-size: 350% 100% !important;
+  background-position-x: calc((100 - var(--delta-reveal)) * 1%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+@media(max-width:767px) {
+  .home-service .delta-benefits-heading,
+  .home-service-mb .home-service-mb-title .delta-benefits-heading {
+    width: min(28rem, 100%) !important;
+    font-size: clamp(2.35rem, 7vw, 3.7rem) !important;
+    line-height: 1.06 !important;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .delta-scroll-wipe { background: none !important; color: var(--delta-final) !important; }
+}

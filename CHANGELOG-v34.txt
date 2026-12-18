@@ -1,0 +1,2 @@
+v34 — instant content reveal behind satellite
+Based on v33. Removed opacity fade from the content after the satellite. The silhouette clip-path remains the sole reveal mechanism. No changes to satellite/planet motion or mask geometry.

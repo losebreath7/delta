@@ -1,0 +1,1 @@
+DELTA v25: Added full-viewport muted looping autoplay MP4 section between Partners and Kazakhstan Coverage. Playback gated by IntersectionObserver to avoid offscreen decoding. All other files unchanged from v24.

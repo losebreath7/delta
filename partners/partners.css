@@ -1,0 +1,21 @@
+.delta-partners-wrap{background:#fff;color:#111;z-index:7;isolation:isolate;--border--size:1px;--_color---content--soft:#555}
+.delta-partners-wrap .home-partners{padding-bottom:14.6rem;margin:0}
+.delta-partners-wrap .home-partners-label .txt,.delta-partners-wrap .home-partners-cate .txt{font:500 1.6rem/1.3 Exo,Arial,sans-serif}
+.delta-partners-wrap .home-partners-cate .txt{text-transform:uppercase}
+.delta-partners-wrap .home-partners-item-inner{overflow:hidden}
+.delta-partners-wrap .home-partners-item-thumb{grid-area:1/1/2/2;place-self:center;width:17rem;max-width:72%;height:7rem;pointer-events:none}
+.delta-partners-wrap .home-partners-item-thumb img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(var(--partner-logo-scale,1));filter:grayscale(1) brightness(0);transition:filter .3s}
+.delta-partners-wrap .home-partners-item-thumb.is-hover img{filter:none}
+.delta-partners-wrap [data-monochrome] .home-partners-item-thumb.is-hover img{filter:brightness(0)}
+.delta-partners-wrap .home-partners-item.is-empty{pointer-events:none}
+.delta-partners-wrap .home-partners-item:focus-visible{outline:2px solid #5687f4;outline-offset:-3px}
+.delta-partners-wrap .home-partners-item:focus-visible .home-partners-item-inner{background:#f4f4f4}
+.delta-partners-wrap .home-partners-item:focus-visible .home-partners-item-thumb{opacity:0}
+.delta-partners-wrap .home-partners-item:focus-visible .home-partners-item-thumb.is-hover{opacity:1}
+@media(max-width:767px){.delta-partners-wrap .home-partners{padding-top:6.4rem;padding-bottom:6.4rem}.delta-partners-wrap .home-partners-item-thumb{width:12rem;height:5rem}.delta-partners-wrap .home-partners-label .txt,.delta-partners-wrap .home-partners-cate .txt{font-size:1.4rem}.delta-header nav{gap:.8rem}.delta-header button{font-size:.85rem}.delta-header img{width:7rem}}
+@media(prefers-reduced-motion:reduce){.delta-partners-wrap .home-partners-item-thumb,.delta-partners-wrap .home-partners-item-inner{transition:none}}
+.delta-partners-wrap .home-partners-item-thumb{mix-blend-mode:multiply}
+.delta-partners-wrap .home-partners-item-thumb img{filter:grayscale(1)}
+.delta-partners-wrap .home-partners-item-thumb.is-hover img{filter:none}
+.delta-partners-wrap [data-monochrome] .home-partners-item-thumb img{filter:brightness(0)}
+.delta-partners-wrap .home-partners-item.is-empty:not([data-partners-placeholder]){display:none}
