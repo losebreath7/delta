@@ -99,6 +99,7 @@ if(section){
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
+   if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
     failed=true;clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
@@ -106,12 +107,12 @@ if(section){
    }
   });
   frame.addEventListener('load',()=>{
-   enhanced=false;painted=null;
+   enhanced=false;painted=null;stage.classList.remove('has-space-planet');
    try {
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=4',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=5',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
@@ -120,3 +121,4 @@ if(section){
   requestAnimationFrame(update);
  }else{stage.classList.add('is-fallback');}
 }
+

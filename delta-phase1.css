@@ -43,3 +43,6 @@
 .delta-center-grab-zone.delta-looking{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .delta-center-grab-hint{position:absolute;right:clamp(16px,4vw,64px);bottom:clamp(18px,5vh,48px);color:#eaf4ff;background:#0a1828cf;border:1px solid #a1c8ec50;border-radius:20px;padding:8px 13px;font:500 13px/1.2 Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s ease}
 @media (hover:hover) and (pointer:fine){.delta-center-grab-zone.is-available .delta-center-grab-hint{opacity:1}.delta-center-grab-zone.delta-looking .delta-center-grab-hint{opacity:0}}
+
+
+.delta-center-stage.has-space-planet .delta-center-earth{display:none}
