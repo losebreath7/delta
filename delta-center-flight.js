@@ -113,48 +113,70 @@
    }`;
   eyePortal.needsUpdate=true;
  }
- // Build tapered, irregular upper and lower lash ribbons on the existing head
- // rig, so they follow the employee's face and lids rather than floating in 2D.
+ // Resolve roots on the imported face surface itself. Each root starts just
+ // inside the skin, which prevents disconnected stubs in the extreme close-up.
+ let faceGeo;
+ S.traverse(o=>{if(o.material?.userData?.rigKey==='true')faceGeo=o.geometry;});
  const headRig=rigs.get(3),headsetGroup=headRig?.headset;
  const lashMesh=headsetGroup?.children.find(o=>o.geometry?.getAttribute('drop'));
- if(lashMesh){
+ if(lashMesh&&faceGeo?.index){
+  const vertices=faceGeo.attributes.position, indices=faceGeo.index;
+  const eyeTriangles=[],result=new T.Vector3(),ray=new T.Ray(new T.Vector3(),new T.Vector3(0,0,1));
+  for(let i=0;i<indices.count;i+=3){
+   const f=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(vertices,indices.getX(i+j)));
+   if(f.some(p=>Math.abs(p.x)>.015&&Math.abs(p.x)<.051&&p.y>1.393&&p.y<1.409&&p.z<-.100)){
+    eyeTriangles.push({f,x0:Math.min(...f.map(v=>v.x)),x1:Math.max(...f.map(v=>v.x)),y0:Math.min(...f.map(v=>v.y)),y1:Math.max(...f.map(v=>v.y))});
+   }
+  }
+  function rootDepth(x,y){
+   ray.origin.set(x,y,-.134);
+   let z=Infinity;
+   for(const a of eyeTriangles)if(x>=a.x0&&x<=a.x1&&y>=a.y0&&y<=a.y1&&ray.intersectTriangle(...a.f,false,result)){
+    z=Math.min(z,result.z);
+   }
+   return z;
+  }
   const pos=[],weights=[],color=[],idx=[];
   const random=i=>{const t=Math.sin(i*139.17+41.83)*43758.5453;return t-Math.floor(t);};
   for(const side of [-1,1])for(const upper of [true,false]){
-   const count=upper?65:29;
+   const count=upper?48:19;
    for(let i=0;i<count;i++){
     const seed=i+117*side+(upper?0:251);
-    const u=((i+.16+.68*random(seed))/count)*2-1;
+    const u=((i+.14+.73*random(seed))/count)*2-1;
     const arc=Math.max(0,1-u*u),full=Math.sqrt(arc);
-    const rootX=.033+(upper?.0128:.0123)*u;
-    const rootY=1.40032+(upper?.00383:-.00367)*arc+(upper?.00018:-.00032)+.00037*u+.00020*random(seed+29);
-    const rootZ=-.11388+.00423*u*u+.00058*u+(upper?0:.00056);
-    const len=(upper?.00131+.00257*full:.00061+.00113*full)*(.53+.58*random(seed+13));
-    const sweep=(.19+.65*u+.33*(random(seed+19)-.5))*(upper?1:.78);
-    const rootWidth=(upper?.000072:.000057)*(.53+.68*random(seed+53));
-    const light=.019+.026*random(seed+4),start=pos.length/3,segments=6;
+    const rootX=side*(.033+(upper?.0119:.0099)*u);
+    const rootY=1.40026+(upper?.00360:-.00355)*arc-(upper?0:.00072*(1-arc))+.00037*u+.00017*(random(seed+29)-.5);
+    const z=rootDepth(rootX,rootY);
+    if(!Number.isFinite(z))continue;
+    const rootZ=z+.00027;
+    const len=(upper?.00063+.00159*full:.00031+.00084*full)*(.53+.63*random(seed+13));
+    const sweep=(.20+.68*u+.38*(random(seed+19)-.5))*(upper?1:.76);
+    const rootWidth=(upper?.000040:.000034)*(.66+.59*random(seed+53));
+    const light=.014+.018*random(seed+4),start=pos.length/3,segments=7;
     for(let j=0;j<=segments;j++){
-     const t=j/segments, width=rootWidth*(1.-.94*Math.pow(t,.92));
-     const px=rootX+len*sweep*(.26*t+1.00*t*t);
-     const py=rootY+(upper?1:-1)*len*(.16*t+.81*t*t);
-     const pz=rootZ-len*(1.12*t-.40*t*t);
+     const t=j/segments,width=rootWidth*(1.-.94*Math.pow(t,.98));
+     const px=rootX+side*len*sweep*(.29*t+.94*t*t);
+     const py=rootY+(upper?1:-1)*len*(.09*t+.79*t*t);
+     const pz=rootZ-len*(1.55*t-.65*t*t);
      for(const edge of [-1,1]){
-      pos.push(side*(px+edge*width),py+edge*width*.17,pz+edge*width*.29);
+      pos.push(px+edge*width,py+edge*width*.17,pz+edge*width*.18);
       weights.push((upper?-.0058:.00085)*arc);
-      color.push(light*1.08,light*.80,light*.67);
+      color.push(light*1.08,light*.74,light*.58);
      }
      if(j){let b=start+j*2;idx.push(b-2,b-1,b,b-1,b+1,b);}
     }
    }
   }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  geo.setAttribute('drop',new T.Float32BufferAttribute(weights,1));
-  geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.setIndex(idx);
-  lashMesh.geometry=geo;
-  lashMesh.material.color.setHex(0xffffff);lashMesh.material.vertexColors=true;
-  lashMesh.material.opacity=.86;lashMesh.material.needsUpdate=true;
-  lashMesh.name='delta-natural-eyelashes';
+  if(pos.length){
+   const geo=new T.BufferGeometry();
+   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+   geo.setAttribute('drop',new T.Float32BufferAttribute(weights,1));
+   geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.setIndex(idx);
+   lashMesh.geometry=geo;
+   lashMesh.material.color.setHex(0xffffff);lashMesh.material.vertexColors=true;
+   lashMesh.material.opacity=.83;lashMesh.material.needsUpdate=true;
+   lashMesh.name='delta-natural-eyelashes';
+  }
  }
  // Sculpt lighting at the lid margin and eye socket without replacing skin texture.
  S.traverse(obj=>{
@@ -241,99 +263,136 @@
  }
  let evaluatePose=track(C.aspect),poseAspect=C.aspect,velocity=0,lastPainted=-1,lastPosted=0;
  function poseAt(x){if(poseAspect!==C.aspect){poseAspect=C.aspect;evaluatePose=track(poseAspect)}return evaluatePose(x)}
- // Bake seamless spherical terrain once, during the pupil transition.
+ // Blue Marble true-color surface, with a higher-resolution tile over the Caspian.
+ // All textures are local; no map API, requests during the descent, or key required.
  let worldBody=null,planetSignal=false;
+ if(blank){blank.transparent=false;blank.depthWrite=false;blank.needsUpdate=true;}
+ if(starsMat?.vertexShader){
+  starsMat.vertexShader=starsMat.vertexShader.replace('gl_Position=projectionMatrix*p;', 'gl_Position=projectionMatrix*p; if(p.z<0.)gl_Position.z=.999997*gl_Position.w;');
+  starsMat.needsUpdate=true;
+ }
+ const earthHome=new URL('assets/delta-earth/',location.href);
+ const globeFrame=(lat,lon,roll)=>{
+  const a=lat*Math.PI/180,b=lon*Math.PI/180;
+  const n=new T.Vector3(Math.cos(a)*Math.cos(b),Math.sin(a),-Math.cos(a)*Math.sin(b));
+  const e=new T.Vector3(-Math.sin(b),0,-Math.cos(b));
+  const up=new T.Vector3().crossVectors(n,e);
+  const orient=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(e,up,n)).invert();
+  return orient.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),roll));
+ };
+ const coast=globeFrame(43.65,51.15,0),wideGlobe=globeFrame(23,26,-.13);
+ const coastNormal=new T.Vector3(0,0,1).applyQuaternion(coast.clone().invert());
  function makeWorld(){
-  const W=512,H=256,pixels=new Uint8Array(W*H*4);
-  const hash=(x,y,z)=>{
-   let h=Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(z,83492791);
-   h=Math.imul(h^(h>>>16),0x7feb352d);return ((h^(h>>>15))>>>0)/4294967295;
-  };
-  const noise=(x,y,z)=>{
-   const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z);
-   let u=x-a,v=y-b,w=z-c;u=u*u*(3-2*u);v=v*v*(3-2*v);w=w*w*(3-2*w);
-   const p=(j,k)=>hash(a,b+j,c+k)*(1-u)+hash(a+1,b+j,c+k)*u;
-   return ((1-v)*p(0,0)+v*p(1,0))*(1-w)+((1-v)*p(0,1)+v*p(1,1))*w;
-  };
-  const fb=(x,y,z,a,b,c)=>{
-   let n=0,v=.56;
-   for(let i=0;i<5;i++){n+=v*noise(x+a,y+b,z+c);x*=2.02;y*=2.02;z*=2.02;v*=.5;}
-   return n;
-  };
-  const lon=Array.from({length:W},(_,i)=>[Math.cos((i+.5)*Math.PI*2/W),Math.sin((i+.5)*Math.PI*2/W)]);
-  for(let j=0,k=0;j<H;j++){
-   const lat=Math.PI*((j+.5)/H-.5),y=Math.sin(lat),r=Math.cos(lat);
-   for(let i=0;i<W;i++){
-    const [cx,cz]=lon[i],x=cx*r,z=cz*r;
-    const warp=noise(x*6+31,y*6+22,z*6+17)-.5;
-    const height=fb(x*3.1+warp*.56,y*3.1+warp*.38,z*3.1,9,21,34);
-    const climate=fb(x*8,y*8,z*8,22,47,5);
-    const bands=fb(x*7+warp*1.1,y*10,z*7,8,2,63)*.8+Math.sin(y*26+warp*3)*.07;
-    pixels[k++]=Math.round(255*clamp01(height));
-    pixels[k++]=Math.round(255*clamp01(climate));
-    pixels[k++]=Math.round(255*clamp01(bands*3.8-.93));
-    pixels[k++]=255;
-   }
+  const blank=new T.DataTexture(new Uint8Array([9,30,51,255]),1,1);
+  blank.needsUpdate=true;
+  const maps={surface:{value:blank},tile:{value:blank},clouds:{value:blank}};
+  const loaded={surface:false,tile:false,clouds:false};
+  const u={...maps,detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
+  const loader=new T.TextureLoader();
+  for(const name of Object.keys(loaded)){
+   const file=name==='tile'?'caspian':name;
+   loader.load(new URL(file+'.webp',earthHome).href, tex=>{
+    const limit=R.capabilities.maxTextureSize;
+    if(tex.image.width>limit){
+     const cv=document.createElement('canvas');cv.width=limit;cv.height=Math.round(tex.image.height*limit/tex.image.width);
+     cv.getContext('2d').drawImage(tex.image,0,0,cv.width,cv.height);tex.image=cv;
+    }
+    tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+    tex.wrapS=name==='tile'?T.ClampToEdgeWrapping:T.RepeatWrapping;
+    tex.needsUpdate=true;maps[name].value=tex;loaded[name]=true;
+   },undefined,()=>{document.documentElement.dataset['deltaEarth'+name]='unavailable';});
   }
-  const map=new T.DataTexture(pixels,W,H);
-  map.needsUpdate=true;map.wrapS=T.RepeatWrapping;map.magFilter=map.minFilter=T.LinearFilter;
-  const opacity={value:0},sun={value:new T.Vector3(-.69,.43,.57).normalize()},drift={value:0};
   const vertex=`
-   varying vec2 uv0;varying vec3 n0,v0;varying float lat0;
-   void main(){uv0=uv;lat0=normalize(position).y;vec4 p=modelViewMatrix*vec4(position,1.);n0=normalMatrix*normal;v0=-p.xyz;gl_Position=projectionMatrix*p;}
+   varying vec2 uv0;varying vec3 n0,v0;
+   void main(){uv0=uv;vec4 p=modelViewMatrix*vec4(position,1.);n0=normalMatrix*normal;v0=-p.xyz;gl_Position=projectionMatrix*p;}
   `;
-  const rock=new T.ShaderMaterial({uniforms:{map0:{value:map},opacity,sun,drift},vertexShader:vertex,fragmentShader:`
-   varying vec2 uv0;varying vec3 n0,v0;varying float lat0;
-   uniform sampler2D map0;uniform vec3 sun;uniform float opacity,drift;
+  const rock=new T.ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:`
+   varying vec2 uv0;varying vec3 n0,v0;
+   uniform sampler2D surface,tile,clouds;
+   uniform vec3 light;
+   uniform float detail,cloudDepth,groundHaze;
    void main(){
-    vec3 n=normalize(n0),v=normalize(v0);vec3 d=texture2D(map0,uv0).rgb;
-    float land=smoothstep(.455,.505,d.r),hill=smoothstep(.52,.73,d.r);
-    vec3 sea=mix(vec3(.026,.096,.17),vec3(.07,.22,.26),smoothstep(.35,.47,d.r));
-    vec3 ground=mix(vec3(.28,.29,.21),vec3(.57,.47,.33),smoothstep(.32,.68,d.g));
-    ground=mix(ground,vec3(.61,.60,.54),hill*.46);
-    float ice=smoothstep(.79,.99,abs(lat0)+(d.g-.5)*.11+.10*hill);
-    vec3 base=mix(mix(sea,ground,land),vec3(.69,.75,.77),ice*.92);
-    vec2 cloudUV=uv0+vec2(drift,0.);
-    float clouds=smoothstep(.54,.91,texture2D(map0,cloudUV).b)*.66;
-    float shade=smoothstep(.55,.93,texture2D(map0,cloudUV+vec2(.006,-.003)).b);
-    base=mix(base*(1.-shade*.23),vec3(.74,.82,.87),clouds);
-    float day=dot(n,sun),lit=smoothstep(-.05,.14,day)*(.20+.80*pow(max(day,0.),.72));
-    float spec=pow(max(0.,dot(n,normalize(sun+v))),48.)*(1.-land)*(1.-clouds);
-    float rim=pow(1.-max(0.,dot(n,v)),4.)*smoothstep(-.12,.36,day);
-    vec3 col=base*(.035+lit)+spec*vec3(.45,.61,.72)*.43+rim*vec3(.11,.29,.43)*.45;
-    gl_FragColor=vec4(col,opacity);
-   }`,transparent:true,depthWrite:false,toneMapped:false});
-  const air=new T.ShaderMaterial({uniforms:{opacity,sun},vertexShader:vertex,fragmentShader:`
+    vec3 n=normalize(n0),v=normalize(v0);
+    vec3 globe=texture2D(surface,uv0).rgb;
+    // Tile bounds from the original equirectangular image: 37–65 E and 34–54 N.
+    vec2 area=(uv0-vec2(217./360.,124./180.))/vec2(28./360.,20./180.);
+    float edge=min(min(area.x,1.-area.x),min(area.y,1.-area.y));
+    if(edge>0. && detail>0.)globe=mix(globe,texture2D(tile,area).rgb,detail*smoothstep(.005,.145,edge));
+    float day=dot(n,light), lit=smoothstep(-.13,.37,day);
+    float diffuse=.57+.44*pow(max(day,0.),.65);
+    vec3 alb=pow(max(globe,vec3(.001)),vec3(1.09));
+    float ocean=(1.-smoothstep(.06,.20,globe.r))*smoothstep(.009,.17,globe.b-globe.r);
+    float water=pow(max(0.,dot(n,normalize(light+v))),56.)*ocean*.14;
+    if(cloudDepth>.001){
+     float cover=smoothstep(.20,.79,texture2D(clouds,uv0+vec2(.008,-.009)).r);
+     float shade=smoothstep(.23,.71,texture2D(clouds,uv0+vec2(.011,-.011)).r);
+     alb=mix(alb*(1.-shade*.16*cloudDepth),vec3(.87,.91,.94),cover*cloudDepth*.75);
+     water*=1.-cover*.83;
+    }
+    vec3 col=alb*(.093+lit*diffuse)+water*vec3(.82,.91,1.);
+    float rim=pow(1.-clamp(dot(n,v),0.,1.),3.8);
+    col+=vec3(.07,.20,.43)*rim*(.17+.54*lit);
+    col=mix(col,vec3(.28,.43,.57),groundHaze*.12);
+    gl_FragColor=vec4(col,1.);
+   }`,toneMapped:false});
+  const air=new T.ShaderMaterial({uniforms:{light:u.light,strength:{value:1}},vertexShader:vertex,fragmentShader:`
    varying vec3 n0,v0;
-   uniform vec3 sun;uniform float opacity;
+   uniform vec3 light;uniform float strength;
    void main(){
-    vec3 n=normalize(n0),v=normalize(v0);float grazing=abs(dot(n,v)),day=dot(n,sun);
-    float rim=smoothstep(.02,.18,grazing)*(1.-smoothstep(.22,.40,grazing));
-    float strength=rim*mix(.14,.80,smoothstep(-.28,.53,day));
-    vec3 color=mix(vec3(.23,.44,.77),vec3(.39,.67,.91),smoothstep(-.2,.7,day));
-    gl_FragColor=vec4(color,strength*opacity*.47);
+    vec3 n=normalize(n0),v=normalize(v0);
+    float g=abs(dot(n,v)), daylight=smoothstep(-.33,.58,dot(n,light));
+    float rim=smoothstep(.013,.18,g)*(1.-smoothstep(.195,.31,g));
+    gl_FragColor=vec4(vec3(.20,.45,.90),strength*rim*(.14+.45*daylight));
    }`,side:T.BackSide,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending});
-  const detail=C.aspect<.8?36:56;
-  const geo=new T.SphereGeometry(1,detail,Math.ceil(detail*.58));
+  const geo=new T.SphereGeometry(1,96,64);
   const body=new T.Mesh(geo,rock),halo=new T.Mesh(geo,air),group=new T.Group();
   body.name='delta-world-sphere';halo.name='delta-world-atmosphere';
-  body.renderOrder=10;halo.renderOrder=11;halo.scale.setScalar(1.031);
+  halo.renderOrder=11;halo.scale.setScalar(1.019);
   group.add(body,halo);lens.add(group);if(lens.parent!==sky)sky.add(lens);
+  const pin=new T.Mesh(new T.RingGeometry(.69,1.,48),new T.MeshBasicMaterial({color:0xe9fbff,toneMapped:false}));
+  pin.name='delta-caspian-point';pin.renderOrder=12;group.add(pin);pin.visible=false;
   group.visible=false;
-  return {group,body,opacity,drift};
+  return {group,body,halo,pin,u,loaded};
+ }
+ // Smooth monotonic interpolation in log-altitude keeps the descent continuous
+ // and gives the full globe a readable beat before the last push to the coast.
+ const approachKeys=[[0,95],[.18,26],[.41,4.0],[.54,2.4],[.68,.78],[.82,.235],[.93,.077],[1,.048]];
+ function orbitalAltitude(t){
+  let i=0;while(i<approachKeys.length-2&&t>approachKeys[i+1][0])i++;
+  const [a,y]=approachKeys[i],[b,z]=approachKeys[i+1];
+  const slope=k=>{
+   if(k<=0||k>=approachKeys.length-1)return 0;
+   const [a,y]=approachKeys[k-1],[b,z]=approachKeys[k],[c,w]=approachKeys[k+1];
+   const p=Math.log(z/y)/(b-a),q=Math.log(w/z)/(c-b);
+   return p*q>0?2*p*q/(p+q):0;
+  };
+  const f=segment(t,a,b),f2=f*f,f3=f*f*f;
+  return Math.exp((2*f3-3*f2+1)*Math.log(y)+(f3-2*f2+f)*(b-a)*slope(i)+(-2*f3+3*f2)*Math.log(z)+(f3-f2)*(b-a)*slope(i+1));
  }
  function planetAt(x){
-  if(x>.72&&!worldBody)worldBody=makeWorld();
+  if(x>.38&&!worldBody)worldBody=makeWorld();
   if(!worldBody)return;
+  const {group,body,halo,pin,u,loaded}=worldBody;
+  if(!loaded.surface){group.visible=false;return;}
   if(!planetSignal){planetSignal=true;parent.postMessage({type:'delta-center-planet-ready'},location.origin);}
-  const emerge=smooth((x-.875)/.092);
-  const travel=smooth((x-.88)/.12);
-  const portrait=C.aspect<.8;
-  worldBody.group.visible=emerge>.002;
-  worldBody.opacity.value=emerge;
-  worldBody.drift.value=.008*travel;
-  worldBody.group.position.set((portrait?.38:.75)*(1-travel*.70),-.15+.11*travel,-13.1+(portrait?8.35:9.55)*travel);
-  worldBody.body.rotation.set(.16,.62+.41*travel,-.20);
+  const t=segment(x,.855,.996),portrait=C.aspect<.8;
+  const alt=orbitalAltitude(t)*(portrait?1+.66*Math.sin(Math.PI*t)**2:1);
+  const turn=smooth(segment(t,.17,.82));
+  const drift=(1-smooth(segment(t,.12,.76)))*.066;
+  group.visible=x>=.855;
+  group.position.set(drift*(1+alt),-.038*(1+alt)*(1-turn),-1-alt);
+  body.quaternion.copy(wideGlobe).slerp(coast,turn);
+  halo.quaternion.copy(body.quaternion);
+  u.detail.value=loaded.tile?smooth(segment(t,.62,.86)):0;
+  u.cloudDepth.value=loaded.clouds?.67*(1-smooth(segment(t,.61,.90))):0;
+  u.groundHaze.value=smooth(segment(t,.73,1));
+  u.light.value.set(-.44+.38*turn,.40-.19*turn,.77+.15*turn).normalize();
+  halo.material.uniforms.strength.value=1-smooth(segment(t,.58,.87));
+  halo.visible=t<.88;
+  pin.visible=t>.936;
+  pin.position.copy(coastNormal).applyQuaternion(body.quaternion).multiplyScalar(1.00145);
+  pin.scale.setScalar((alt-.00145)*.0145*smooth(segment(t,.936,.975)));
+  document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
  }
  let manualX=0,manualY=0,viewX=0,viewY=0;
  addEventListener('message',e=>{

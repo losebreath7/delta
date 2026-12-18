@@ -82,11 +82,11 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  const end=clamp((progress-.94)/.06);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/.17)));
   stage.style.setProperty('--center-globe-opacity',String(clamp((progress-.94)/.035)));
-  stage.style.setProperty('--center-globe-scale',String(.04+end*2.7));
-  stage.style.setProperty('--center-globe-fade',String(1-clamp((progress-.99)/.01)));
+
+
+  stage.style.setProperty('--center-caspian',String(clamp((progress-.987)/.007)));
   stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
   send();requestAnimationFrame(update);
  }
@@ -112,7 +112,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=6',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=7',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

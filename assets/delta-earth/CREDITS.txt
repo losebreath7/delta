@@ -1,0 +1,11 @@
+DELTA orbital sequence asset credits
+
+surface.webp and caspian.webp: NASA Earth Observatory / NASA Goddard Space Flight Center, Blue Marble Next Generation with Topography and Bathymetry, July 2004. Resized and cropped from the 21600 × 10800 original.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/
+
+clouds.webp: Solar System Scope, 2k Earth Clouds, CC BY 4.0. Converted to grayscale WebP and resized; opacity varies in the composition.
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_clouds.jpg
+https://creativecommons.org/licenses/by/4.0/
+
+Aktau, Kazakhstan coordinate reference: UNECE UN/LOCODE KZAAU (43.65° N, 51.15° E).
+https://vocabulary.uncefact.org/unlocode?country=kz
