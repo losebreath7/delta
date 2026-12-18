@@ -3,7 +3,6 @@ import {Service} from './service.js';
 import {FrameSequence} from './frame-sequence-DVzLzLQ6.js';
 import {n as smoothScroll} from './lenis-_dxIi_hK.js';
 import {c as viewport,t as toPx} from './helpers-1Wl9fi6w.js';
-import { prepareOrbit } from '../intro/orbit-v8.js?v=20';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced){
  document.documentElement.classList.add('reduced-motion');
@@ -14,7 +13,6 @@ if(reduced){
 }else{
 window.smoothScroll=smoothScroll;
 gsap.registerPlugin(ScrollTrigger);
-const initOrbit=prepareOrbit(viewport.w>767);
 const service=new Service();service.el=document.querySelector('.home-service-wrap');
 // Set the exact state left by the preceding crane timeline, which is not part of DELTA 4–5.
 gsap.set('.home-service-truck',{x:0,autoAlpha:1});
@@ -36,7 +34,6 @@ if(viewport.w>767){
  service.animationScrubMobile();
 }
 service.animationReveal();
-initOrbit(ScrollTrigger);
 ScrollTrigger.refresh();
 if(viewport.w>767 && window.scrollY<=service.tlMoveTruckIn.scrollTrigger.start){
  gsap.set('.home-service-main,.home-service-truck-cont,.home-service-main-inner',{autoAlpha:1});
