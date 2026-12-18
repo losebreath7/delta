@@ -365,6 +365,168 @@
   halo.visible=t<.88;
   document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
  }
+ // Metric tiles along one road. The camera traverses the same space backwards.
+ const driveStep=112,driveFirst=83,driveCount=15,driveLength=driveFirst+(driveCount-1)*driveStep+44;
+ const routeSplit=()=>innerWidth<=767?.365:.413;
+ const propMap={value:null},routeDistance={value:0},routeOn={value:0};
+ let sceneCanvas,sceneContext,propsTexture,lastPaintM=-100,lastDimensions='';
+ const tiles=new Map();
+ function pixelTile(index){
+  if(tiles.has(index))return tiles.get(index);
+  const c=document.createElement('canvas'),density=5,extent=144,height=driveStep;
+  c.width=extent*density;c.height=height*density;
+  const g=c.getContext('2d');g.scale(density,density);g.translate(extent/2,0);
+  let seed=36512+index*979;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const rect=(x,y,w,h,fill)=>{g.fillStyle=fill;g.fillRect(x,y,w,h);};
+  function shape(pts,fill){
+   g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)g.lineTo(...pts[i]);g.closePath();g.fillStyle=fill;g.fill();
+  }
+  function line(a,b,col,w=.14){
+   g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineWidth=w;g.strokeStyle=col;g.stroke();
+  }
+  function ball(x,y,r,color){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=color;g.fill();}
+  const trees=['#24382d','#3a4b36','#4a5740','#374535','#525d48'];
+  function tree(x,y,r=1.8){
+   ball(x+1.1,y+1.2,r*1.1,'#111a1795');
+   ball(x,y,r,trees[Math.floor(rand()*trees.length)]);
+   for(let i=0;i<8;i++){const a=rand()*6.28,d=rand()*r*.79;ball(x+Math.cos(a)*d,y+Math.sin(a)*d,r*(.14+rand()*.28),trees[Math.floor(rand()*trees.length)]);}
+  }
+  function building(x,y,w,h,roof='#858887'){
+   rect(x+1.1,y+1.55,w+.5,h,'#10182080');rect(x,y,w,h,roof);
+   rect(x+.33,y+.35,w-.66,.24,'#c9cbba66');rect(x+w-.28,y+.25,.22,h-.5,'#20272d77');
+   for(let i=1;i<5;i++)line([x+w*i/5,y+.5],[x+w*i/5,y+h-.5],'#454f554f',.10);
+   rect(x+w*.40,y+h*.52,w*.16,h*.15,'#566064');rect(x+w*.42,y+h*.52,w*.11,.25,'#a8b0ad');
+  }
+  function car(x,y,paint='#afbabf',angle=0,f=1){
+   g.save();g.translate(x,y);g.rotate(angle);g.scale(f,f);
+   shape([[-.83,-2.14],[.83,-2.14],[1.0,-1.62],[.98,1.56],[.72,2.13],[-.72,2.13],[-.98,1.56],[-1,-1.62]],paint);
+   rect(-.70,-1.22,1.40,.64,'#243744');rect(-.65,.73,1.30,.53,'#34414a');
+   rect(-.61,-.54,1.22,1.10,paint);rect(-.94,-1.71,.075,2.55,'#ffffff3c');
+   rect(-.78,-1.92,.17,.13,'#ecf3d9');rect(.60,-1.92,.17,.13,'#ecf3d9');
+   rect(-.74,1.89,.20,.10,'#8e3833');rect(.53,1.89,.20,.10,'#8e3833');g.restore();
+  }
+  function container(x,y,w,h,color){
+   rect(x+.28,y+.4,w,h,'#131f2788');rect(x,y,w,h,color);
+   for(let j=.26;j<h-.18;j+=.26)line([x+.09,y+j],[x+w-.09,y+j],'#161e2366',.06);
+   line([x+.11,y+.08],[x+w-.11,y+.08],'#d7caa668',.12);
+  }
+  function vessel(x,y,w,h,color){
+   g.save();g.translate(x,y);
+   const hull=[[-w*.23,h*.51],[-w*.48,h*.38],[-w*.52,-h*.30],[-w*.21,-h*.47],[0,-h*.53],[w*.21,-h*.47],[w*.52,-h*.30],[w*.48,h*.38],[w*.23,h*.51]];
+   shape(hull.map(([x,y])=>[x+1.2,y+1.8]),'#10263087');shape(hull,'#18292d');
+   shape(hull.map(([x,y])=>[x*.85,y*.93]),color);
+   for(const side of [-1,1])line([side*w*.40,-h*.28],[side*w*.38,h*.30],'#d6ddd385',.15);
+   building(-w*.32,h*.27,w*.64,h*.13,'#bbc1b7');
+   rect(-w*.20,-h*.40,w*.40,h*.095,'#506467');ball(0,-h*.35,.31,'#dee5d2');
+   for(let k=0;k<8;k++)for(let j=0;j<2;j++)container(-w*.32+j*w*.34,-h*.25+k*h*.057,w*.29,h*.048,['#59706c','#99785e','#87918d','#515f68'][(k+j)%4]);
+   rect(w*.16,h*.35,.48,1.05,'#495862');g.restore();
+  }
+  function tank(x,y,r){
+   ball(x+1.4,y+1.5,r*1.03,'#1b2628aa');ball(x,y,r,'#747f80');ball(x-.25,y-.25,r*.87,'#a2a59a');
+   ball(x-.25,y-.25,r*.72,'#868e87');line([x-r*.83,y],[x+r*.82,y],'#626d69',.19);
+   ball(x+r*.27,y+r*.25,.26,'#d7d4be');
+  }
+  function yard(x,y,w,h,type){
+   rect(x-.5,y-.5,w+1,h+1,'#756e5e');rect(x,y,w,h,type==='gravel'?'#777363':'#4c5758');
+   for(let k=0;k<200;k++){const a=rand();rect(x+rand()*w,y+rand()*h,.10+rand()*.5,.08+rand()*.32,a>.55?'#c5c6b01c':'#18252020');}
+  }
+  const carColors=['#b8bfbb','#9da8aa','#687780','#b1a08a','#45515a','#bcb7a5'];
+  if(index===0){
+   // Quay faces and fenders are set in the open-water coordinates of the bridge.
+   yard(12,35,22,47);
+   rect(8,51,7.2,6,'#616869');line([8,51],[15.2,51],'#aca78f',.22);
+   rect(-12.2,55,4.2,5.4,'#586364');
+   rect(12,36,.40,45,'#bdbaa3');rect(33.3,36,.54,46,'#d1c6a9');
+   yard(-24,52,15,12);rect(-24,63.4,15,.55,'#bdb898');
+   vessel(-26,38,7.6,32,'#78898a');vessel(36,58,8,36,'#657c80');
+   for(let k=0;k<8;k++){
+    ball(33.55,38+k*5.45,.31,'#252d2b');
+    if(k<6)ball(-23+k*2.7,63.3,.28,'#242b2a');
+   }
+   for(let k=0;k<5;k++)for(let j=0;j<3;j++)container(15+j*2.0,41+k*3.1,1.72,2.55,['#637b74','#987966','#9ea099'][(k+j)%3]);
+   for(let k=0;k<3;k++){
+    const y=49+k*12;rect(28,y+1,4,1.2,'#192e33a0');line([28,y],[35.8,y-4],'#303d3a',.6);
+    line([28,y-.24],[35.8,y-4.24],'#9c8b69',.27);rect(27.5,y-.8,1.8,1.4,'#aaa384');
+   }
+   // Abutment on the way out of the port, before the dry forecourt.
+   rect(-10,99,20,1.7,'#a19a82');
+  } else if(index===1||index===2||index===10||index===13){
+   yard(11,26,38,61);yard(-42,index===1?38:30,30,index===1?45:53);
+   rect(8,56,4.1,5.2,'#58605c');rect(-14,62,6,5.1,'#58605c');
+   building(31,28,16,15,index===1?'#afaaa0':'#838982');
+   for(let row=0;row<3;row++)for(let i=0;i<7;i++){
+    const x=14+i*4.75,y=50+row*11.4;
+    line([x-1.6,y-2.7],[x-1.6,y+2.7],'#d2d2b4a1',.14);
+    if(rand()>.16)car(x,y,index===2&&rand()>.42?'#c3a759':carColors[(i+row)%6],0,.96);
+   }
+   for(let i=0;i<6;i++)car(-15-i*4,index===1?48:42,carColors[i],0);
+   for(let i=0;i<9;i++)tree(-13-(i%3)*7,70+Math.floor(i/3)*3,1.35);
+  } else if(index===6||index===14){
+   for(const side of [-1,1]){
+    const x=side<0?-66:12;
+    rect(x,18,53,78,index===6?'#626748':'#5f654e');
+    for(let i=0;i<31;i++)line([x+i*1.7,19],[x+i*1.7,95],i%4?'#a29b6c8c':'#525942c8',.34);
+    for(let i=0;i<9;i++)tree(x+3+i*5.2,96,1.35);
+   }
+   if(index===6){car(21,51,'#8c8849',0,1.85);rect(17,52,8,1,'#a79c60');}
+   else for(let j=0;j<24;j++){const x=17+rand()*38,y=27+rand()*48;ball(x+.4,y+.5,.8,'#323d30');ball(x,y,.62,rand()>.6?'#c0b292':'#574e42');}
+  } else if(index===8){
+   for(const x of [-32,-25,-18,18,25,32]){
+    rect(x-1.34,6,2.68,100,'#7c7568');
+    for(let y=7;y<106;y+=1.3)rect(x-1.25,y,2.5,.20,'#514f45');
+    line([x-.74,5],[x-.74,106],'#a4aaa2',.16);line([x+.74,5],[x+.74,106],'#a4aaa2',.16);
+    for(let y=31;y<78;y+=12.0)container(x-1.2,y,2.4,11.3,x<0?'#69777b':'#7a7363');
+   }
+   building(38,40,12,24,'#9b9d92');
+  } else if(index===4||index===11){
+   yard(-48,24,35,60,'gravel');yard(12,30,42,54);
+   for(let j=0;j<3;j++)for(let k=0;k<2;k++)tank(18+j*8,40+k*18,3.3);
+   building(39,44,12,29,'#999990');building(-35,45,17,30,'#868d83');
+   line([23,40],[40,40],'#c4b38b',.36);line([43,36],[43,73],'#a6a18a',.40);
+   for(let k=0;k<4;k++)car(-13-k*3.9,77,'#8a9693');
+  } else {
+   const colors=['#90987e','#283632','#65716b','#ad956d','#918875','#8d9488','#8e8f75','#9d8a72','#80776b','#899fa2','#9da196','#a1a094','#c1bbb1'];
+   yard(12,27,42,60,index===3?'gravel':'paved');yard(-49,31,34,52,index===3?'gravel':'paved');
+   rect(8,66,5.8,5.2,'#58605c');
+   building(29,34,21,21,index===9?'#9caba8':'#848e85');
+   if(index===5||index===9){for(let i=0;i<5;i++)for(let j=0;j<3;j++)container(14+j*2.1,37+i*3.5,1.9,2.97,colors[(i+j+index)%colors.length]);}
+   if(index===3){
+    for(let i=0;i<4;i++){const x=17+i*6,y=67+(i%2)*5;car(x,y,'#b19b60',0,1.55);line([x,y],[x-3,y-5],'#c4b073',.65);rect(x-4,y-5.8,1.45,1.25,'#6b6852');}
+   }
+   for(let i=0;i<7;i++)car(-16-i*4.3,43,index===12?'#c7c7b5':colors[(i+index)%colors.length],0,i%3===0?1.38:1);
+   for(let i=0;i<4;i++)car(15+i*6.4,77,index===12?'#ccccba':'#7d8f8d',0,i%2?1.4:1.55);
+   for(let i=0;i<6;i++)tree(-17-i*5.3,72,1.5);
+  }
+  tiles.set(index,c);return c;
+ }
+ function paintRoadProps(w,h,ppm,travel){
+  if(!sceneCanvas){
+   sceneCanvas=document.createElement('canvas');sceneContext=sceneCanvas.getContext('2d');
+   propsTexture=new T.CanvasTexture(sceneCanvas);
+   propsTexture.generateMipmaps=false;propsTexture.minFilter=T.LinearFilter;
+   propMap.value=propsTexture;
+  }
+  const scale=Math.min(1,1100/w,830/h);
+  const sig=[w,h,ppm.toFixed(4)].join(':');
+  if(sig===lastDimensions&&Math.abs(travel-lastPaintM)<.037)return;
+  lastDimensions=sig;lastPaintM=travel;
+  const cw=Math.max(2,Math.round(w*scale)),ch=Math.max(2,Math.round(h*scale));
+  if(sceneCanvas.width!==cw||sceneCanvas.height!==ch){sceneCanvas.width=cw;sceneCanvas.height=ch;}
+  const g=sceneContext,m=ppm*scale;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(m,0,0,m,cw/2,ch/2-travel*m);
+  const off=driveFirst-driveStep/2,lo=Math.max(0,Math.floor((travel-h/(2*ppm)-off)/driveStep)),hi=Math.min(driveCount-1,Math.floor((travel+h/(2*ppm)-off)/driveStep));
+  for(let i=lo;i<=hi;i++)g.drawImage(pixelTile(i),-72,off+i*driveStep,144,driveStep);
+  for(const key of tiles.keys())if(key<lo-1||key>hi+1)tiles.delete(key);
+  propsTexture.needsUpdate=true;
+ }
+ let lastRouteIndex=-2;
+ function routeLabel(travel,active){
+  const at=active&&travel>driveFirst-32?Math.min(driveCount-1,Math.floor((travel-driveFirst+driveStep*.50)/driveStep)):-1;
+  if(at!==lastRouteIndex){lastRouteIndex=at;parent.postMessage({type:'delta-route-chapter',index:at},location.origin);}
+  document.documentElement.dataset.deltaRouteIndex=String(at);
+ }
+
  // A single metric scene: the bridge, lane markings, truck and water do not
  // change physical size. Only camera altitude and resolved surface detail do.
  const bridgeScene=new T.Scene();
@@ -385,8 +547,8 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio;
-  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea;
+  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn;
+  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
   float grain(vec2 p){
    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -404,17 +566,17 @@
   void main(){
    vec2 P=(coord-.5)*resolution;
    float s=bridgeProgress,ppm=max(.001,bridgePPM);
-   vec2 q=P/ppm;
+   vec2 q=P/ppm, worldQ=vec2(q.x,q.y-routeDistance);
    float aa=.72/ppm;
    // Use the last real Earth frame, not a separately graded color.
    vec3 offshore=texture2D(bridgeSea,.5+(coord-.5)*satelliteRatio).rgb;
    float near=smoothstep(.15,2.25,ppm);
    vec3 water=offshore;
    if(near>.001){
-    vec2 cur=vec2(grain(q*.018),grain(q*.019+13.));
-    float swellField=grain(q*.025+cur*2.7), wisps=grain(q*vec2(.084,.049)+cur*3.1);
+    vec2 cur=vec2(grain(worldQ*.018),grain(worldQ*.019+13.));
+    float swellField=grain(worldQ*.025+cur*2.7), wisps=grain(worldQ*vec2(.084,.049)+cur*3.1);
     float eddies=swellField*.62+wisps*.38;
-    vec2 flow=q+(vec2(grain(q*.059+cur*2.7),grain(q*.044+cur.yx*2.2+18.))-.5)*17.;
+    vec2 flow=worldQ+(vec2(grain(worldQ*.059+cur*2.7),grain(worldQ*.044+cur.yx*2.2+18.))-.5)*17.;
     float energy=.70+.53*eddies;
     vec3 n0=swell(flow,vec2(.17,.25),s*3.5,swellField,ppm)*.084;
     n0+=swell(flow,vec2(-.34,.19),s*-2.3,wisps*1.6,ppm)*.077;
@@ -426,13 +588,28 @@
     vec3 normal=normalize(vec3(n0.xy,1.));
     float flecks=pow(clamp(dot(normal,normalize(vec3(-.23,.20,1.))),0.,1.),53.);
     float glitter=pow(clamp(dot(normal,normalize(vec3(-.19,.18,1.))),0.,1.),132.);
-    float cloud=grain(q*.012+14.)*.50+eddies*.50;
+    float cloud=grain(worldQ*.012+14.)*.50+eddies*.50;
     vec3 deep=mix(vec3(.045,.126,.164),vec3(.089,.230,.263),cloud);
     deep+=vec3(.21,.32,.36)*flecks*(.16+.42*cloud);
-    float micro=grain(flow*vec2(.72,1.18)+q*.033);
+    float micro=grain(flow*vec2(.72,1.18)+worldQ*.033);
     deep+=vec3(.38,.47,.47)*glitter*(.07+.25*micro);
     deep+=vec3(.052,.109,.131)*n0.z;
     water=mix(offshore,deep,near*.67);
+   }
+   float land=0.;
+   if(routeOn>.5){
+    float along=-worldQ.y;
+    float shore=along+worldQ.x*.79+8.*sin(worldQ.x*.067)+2.4*sin(worldQ.x*.29)-148.;
+    land=smoothstep(-1.6,1.8,shore);
+    float soil=grain(worldQ*.044)*.57+grain(worldQ*.103)*.43;
+    vec3 terra=mix(vec3(.217,.249,.229),vec3(.397,.382,.313),soil);
+    terra+=(grain(worldQ*.57)-.5)*.045;
+    float surf=exp(-abs(shore+2.8)*.51)*(.17+.37*grain(worldQ*.24));
+    water+=vec3(.13,.21,.18)*surf;
+    water=mix(water,terra,land);
+    vec4 scenery=texture2D(propMap,coord);
+    float solid=along>140.?land:1.;
+    water=mix(water,scenery.rgb,scenery.a*solid);
    }
    // The deck stays 16 m wide, even when it is below a single pixel.
    float side=abs(q.x), halfDeck=8.;
@@ -442,14 +619,14 @@
    deck*=smoothstep(.20,1.14,2.*projectedHalf);
 
    float shadow=cover(q.x-3.1,9.3,3.2+aa);
-   float piers=1.-smoothstep(.11,.23,abs(fract((q.y+17.)/34.)-.5));
-   water*=1.-shadow*(.22+.13*piers*smoothstep(.36,1.4,ppm))*near;
+   float piers=1.-smoothstep(.11,.23,abs(fract((worldQ.y+17.)/34.)-.5));
+   water*=1.-shadow*(.18+.13*piers*smoothstep(.36,1.4,ppm))*near*(1.-land*.84);
    float asphalt=grain(q*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
    vec3 road=vec3(.067,.080,.086)+asphalt;
    float detail=smoothstep(.22,1.8,ppm);
    float rails=cover(side-7.77,.16,aa)*detail;
    float seam=cover(side-6.75,.074,aa)*detail;
-   float dash=smoothstep(.15,.21,fract((q.y+.3)/12.6))*(1.-smoothstep(.47,.53,fract((q.y+.3)/12.6)));
+   float dash=smoothstep(.15,.21,fract((worldQ.y+.3)/12.6))*(1.-smoothstep(.47,.53,fract((worldQ.y+.3)/12.6)));
    road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
    road+=cover(q.x,.082,aa)*dash*vec3(.56,.59,.56)*detail;
    vec3 dst=mix(water,road,deck);
@@ -468,8 +645,8 @@
     }
    }
    gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio});
- function bridgeAt(x,now){
+  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap});
+ function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
   if(satelliteFrame.width!==w||satelliteFrame.height!==h)satelliteFrame.setSize(w,h);
@@ -481,7 +658,10 @@
   const t2=z*z,t3=t2*z,curve=3*t2-2*t3+(t3-2*t2+z)*tangent;
   bridgeProgress.value=z;
   bridgePPM.value=ppm0*Math.exp(span*curve);
+  if(distance>0)bridgePPM.value*=1.-.21*smooth(segment(distance,0,44));
   satelliteRatio.value=ppm0/bridgePPM.value;
+  routeDistance.value=distance;routeOn.value=distance>0?1:0;
+  if(distance>0)paintRoadProps(w,h,bridgePPM.value,distance);
   R.setRenderTarget(satelliteFrame);
   macro(now,0);
   R.setRenderTarget(null);
@@ -509,14 +689,16 @@
    if(Math.abs(scrollProgress-renderedScroll)<.0002&&Math.abs(velocity)<.005){renderedScroll=scrollProgress;velocity=0;}
   }
   scrollWasActive=scrollActive;
-  const x=renderedScroll;
+  const x=Math.min(1,renderedScroll/routeSplit());
+  const distance=driveLength*segment(renderedScroll,routeSplit(),1);
+  routeLabel(distance,distance>0&&!!worldBody?.loaded.surface);
   const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;
   viewY+=(manualY*manualFade-viewY)*feel;
   document.documentElement.dataset.deltaPhase=phase(x);
-  if(Math.abs(x-lastPainted)>.00025&&(now-lastPosted>32||x===scrollProgress)){
-   lastPainted=x;lastPosted=now;parent.postMessage({type:'delta-center-painted',progress:x},location.origin);
+  if(Math.abs(renderedScroll-lastPainted)>.00025&&(now-lastPosted>32||renderedScroll===scrollProgress)){
+   lastPainted=renderedScroll;lastPosted=now;parent.postMessage({type:'delta-center-painted',progress:renderedScroll},location.origin);
   }
   tune(dt);
   if(x<eyeEnd){refresh(now);animatePeople(now);dots.forEach(f=>f(now));}
@@ -536,7 +718,7 @@
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
    eyeShot.value=dive;
    if(x>.72)prepareBridge();
-   if(x>=bridgeJoin&&worldBody?.loaded.surface)bridgeAt(x,now);
+   if(x>=bridgeJoin&&worldBody?.loaded.surface)bridgeAt(x,now,distance);
    else macro(now,0);
   }
   if(!scrollReady){scrollReady=true;parent.postMessage({type:'delta-center-ready'},location.origin)}

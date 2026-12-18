@@ -2,6 +2,21 @@ const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const docRoot=document.documentElement;
+ const panel=stage.querySelector('.delta-route-caption'),counter=panel.querySelector('.delta-route-label span');
+ const routeTitle=panel.querySelector('.delta-route-title'),routeCopy=panel.querySelector('.delta-route-points');
+ const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
+ if(!reduced)docRoot.classList.add('delta-road-enabled');
+ const storySplit=()=>innerWidth<=767?.365:.413;
+ function showChapter(i){
+  const entry=routeLabels[i];
+  panel.hidden=!entry;
+  if(!entry)return;
+  counter.textContent=String(i+1).padStart(2,'0')+' / '+routeLabels.length;
+  routeTitle.textContent=entry.querySelector('strong').textContent;
+  routeCopy.textContent=entry.querySelector('span')?.textContent||'';
+  panel.animate?.([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'});
+ }
  const scrollRoot=innerWidth<=767?document.querySelector('.body-inner'):null;
  const clamp=x=>Math.min(1,Math.max(0,x));
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
@@ -15,7 +30,7 @@ if(section){
  hint.textContent='Потяни, чтобы оглядеться';
  surface.append(hint);
  if(!reduced)stage.append(surface);
- const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current>.045&&current<.635;
+ const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current/storySplit()>.045&&current/storySplit()<.635;
  const cap=(n,limit)=>Math.max(-limit,Math.min(limit,n));
  function clearLook(){
   drag=touch=null;lookX=lookY=0;surface.classList.remove('delta-looking');
@@ -82,7 +97,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/.17)));
+  stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   stage.style.setProperty('--center-globe-opacity',String(clamp((progress-.94)/.035)));
 
 
@@ -98,20 +113,21 @@ if(section){
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
+   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
-    failed=true;clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
+    failed=true;docRoot.classList.remove('delta-road-live','delta-road-enabled');showChapter(-1);clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
     window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
    }
   });
   frame.addEventListener('load',()=>{
-   enhanced=false;painted=null;stage.classList.remove('has-space-planet');
+   enhanced=false;painted=null;showChapter(-1);stage.classList.remove('has-space-planet');
    try {
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=12',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=13',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
