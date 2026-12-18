@@ -86,7 +86,6 @@ if(section){
   stage.style.setProperty('--center-globe-opacity',String(clamp((progress-.94)/.035)));
 
 
-  stage.style.setProperty('--center-caspian',String(clamp((progress-.987)/.007)));
   stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
   send();requestAnimationFrame(update);
  }
@@ -112,7 +111,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=8',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=9',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

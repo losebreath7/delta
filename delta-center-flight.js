@@ -253,14 +253,13 @@
   const orient=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(e,up,n)).invert();
   return orient.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),roll));
  };
- const coast=globeFrame(43.65,51.15,0),wideGlobe=globeFrame(23,26,-.13);
- const coastNormal=new T.Vector3(0,0,1).applyQuaternion(coast.clone().invert());
+ const caspian=globeFrame(46.12,51.25,0),wideGlobe=globeFrame(23,26,-.13);
  function makeWorld(){
   const blank=new T.DataTexture(new Uint8Array([9,30,51,255]),1,1);
   blank.needsUpdate=true;
   const maps={surface:{value:blank},tile:{value:blank},clouds:{value:blank}};
   const loaded={surface:false,tile:false,clouds:false};
-  const u={...maps,detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
+  const u={...maps,trace:{value:0},detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
   const loader=new T.TextureLoader();
   for(const name of Object.keys(loaded)){
    const file=name==='tile'?'caspian':name;
@@ -283,7 +282,7 @@
    varying vec2 uv0;varying vec3 n0,v0;
    uniform sampler2D surface,tile,clouds;
    uniform vec3 light;
-   uniform float detail,cloudDepth,groundHaze;
+   uniform float detail,cloudDepth,groundHaze,trace;
    void main(){
     vec3 n=normalize(n0),v=normalize(v0);
     vec3 globe=texture2D(surface,uv0).rgb;
@@ -306,6 +305,14 @@
     float rim=pow(1.-clamp(dot(n,v),0.,1.),3.8);
     col+=vec3(.07,.20,.43)*rim*(.17+.54*lit);
     col=mix(col,vec3(.28,.43,.57),groundHaze*.12);
+    if(trace>.001){
+     vec2 error=(uv0-vec2((180.+51.25)/360.,(90.+46.12)/180.))*vec2(360.,180.);
+     vec2 pixels=error/max(fwidth(error),vec2(.00003));
+     float extent=.91*smoothstep(.19,.82,trace);
+     float path=(1.-smoothstep(1.55,2.7,abs(pixels.x)))*(1.-smoothstep(extent,extent+max(.001,fwidth(error.y)*2.),abs(error.y)));
+     float dotMark=1.-smoothstep(5.4,6.6,length(pixels));
+     col=mix(col,vec3(.96,.105,.15),max(path,dotMark)*smoothstep(.005,.16,trace));
+    }
     gl_FragColor=vec4(col,1.);
    }`,toneMapped:false});
   const air=new T.ShaderMaterial({uniforms:{light:u.light,strength:{value:1}},vertexShader:vertex,fragmentShader:`
@@ -322,14 +329,12 @@
   body.name='delta-world-sphere';halo.name='delta-world-atmosphere';
   halo.renderOrder=11;halo.scale.setScalar(1.019);
   group.add(body,halo);lens.add(group);if(lens.parent!==sky)sky.add(lens);
-  const pin=new T.Mesh(new T.RingGeometry(.69,1.,48),new T.MeshBasicMaterial({color:0xe9fbff,toneMapped:false}));
-  pin.name='delta-caspian-point';pin.renderOrder=12;group.add(pin);pin.visible=false;
   group.visible=false;
-  return {group,body,halo,pin,u,loaded};
+  return {group,body,halo,u,loaded};
  }
  // Smooth monotonic interpolation in log-altitude keeps the descent continuous
  // and gives the full globe a readable beat before the last push to the coast.
- const approachKeys=[[0,95],[.18,26],[.41,4.0],[.54,2.4],[.68,.78],[.82,.235],[.93,.077],[1,.048]];
+ const approachKeys=[[0,95],[.15,26],[.36,4.0],[.46,2.4],[.61,.64],[.73,.19],[.83,.061],[.918,.019],[1,.0058]];
  function orbitalAltitude(t){
   let i=0;while(i<approachKeys.length-2&&t>approachKeys[i+1][0])i++;
   const [a,y]=approachKeys[i],[b,z]=approachKeys[i+1];
@@ -345,28 +350,105 @@
  function planetAt(x){
   if(x>.38&&!worldBody)worldBody=makeWorld();
   if(!worldBody)return;
-  const {group,body,halo,pin,u,loaded}=worldBody;
+  const {group,body,halo,u,loaded}=worldBody;
   if(!loaded.surface){group.visible=false;return;}
   if(!planetSignal){planetSignal=true;parent.postMessage({type:'delta-center-planet-ready'},location.origin);}
-  const t=segment(x,.855,.996),portrait=C.aspect<.8;
+  const t=segment(x,.850,.968),portrait=C.aspect<.8;
   const alt=orbitalAltitude(t)*(portrait?1+.66*Math.sin(Math.PI*t)**2:1);
-  const turn=smooth(segment(t,.17,.82));
-  const drift=(1-smooth(segment(t,.12,.76)))*.066;
-  group.visible=x>=.855;
+  const turn=smooth(segment(t,.15,.68));
+  const drift=(1-smooth(segment(t,.10,.65)))*.066;
+  group.visible=x>=.850;
   group.position.set(drift*(1+alt),-.038*(1+alt)*(1-turn),-1-alt);
-  body.quaternion.copy(wideGlobe).slerp(coast,turn);
+  body.quaternion.copy(wideGlobe).slerp(caspian,turn);
   halo.quaternion.copy(body.quaternion);
-  u.detail.value=loaded.tile?smooth(segment(t,.62,.86)):0;
+  u.detail.value=loaded.tile?smooth(segment(t,.56,.77)):0;
   u.cloudDepth.value=loaded.clouds?.67*(1-smooth(segment(t,.61,.90))):0;
   u.groundHaze.value=smooth(segment(t,.73,1));
   u.light.value.set(-.44+.38*turn,.40-.19*turn,.77+.15*turn).normalize();
   halo.material.uniforms.strength.value=1-smooth(segment(t,.58,.87));
   halo.visible=t<.88;
-  pin.visible=t>.936;
-  pin.position.copy(coastNormal).applyQuaternion(body.quaternion).multiplyScalar(1.00145);
-  pin.scale.setScalar((alt-.00145)*.0145*smooth(segment(t,.936,.975)));
+  u.trace.value=segment(t,.63,.94);
   document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
  }
+ // The red geographic trace and the overhead bridge share the same centerline.
+ // The bridge is a visual transition, not a road recorded in the satellite data.
+ const bridgeScene=new T.Scene();
+ const bridgeMix={value:0},bridgeProgress={value:0},bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
+ let loadBridgeTextures=false;
+ function prepareBridge(){
+  if(loadBridgeTextures)return;
+  loadBridgeTextures=true;
+  const loader=new T.TextureLoader();
+  const base=new URL('native/',location.href);
+  for(const [u,file] of [[bridgeCab,'6a44eec1ed1af2c4c403e978_truck-mb-head.avif'],
+   [bridgeTrailer,'6a44eec1ed1af2c4c403e979_truck-mb-container.avif']]){
+   loader.load(new URL(file,base).href, tex=>{u.value=tex;bridgeAssets.value+=.5;});
+  }
+ }
+ screen(bridgeScene,`
+  varying vec2 coord;
+  uniform vec2 resolution;
+  uniform float bridgeMix,bridgeProgress,bridgeAssets;
+  uniform sampler2D bridgeCab,bridgeTrailer;
+  float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
+  float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
+  float line(float d,float w){return 1.-smoothstep(w,w+1.25,abs(d));}
+  void main(){
+   vec2 P=(coord-.5)*resolution;
+   float s=bridgeProgress,m=min(resolution.x,resolution.y);
+   float lift=smoothstep(.15,.83,s);
+   float width=mix(1.7,min(resolution.x*(resolution.x<resolution.y?.151:.092),resolution.y*.127),lift);
+   float side=abs(P.x);
+   float road=1.-smoothstep(width-.8,width+.8,side);
+   float art=grain(coord*vec2(16.,32.));
+   float wave=grain(coord*vec2(13.,83.)+vec2(art*1.6,s*.38));
+   float sheen=pow(max(0.,wave),3.)*.085;
+   vec3 water=mix(vec3(.048,.151,.208),vec3(.118,.176,.186),smoothstep(.20,1.,s));
+   water+=vec3(.34,.57,.60)*(sheen+art*.044)-dot(coord-.5,coord-.5)*.043;
+   float shadow=1.-smoothstep(width*.78,width+12.+width*.15,abs(P.x-width*.24));
+   water*=1.-shadow*.47*lift;
+   float noise=(hash(floor(gl_FragCoord.xy))-.5)*.017;
+   vec3 deck=vec3(.042,.052,.059)+noise+grain(P*.039)*.014;
+   float shoulder=line(side-width*.91,1.1)*lift;
+   float rail=line(side-width*.984,1.25)*lift;
+   deck+=shoulder*vec3(.28,.29,.26)+rail*vec3(.16,.18,.18);
+   float dash=smoothstep(.19,.225,fract((P.y+resolution.y*.031)/max(38.,resolution.y*.104)))*
+              (1.-smoothstep(.55,.59,fract((P.y+resolution.y*.031)/max(38.,resolution.y*.104))));
+   vec3 dst=mix(water,deck,road);
+   dst+=line(P.x,1.25)*dash*vec3(.46,.51,.51)*smoothstep(.55,.94,s);
+   vec3 red=vec3(.96,.105,.15);
+   float redTrace=line(P.x,1.6)*(1.-smoothstep(.28,.82,s));
+   float dotR=1.-smoothstep(5.5,6.6,length(P));
+   dst=mix(dst,red,max(redTrace,dotR*(1.-smoothstep(.10,.43,s))));
+   if(bridgeAssets>.99){
+    float size=resolution.y*(resolution.x<resolution.y?.27:.36);
+    float centerY=mix(.70,-.09,smoothstep(.40,1.,s))*resolution.y;
+    float centerX=-width*.44;
+    vec2 V=(P-vec2(centerX,centerY))/vec2(size*154./643.,size)+.5;
+    if(all(greaterThan(V,vec2(-.04)))&&all(lessThan(V,vec2(1.05)))){
+     vec4 cab=texture2D(bridgeCab,clamp(V,vec2(.002),vec2(.998)));
+     vec4 trailer=texture2D(bridgeTrailer,clamp(V,vec2(.002),vec2(.998)));
+     float shade=texture2D(bridgeCab,clamp(V-vec2(.15,-.027),vec2(.002),vec2(.998))).a;
+     float inside=step(0.,V.x)*step(V.x,1.)*step(0.,V.y)*step(V.y,1.);
+     float car=smoothstep(.47,.67,s)*inside;
+     dst*=1.-.49*shade*car;
+     dst=mix(dst,cab.rgb*.96,cab.a*car);
+     dst=mix(dst,trailer.rgb*.93,trailer.a*car);
+    }
+   }
+   gl_FragColor=vec4(clamp(dst,0.,1.),bridgeMix);
+  }`,{bridgeMix,bridgeProgress,bridgeAssets,bridgeCab,bridgeTrailer});
+ function bridgeAt(x){
+  if(x>.72)prepareBridge();
+  bridgeMix.value=smooth(segment(x,.943,.966));
+  bridgeProgress.value=segment(x,.945,1);
+  if(bridgeMix.value<=0)return;
+  document.documentElement.dataset.deltaEarthPhase='bridge';
+  R.autoClear=false;
+  R.render(bridgeScene,ortho);
+  R.autoClear=true;
+ }
+
  let manualX=0,manualY=0,viewX=0,viewY=0;
  addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='delta-center-progress')return;
@@ -400,6 +482,7 @@
   if(x<eyeEnd){refresh(now);animatePeople(now);dots.forEach(f=>f(now));}
   if(x<faceEnd)demoTelemetry(now);
   planetAt(x);
+  lens.near=x>.85?.0005:.01;
   if(x<=faceEnd){
    dive=0;C.zoom=1;C.near=.025;C.updateProjectionMatrix();
    const pose=poseAt(x);
@@ -413,6 +496,7 @@
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
    eyeShot.value=dive;
    macro(now,0);
+   bridgeAt(x);
   }
   if(!scrollReady){scrollReady=true;parent.postMessage({type:'delta-center-ready'},location.origin)}
  }

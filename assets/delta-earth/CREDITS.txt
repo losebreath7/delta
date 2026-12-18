@@ -7,5 +7,4 @@ clouds.webp: Solar System Scope, 2k Earth Clouds, CC BY 4.0. Converted to graysc
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_clouds.jpg
 https://creativecommons.org/licenses/by/4.0/
 
-Aktau, Kazakhstan coordinate reference: UNECE UN/LOCODE KZAAU (43.65° N, 51.15° E).
-https://vocabulary.uncefact.org/unlocode?country=kz
+The route and bridge in the northern Caspian are fictional graphics layered over the satellite mosaic.
