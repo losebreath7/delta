@@ -259,7 +259,7 @@
   blank.needsUpdate=true;
   const maps={surface:{value:blank},tile:{value:blank},clouds:{value:blank}};
   const loaded={surface:false,tile:false,clouds:false};
-  const u={...maps,trace:{value:0},detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
+  const u={...maps,trace:{value:0},deckHint:{value:0},detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
   const loader=new T.TextureLoader();
   for(const name of Object.keys(loaded)){
    const file=name==='tile'?'caspian':name;
@@ -282,7 +282,7 @@
    varying vec2 uv0;varying vec3 n0,v0;
    uniform sampler2D surface,tile,clouds;
    uniform vec3 light;
-   uniform float detail,cloudDepth,groundHaze,trace;
+   uniform float detail,cloudDepth,groundHaze,trace,deckHint;
    void main(){
     vec3 n=normalize(n0),v=normalize(v0);
     vec3 globe=texture2D(surface,uv0).rgb;
@@ -305,6 +305,16 @@
     float rim=pow(1.-clamp(dot(n,v),0.,1.),3.8);
     col+=vec3(.07,.20,.43)*rim*(.17+.54*lit);
     col=mix(col,vec3(.28,.43,.57),groundHaze*.12);
+    // The muted road footprint is projected on the same geographic surface.
+    // It is antialiased as a fractional pixel before the aerial descent.
+    if(deckHint>.001){
+     vec2 error=(uv0-vec2((180.+51.25)/360.,(90.+46.12)/180.))*vec2(360.,180.);
+     float degPerPixel=max(fwidth(error.x),.0000001);
+     float halfRoad=.000103,coverage=min(1.,2.*halfRoad/degPerPixel);
+     float imprint=max(0.,1.-abs(error.x)/degPerPixel*.86);
+     float longitudinal=1.-smoothstep(.71,.91,abs(error.y));
+     col=mix(col,vec3(.055,.078,.084),imprint*longitudinal*coverage*deckHint);
+    }
     if(trace>.001){
      vec2 error=(uv0-vec2((180.+51.25)/360.,(90.+46.12)/180.))*vec2(360.,180.);
      vec2 pixels=error/max(fwidth(error),vec2(.00003));
@@ -367,82 +377,120 @@
   u.light.value.set(-.44+.38*turn,.40-.19*turn,.77+.15*turn).normalize();
   halo.material.uniforms.strength.value=1-smooth(segment(t,.58,.87));
   halo.visible=t<.88;
-  u.trace.value=smooth(segment(t,.58,.68))*(1-smooth(segment(t,.83,.94)));
+  u.trace.value=smooth(segment(t,.58,.66))*(1-smooth(segment(t,.73,.85)));
+  u.deckHint.value=smooth(segment(t,.76,.98));
   document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
  }
- // Stay on the satellite view until only water is in frame, then hand off to the bridge.
- // The bridge is a visual transition, not a road recorded in the satellite data.
+ // A single metric scene: the bridge, lane markings, truck and water do not
+ // change physical size. Only camera altitude and resolved surface detail do.
  const bridgeScene=new T.Scene();
- const bridgeMix={value:0},bridgeProgress={value:0},bridgeSea={value:null},bridgeSeaReady={value:0},bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
+ const bridgeMix={value:0},bridgeProgress={value:0},bridgePPM={value:.02},bridgeSea={value:null},bridgeSeaReady={value:0};
+ const bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
  let loadBridgeTextures=false;
  function prepareBridge(){
   if(loadBridgeTextures)return;
   loadBridgeTextures=true;
-  const loader=new T.TextureLoader();
-  const base=new URL('native/',location.href);
+  const loader=new T.TextureLoader(),base=new URL('native/',location.href);
   for(const [u,file] of [[bridgeCab,'6a44eec1ed1af2c4c403e978_truck-mb-head.avif'],
    [bridgeTrailer,'6a44eec1ed1af2c4c403e979_truck-mb-container.avif']]){
-   loader.load(new URL(file,base).href, tex=>{u.value=tex;bridgeAssets.value+=.5;});
+   loader.load(new URL(file,base).href,tex=>{u.value=tex;bridgeAssets.value+=.5;});
   }
  }
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeMix,bridgeProgress,bridgeAssets,bridgeSeaReady;
+  uniform float bridgeMix,bridgeProgress,bridgePPM,bridgeAssets,bridgeSeaReady;
   uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
-  float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
-  float line(float d,float w){return 1.-smoothstep(w,w+1.25,abs(d));}
+  float grain(vec2 p){
+   vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+  }
+  float filtered(float freq,float ppm){return 1.-smoothstep(.31,1.52,freq/max(ppm,.0001));}
+  vec3 swell(vec2 p,vec2 k,float drift,float bend,float ppm){
+   float phase=dot(p,k)+drift+.68*bend;
+   float amp=filtered(length(k),ppm);
+   return vec3(normalize(k)*cos(phase),sin(phase))*amp;
+  }
+  float cover(float distance,float width,float aa){
+   return 1.-smoothstep(max(0.,width-aa),width+aa,abs(distance));
+  }
   void main(){
    vec2 P=(coord-.5)*resolution;
-   float s=bridgeProgress,m=min(resolution.x,resolution.y);
-   float lift=smoothstep(.08,.72,s);
-   float width=mix(1.7,min(resolution.x*(resolution.x<resolution.y?.151:.092),resolution.y*.127),lift);
-   float side=abs(P.x);
-   float road=(1.-smoothstep(width-.8,width+.8,side))*smoothstep(.06,.27,s);
-   float art=grain(coord*vec2(16.,32.));
-   float wave=grain(coord*vec2(13.,83.)+vec2(art*1.6,s*.38));
-   float sheen=pow(max(0.,wave),3.)*.085;
+   float s=bridgeProgress,ppm=max(.001,bridgePPM);
+   vec2 q=P/ppm;
+   float aa=.72/ppm;
    vec3 offshore=vec3(.088,.246,.34);
    if(bridgeSeaReady>.5)offshore=texture2D(bridgeSea,vec2(14.25/28.,12.12/20.)).rgb*.90;
-   vec3 water=mix(offshore,vec3(.118,.176,.186),smoothstep(.03,.89,s));
-   water+=(vec3(.34,.57,.60)*(sheen+art*.033)-dot(coord-.5,coord-.5)*.035)*smoothstep(.05,.70,s);
-   float shadow=1.-smoothstep(width*.78,width+12.+width*.15,abs(P.x-width*.24));
-   water*=1.-shadow*.47*lift;
-   float noise=(hash(floor(gl_FragCoord.xy))-.5)*.017;
-   vec3 deck=vec3(.042,.052,.059)+noise+grain(P*.039)*.014;
-   float shoulder=line(side-width*.91,1.1)*lift;
-   float rail=line(side-width*.984,1.25)*lift;
-   deck+=shoulder*vec3(.28,.29,.26)+rail*vec3(.16,.18,.18);
-   float dash=smoothstep(.19,.225,fract((P.y+resolution.y*.031)/max(38.,resolution.y*.104)))*
-              (1.-smoothstep(.55,.59,fract((P.y+resolution.y*.031)/max(38.,resolution.y*.104))));
-   vec3 dst=mix(water,deck,road);
-   dst+=line(P.x,1.25)*dash*vec3(.46,.51,.51)*smoothstep(.55,.94,s);
-   if(bridgeAssets>.99){
-    float size=resolution.y*(resolution.x<resolution.y?.27:.36);
-    float centerY=mix(.70,-.09,smoothstep(.40,1.,s))*resolution.y;
-    float centerX=-width*.44;
-    vec2 V=(P-vec2(centerX,centerY))/vec2(size*154./643.,size)+.5;
+   float near=smoothstep(.095,1.35,ppm);
+   vec3 water=offshore;
+   if(near>.001){
+    vec2 cur=vec2(grain(q*.018),grain(q*.019+13.));
+    float swellField=grain(q*.025+cur*2.7), wisps=grain(q*vec2(.084,.049)+cur*3.1);
+    float eddies=swellField*.62+wisps*.38;
+    vec2 flow=q+(vec2(grain(q*.059+cur*2.7),grain(q*.044+cur.yx*2.2+18.))-.5)*17.;
+    float energy=.70+.53*eddies;
+    vec3 n0=swell(flow,vec2(.17,.25),s*3.5,swellField,ppm)*.084;
+    n0+=swell(flow,vec2(-.34,.19),s*-2.3,wisps*1.6,ppm)*.077;
+    n0+=swell(flow,vec2(.59,.43),s*4.,swellField*2.1,ppm)*.067;
+    n0+=swell(flow,vec2(-1.30,1.12),s*6.4,wisps*2.3,ppm)*.043;
+    n0+=swell(flow,vec2(2.07,.92),s*-5.,swellField*3.4,ppm)*.058;
+    n0+=swell(flow,vec2(-3.1,3.8),s*6.8,wisps,ppm)*.024;
+    n0*=energy;
+    vec3 normal=normalize(vec3(n0.xy,1.));
+    float flecks=pow(clamp(dot(normal,normalize(vec3(-.23,.20,1.))),0.,1.),53.);
+    float glitter=pow(clamp(dot(normal,normalize(vec3(-.19,.18,1.))),0.,1.),132.);
+    float cloud=grain(q*.012+14.)*.50+eddies*.50;
+    vec3 deep=mix(vec3(.045,.126,.164),vec3(.089,.230,.263),cloud);
+    deep+=vec3(.21,.32,.36)*flecks*(.16+.42*cloud);
+    float micro=grain(flow*vec2(.72,1.18)+q*.033);
+    deep+=vec3(.38,.47,.47)*glitter*(.07+.25*micro);
+    deep+=vec3(.052,.109,.131)*n0.z;
+    water=mix(offshore,deep,near*.98);
+   }
+   // The deck stays 16 m wide, even when it is below a single pixel.
+   float side=abs(q.x), halfDeck=8.;
+   float deck=ppm<.10?max(0.,1.-abs(P.x)*.83)*min(1.,16.*ppm):cover(q.x,halfDeck,aa);
+   float shadow=cover(q.x-3.1,9.3,3.2+aa);
+   float piers=1.-smoothstep(.11,.23,abs(fract((q.y+17.)/34.)-.5));
+   water*=1.-shadow*(.22+.13*piers*smoothstep(.36,1.4,ppm))*near;
+   float asphalt=grain(q*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
+   vec3 road=vec3(.067,.080,.086)+asphalt;
+   float detail=smoothstep(.22,1.8,ppm);
+   float rails=cover(side-7.77,.16,aa)*detail;
+   float seam=cover(side-6.75,.074,aa)*detail;
+   float dash=smoothstep(.15,.21,fract((q.y+.3)/12.6))*(1.-smoothstep(.47,.53,fract((q.y+.3)/12.6)));
+   road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
+   road+=cover(q.x,.082,aa)*dash*vec3(.56,.59,.56)*detail;
+   vec3 dst=mix(water,road,deck);
+   if(bridgeAssets>.99&&ppm>.28){
+    float truckY=mix(38.,-6.,smoothstep(.26,1.,s));
+    vec2 V=(q-vec2(-3.65,truckY))/vec2(17.2*154./643.,17.2)+.5;
     if(all(greaterThan(V,vec2(-.04)))&&all(lessThan(V,vec2(1.05)))){
      vec4 cab=texture2D(bridgeCab,clamp(V,vec2(.002),vec2(.998)));
      vec4 trailer=texture2D(bridgeTrailer,clamp(V,vec2(.002),vec2(.998)));
      float shade=texture2D(bridgeCab,clamp(V-vec2(.15,-.027),vec2(.002),vec2(.998))).a;
      float inside=step(0.,V.x)*step(V.x,1.)*step(0.,V.y)*step(V.y,1.);
-     float car=smoothstep(.47,.67,s)*inside;
+     float car=inside*smoothstep(.28,.65,ppm);
      dst*=1.-.49*shade*car;
      dst=mix(dst,cab.rgb*.96,cab.a*car);
      dst=mix(dst,trailer.rgb*.93,trailer.a*car);
     }
    }
    gl_FragColor=vec4(clamp(dst,0.,1.),bridgeMix);
-  }`,{bridgeMix,bridgeProgress,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,bridgeSeaReady});
+  }`,{bridgeMix,bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,bridgeSeaReady});
  function bridgeAt(x){
   if(x>.72)prepareBridge();
-  bridgeMix.value=worldBody?.loaded.surface?smooth(segment(x,.956,.972)):0;
-  bridgeProgress.value=segment(x,.959,1);
+  bridgeMix.value=worldBody?.loaded.surface?smooth(segment(x,.956,.971)):0;
+  bridgeProgress.value=segment(x,.956,1);
   bridgeSeaReady.value=Number(!!worldBody?.loaded.tile);
   if(bridgeSeaReady.value)bridgeSea.value=worldBody.u.tile.value;
   if(bridgeMix.value<=0)return;
+  const {x:w,y:h}=uni.resolution.value;
+  const ppm0=h/(1.1547005*6371000*Math.max(.0007,-worldBody.group.position.z-1));
+  const ppm1=Math.min(w*(w<h?.28:.17),h*.255)/16;
+  const zoom=smooth(segment(x,.956,1));
+  bridgePPM.value=ppm0*Math.pow(ppm1/ppm0,zoom);
   document.documentElement.dataset.deltaEarthPhase='bridge';
   R.autoClear=false;
   R.render(bridgeScene,ortho);
@@ -503,6 +551,7 @@
  scrollFrame=render;
  parent.postMessage({type:'delta-center-motion-ready'},location.origin);
 })();
+
 
 
 
