@@ -3,76 +3,69 @@ if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const scrollRoot=innerWidth<=767?document.querySelector('.body-inner'):null;
- let ready=false,failed=false,loaded=false,lastProgress=-1,lastActive=null;
  const clamp=x=>Math.min(1,Math.max(0,x));
- let current=0,currentActive=false;
- let drag=null,touchDrag=null,lookX=0,lookY=0,lastX=Infinity,lastY=Infinity,lookProgress=0;
- const surface=stage;
- const lookEnabled=()=>ready&&!failed&&currentActive&&current>.23&&current<.59;
+ let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
+ let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
+ let drag=null,touch=null,lookX=0,lookY=0;
+ const surface=document.createElement('div');
+ surface.className='delta-center-grab-zone';
+ surface.setAttribute('aria-hidden','true');
+ const hint=document.createElement('span');
+ hint.className='delta-center-grab-hint';
+ hint.textContent='Потяни, чтобы оглядеться';
+ surface.append(hint);
+ if(!reduced)stage.append(surface);
+ const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current>.045&&current<.635;
  const cap=(n,limit)=>Math.max(-limit,Math.min(limit,n));
- function cancelDrag(reset=false){
-  if(drag){const id=drag.id;drag=null;if(surface.hasPointerCapture?.(id))surface.releasePointerCapture(id);}
-  if(reset){touchDrag=null;lookX=lookY=0;}
-  surface.classList.remove('delta-looking');
+ function clearLook(){
+  drag=touch=null;lookX=lookY=0;surface.classList.remove('delta-looking');
+ }
+ function offset(dx,dy,k){
+  lookX=cap(lookX+dx*k,1.05);lookY=cap(lookY+dy*k,.34);
+ }
+ function covers(e){
+  const r=stage.getBoundingClientRect();
+  return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
  }
  if(!reduced){
-  surface.style.touchAction='pan-y pinch-zoom';
-  surface.addEventListener('pointerdown',e=>{
-   if(e.pointerType==='touch'||!lookEnabled()||!e.isPrimary||e.button!==0||e.target.closest?.('button,a,input'))return;
-   drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,touch:e.pointerType==='touch',moving:false};
-   lookProgress=current;
-  });
-  surface.addEventListener('pointermove',e=>{
-   if(!drag||drag.id!==e.pointerId||!lookEnabled())return;
-   const absX=Math.abs(e.clientX-drag.startX),absY=Math.abs(e.clientY-drag.startY);
-   if(!drag.moving){
-    if(drag.touch&&absY>8&&absY>absX*1.12){cancelDrag();return;}
-    if(drag.touch?absX<8||absX<absY*1.18:Math.max(absX,absY)<3)return;
-    drag.moving=true;
-    surface.setPointerCapture?.(e.pointerId);
-    surface.classList.add('delta-looking');
-   }
-   const k=drag.touch ? .007 : .0045;
-   lookX=cap(lookX+(drag.x-e.clientX)*k,1.05);
-   lookY=cap(lookY+(drag.y-e.clientY)*k,.34);
-   drag.x=e.clientX;drag.y=e.clientY;
-  });
-  for(const name of ['pointerup','pointercancel','lostpointercapture']){
-   surface.addEventListener(name,e=>{
-    if(drag?.id!==e.pointerId)return;
-    if(name==='pointerup'&&drag.moving&&lookEnabled()&&e.clientX>0&&e.clientY>0){
-     const k=drag.touch ? .007 : .0045;
-     lookX=cap(lookX+(drag.x-e.clientX)*k,1.05);
-     lookY=cap(lookY+(drag.y-e.clientY)*k,.34);
-    }
-    cancelDrag(name==='pointercancel');
-   });
-  }
-  surface.addEventListener('pointerleave',()=>{if(drag&&!drag.moving)cancelDrag();});
-  surface.addEventListener('touchstart',e=>{
-   if(!lookEnabled()||e.touches.length!==1){touchDrag=null;return;}
-   const t=e.touches[0];
-   touchDrag={id:t.identifier,x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,horizontal:false};
-   lookProgress=current;
+  // Capture desktop drags before the site's presentation layers can intercept them.
+  addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'||!e.isPrimary||e.button!==0||!canLook()||!covers(e))return;
+   if(e.target.closest?.('button,a,input,select,textarea,[role="button"],[contenteditable]'))return;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};lookProgress=current;
+  },true);
+  addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(!canLook()||!(e.buttons&1)){drag=null;surface.classList.remove('delta-looking');return;}
+   const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+   if(!drag.moved&&Math.hypot(dx,dy)<3)return;
+   drag.moved=true;surface.classList.add('delta-looking');
+   offset(dx,dy,.0048);drag.x=e.clientX;drag.y=e.clientY;
+   if(e.cancelable)e.preventDefault();
+  },{capture:true,passive:false});
+  addEventListener('pointerup',e=>{if(drag?.id===e.pointerId){drag=null;surface.classList.remove('delta-looking');}},true);
+  addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)clearLook();},true);
+  addEventListener('blur',clearLook);
+  addEventListener('wheel',()=>{if(drag||touch||lookX||lookY)clearLook();},{capture:true,passive:true});
+  stage.addEventListener('touchstart',e=>{
+   if(!canLook()||e.touches.length!==1){touch=null;return;}
+   const t=e.touches[0];lookProgress=current;
+   touch={id:t.identifier,x:t.clientX,y:t.clientY,sx:t.clientX,sy:t.clientY,moved:false};
   },{passive:true});
-  surface.addEventListener('touchmove',e=>{
-   if(!touchDrag||!lookEnabled()||e.touches.length!==1)return;
-   const t=e.touches[0];
-   if(t.identifier!==touchDrag.id)return;
-   const dx=Math.abs(t.clientX-touchDrag.startX),dy=Math.abs(t.clientY-touchDrag.startY);
-   if(!touchDrag.horizontal){
-    if(dy>7&&dy>dx){touchDrag=null;return;}
-    if(dx<8||dx<dy*1.12)return;
-    touchDrag.horizontal=true;surface.classList.add('delta-looking');
+  stage.addEventListener('touchmove',e=>{
+   if(!touch||!canLook()||e.touches.length!==1)return;
+   const t=e.touches[0];if(t.identifier!==touch.id)return;
+   const ax=Math.abs(t.clientX-touch.sx),ay=Math.abs(t.clientY-touch.sy);
+   if(!touch.moved){
+    if(ay>7&&ay>ax){clearLook();return;}
+    if(ax<8||ax<ay*1.12)return;
+    touch.moved=true;surface.classList.add('delta-looking');
    }
    if(e.cancelable)e.preventDefault();
-   lookX=cap(lookX+(touchDrag.x-t.clientX)*.007,1.05);
-   lookY=cap(lookY+(touchDrag.y-t.clientY)*.007,.34);
-   touchDrag.x=t.clientX;touchDrag.y=t.clientY;
+   offset(touch.x-t.clientX,touch.y-t.clientY,.007);touch.x=t.clientX;touch.y=t.clientY;
   },{passive:false});
-  for(const name of ['touchend','touchcancel'])surface.addEventListener(name,()=>{
-   touchDrag=null;surface.classList.remove('delta-looking');
-  },{passive:true});
+  stage.addEventListener('touchend',()=>{touch=null;surface.classList.remove('delta-looking');},{passive:true});
+  stage.addEventListener('touchcancel',clearLook,{passive:true});
  }
  function send(force=false){
   if(!loaded||failed)return;
@@ -85,16 +78,17 @@ if(section){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   current=clamp((rootTop-rect.top)/Math.max(1,section.offsetHeight-stage.offsetHeight));
   currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
-  if((drag||touchDrag||lookX||lookY)&&(!lookEnabled()||Math.abs(current-lookProgress)>.004))cancelDrag(true);
-  surface.classList.toggle('delta-look-available',lookEnabled());
-  const end=clamp((current-.94)/.06);
-  stage.style.setProperty('--center-copy-opacity',String(1-clamp(current/.17)));
-  stage.style.setProperty('--center-globe-opacity',String(clamp((current-.94)/.035)));
+  // Do not cancel a drag on a few pixels of residual trackpad scrolling.
+  if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
+  surface.classList.toggle('is-available',canLook());
+  const progress=enhanced&&currentActive&&painted!==null?painted:current;
+  const end=clamp((progress-.94)/.06);
+  stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/.17)));
+  stage.style.setProperty('--center-globe-opacity',String(clamp((progress-.94)/.035)));
   stage.style.setProperty('--center-globe-scale',String(.04+end*2.7));
-  stage.style.setProperty('--center-globe-fade',String(1-clamp((current-.99)/.01)));
-  stage.style.setProperty('--center-end',String(clamp((current-.985)/.015)));
-  send();
-  requestAnimationFrame(update);
+  stage.style.setProperty('--center-globe-fade',String(1-clamp((progress-.99)/.01)));
+  stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
+  send();requestAnimationFrame(update);
  }
  if(!reduced){
   const preload=new IntersectionObserver(entries=>{
@@ -104,15 +98,20 @@ if(section){
   addEventListener('message',e=>{
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
-   if(e.data?.type==='delta-center-unavailable'){failed=true;stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));}
+   if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
+   if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
+   if(e.data?.type==='delta-center-unavailable'){
+    failed=true;clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
+    window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
+   }
   });
   frame.addEventListener('load',()=>{
-   // The scene and its controller are same-origin. A failed enhancement leaves V15 usable.
+   enhanced=false;painted=null;
    try {
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=3',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=4',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
@@ -121,4 +120,3 @@ if(section){
   requestAnimationFrame(update);
  }else{stage.classList.add('is-fallback');}
 }
-

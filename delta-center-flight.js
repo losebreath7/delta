@@ -64,21 +64,33 @@
   }
  }
  demoTelemetry(0);
- const blend=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
  const smooth=x=>{x=clamp01(x);return x*x*x*(x*(x*6-15)+10)};
  const segment=(x,a,b)=>clamp01((x-a)/(b-a));
  const phase=x=>x<approachEnd?'map':x<overviewEnd?'overview':x<faceEnd?'face':x<eyeEnd?'pupil':'space';
- function poseAt(x){
-  const map=C.aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,3.98,0,.005];
-  if(x<=approachEnd) return blend(enter,map,smooth(segment(x,0,approachEnd)));
-  if(x<=overviewEnd){
-   const u=smooth(segment(x,approachEnd,overviewEnd)),p=blend(map,overview,u);
-   p[0]-=.28*Math.sin(Math.PI*u);
-   p[1]+=.15*Math.sin(Math.PI*u);
-   return p;
+ // Share tangents at each shot, so map, turn and approach are one continuous move.
+ function track(aspect){
+  const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,3.98,0,.005];
+  const knots=[0,.14,approachEnd,.33,overviewEnd,.496,.538,.581,.623,faceEnd];
+  const points=[enter,[0,2.46,7.05,-.015,.008],map,[-.54,2.59,4.24,-.78,-.07],overview,
+   ...[.28,.45,.62,.80].map(u=>orbitToFace.at(u)),face];
+  for(let i=1;i<points.length;i++){
+   points[i]=points[i].slice();
+   const a=points[i-1][3],v=points[i][3]-a;
+   points[i][3]=a+Math.atan2(Math.sin(v),Math.cos(v));
   }
-  return orbitToFace.at(segment(x,overviewEnd,faceEnd));
+  const slopes=points.map((pose,i)=>pose.map((v,j)=>{
+   if(i===0||i===points.length-1)return 0;
+   const a=(v-points[i-1][j])/(knots[i]-knots[i-1]),b=(points[i+1][j]-v)/(knots[i+1]-knots[i]);
+   return a*b>0?2*a*b/(a+b):0;
+  }));
+  return x=>{
+   let i=0;while(i<knots.length-2&&x>knots[i+1])i++;
+   const h=knots[i+1]-knots[i],t=segment(x,knots[i],knots[i+1]),t2=t*t,t3=t2*t;
+   return points[i].map((v,j)=>(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*slopes[i][j]+(-2*t3+3*t2)*points[i+1][j]+(t3-t2)*h*slopes[i+1][j]);
+  };
  }
+ let evaluatePose=track(C.aspect),poseAspect=C.aspect,velocity=0,lastPainted=-1,lastPosted=0;
+ function poseAt(x){if(poseAspect!==C.aspect){poseAspect=C.aspect;evaluatePose=track(poseAspect)}return evaluatePose(x)}
  let manualX=0,manualY=0,viewX=0,viewY=0;
  addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='delta-center-progress')return;
@@ -90,16 +102,24 @@
   if(!scrollActive&&scrollReady){scrollWasActive=false;return}
   const elapsed=Math.max(0,now-scrollLast);
   const dt=Math.min(50,elapsed);scrollLast=now;
-  if(!scrollWasActive)renderedScroll=scrollProgress;
-  else renderedScroll+=(scrollProgress-renderedScroll)*(1-Math.exp(-dt/76));
-  if(Math.abs(scrollProgress-renderedScroll)<.00025)renderedScroll=scrollProgress;
+  if(!scrollWasActive){renderedScroll=scrollProgress;velocity=0;}
+  else {
+   const time=Math.min(170,elapsed)*.001,omega=17;
+   const error=renderedScroll-scrollProgress, slope=velocity+omega*error,e=Math.exp(-omega*time);
+   renderedScroll=clamp01(scrollProgress+(error+slope*time)*e);
+   velocity=(velocity-omega*slope*time)*e;
+   if(Math.abs(scrollProgress-renderedScroll)<.0002&&Math.abs(velocity)<.005){renderedScroll=scrollProgress;velocity=0;}
+  }
   scrollWasActive=scrollActive;
   const x=renderedScroll;
-  const manualFade=smooth((x-.23)/.055)*smooth((.62-x)/.065);
+  const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;
   viewY+=(manualY*manualFade-viewY)*feel;
   document.documentElement.dataset.deltaPhase=phase(x);
+  if(Math.abs(x-lastPainted)>.00025&&(now-lastPosted>32||x===scrollProgress)){
+   lastPainted=x;lastPosted=now;parent.postMessage({type:'delta-center-painted',progress:x},location.origin);
+  }
   tune(dt);
   if(x<eyeEnd){refresh(now);animatePeople(now);dots.forEach(f=>f(now));}
   if(x<faceEnd)demoTelemetry(now);
@@ -119,5 +139,7 @@
   if(!scrollReady){scrollReady=true;parent.postMessage({type:'delta-center-ready'},location.origin)}
  }
  scrollFrame=render;
+ parent.postMessage({type:'delta-center-motion-ready'},location.origin);
 })();
+
 
