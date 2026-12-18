@@ -368,14 +368,101 @@
  // Metric tiles along one road. The camera traverses the same space backwards.
  const driveStep=112,driveFirst=83,driveCount=15,driveLength=driveFirst+(driveCount-1)*driveStep+44;
  const routeSplit=()=>innerWidth<=767?.365:.413;
+ const endRadius=22, endCurve=driveLength+9, finalRun=102;
  const propMap={value:null},routeDistance={value:0},routeOn={value:0};
+ const bendAt={value:endCurve},bendRadius={value:endRadius},truckPath={value:new T.Vector3(-3.65,-6,0)};
+ const photoWorld={value:null},photoReady={value:0};
+ let landscapeLoad=false;
+ function prepareLandscape(){
+  if(landscapeLoad)return;
+  landscapeLoad=true;
+  const source=new URL('assets/delta-route/port-and-leasing.webp',location.href);
+  new T.TextureLoader().load(source.href,tex=>{
+   tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+   photoWorld.value=tex;photoReady.value=1;
+  });
+ }
+ function truckAfterBridge(driven,camera){
+  const progress=driven+6-endCurve,r=endRadius;
+  if(progress<=0){truckPath.value.set(-3.65,camera-driven-6,0);return;}
+  if(progress<r*Math.PI*.5){
+   const angle=progress/r;
+   truckPath.value.set(r-(r+3.65)*Math.cos(angle),camera-endCurve-(r+3.65)*Math.sin(angle),angle);
+  }else{
+   truckPath.value.set(r+progress-r*Math.PI*.5,camera-endCurve-r-3.65,Math.PI*.5);
+  }
+ }
  let sceneCanvas,sceneContext,propsTexture,lastPaintM=-100,lastDimensions='';
  const tiles=new Map();
+ const routePhotos=[null,'car-finance.webp','taxi.webp','equipment-rental.webp','quarry.webp','freight.webp','agriculture-left.jpg','municipal.webp','rail.webp','special-cargo.webp','private.webp','atlas','atlas','atlas','atlas'];
+ const imageCache=new Map(),routeAssets=new URL('assets/',location.href);
+ function preparePhoto(i){
+  const key=routePhotos[i];
+  if(!key||imageCache.has(key))return;
+  const img=new Image();
+  const entry={img,ready:false};imageCache.set(key,entry);
+  img.onload=()=>{
+   entry.ready=true;
+   routePhotos.forEach((v,j)=>{if(v===key)tiles.delete(j);});
+   lastDimensions='';
+  };
+  img.src=new URL(key==='atlas'?'delta-route/industry-atlas.webp':key,routeAssets).href;
+ }
+ function sceneryPhoto(i,density,g){
+  const key=routePhotos[i],r=imageCache.get(key);
+  if(!r?.ready)return false;
+  const image=r.img,atlas=key==='atlas';
+  const sw=atlas?image.naturalWidth*.5:image.naturalWidth,sh=atlas?image.naturalHeight*.5:image.naturalHeight;
+  const x0=atlas?((i-11)%2)*sw:0,y0=atlas?Math.floor((i-11)/2)*sh:0;
+  const plate=document.createElement('canvas'),pw=144*density,ph=driveStep*density;
+  plate.width=pw;plate.height=ph;
+  const ctx=plate.getContext('2d');
+  ctx.scale(density,density);ctx.filter='brightness(.88) saturate(.76)';
+  if(i===6){
+   ctx.drawImage(image,0,0,sw,sh,5,4,58,104);
+   ctx.drawImage(image,sw*.34,sh*.20,sw*.61,sh*.69,81,4,62,104);
+  }else{
+   // Open apron from the same photograph is the common ground around its
+   // subject; the vehicle cluster is scaled independently, not stretched.
+   ctx.drawImage(image,x0+sw*.57,y0+sh*.018,sw*.415,sh*.964,6,9,60,94);
+   ctx.drawImage(image,x0+sw*.57,y0+sh*.018,sw*.415,sh*.964,79,9,65,94);
+   const length=[0,36,32,63,78,59,86,59,73,62,47,45,43,38,53][i]||65;
+   const sc=document.createElement('canvas'),aspect=(sw*.58)/(sh*.964);
+   sc.height=Math.max(2,Math.round(length*density));sc.width=Math.max(2,Math.round(sc.height*aspect));
+   const sg=sc.getContext('2d'),sh0=sc.height,sw0=sc.width;
+   sg.drawImage(image,x0+sw*.010,y0+sh*.018,sw*.58,sh*.964,0,0,sw0,sh0);
+   sg.globalCompositeOperation='destination-in';
+   const vfade=sg.createLinearGradient(0,0,0,sh0);
+   vfade.addColorStop(0,'transparent');vfade.addColorStop(.15,'white');vfade.addColorStop(.83,'white');vfade.addColorStop(1,'transparent');
+   sg.fillStyle=vfade;sg.fillRect(0,0,sw0,sh0);
+   const hfade=sg.createLinearGradient(0,0,sw0,0);
+   hfade.addColorStop(0,'transparent');hfade.addColorStop(.12,'white');hfade.addColorStop(.69,'white');hfade.addColorStop(1,'transparent');
+   sg.fillStyle=hfade;sg.fillRect(0,0,sw0,sh0);
+   const w0=length*aspect;
+   ctx.drawImage(sc,Math.max(3,56-w0),(112-length)/2,w0,length);
+  }
+  ctx.filter='none';ctx.globalCompositeOperation='destination-in';
+  const feather=ctx.createLinearGradient(0,0,0,112);
+  feather.addColorStop(0,'transparent');feather.addColorStop(.12,'transparent');
+  feather.addColorStop(.29,'white');feather.addColorStop(.74,'white');
+  feather.addColorStop(.94,'transparent');feather.addColorStop(1,'transparent');
+  ctx.fillStyle=feather;ctx.fillRect(0,0,144,112);
+  const edges=ctx.createLinearGradient(0,0,144,0);
+  edges.addColorStop(0,'transparent');edges.addColorStop(.09,'white');
+  edges.addColorStop(.40,'white');edges.addColorStop(.46,'transparent');
+  edges.addColorStop(.54,'transparent');edges.addColorStop(.61,'white');
+  edges.addColorStop(.93,'white');edges.addColorStop(1,'transparent');
+  ctx.fillStyle=edges;ctx.fillRect(0,0,144,112);
+  ctx.globalCompositeOperation='source-over';
+  g.drawImage(plate,-72,0,144,112);
+  return true;
+ }
  function pixelTile(index){
   if(tiles.has(index))return tiles.get(index);
-  const c=document.createElement('canvas'),density=5,extent=144,height=driveStep;
+  const c=document.createElement('canvas'),density=7,extent=144,height=driveStep;
   c.width=extent*density;c.height=height*density;
   const g=c.getContext('2d');g.scale(density,density);g.translate(extent/2,0);
+  if(sceneryPhoto(index,density,g)){tiles.set(index,c);return c;}
   let seed=36512+index*979;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const rect=(x,y,w,h,fill)=>{g.fillStyle=fill;g.fillRect(x,y,w,h);};
@@ -516,6 +603,7 @@
   const g=sceneContext,m=ppm*scale;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(m,0,0,m,cw/2,ch/2-travel*m);
   const off=driveFirst-driveStep/2,lo=Math.max(0,Math.floor((travel-h/(2*ppm)-off)/driveStep)),hi=Math.min(driveCount-1,Math.floor((travel+h/(2*ppm)-off)/driveStep));
+  for(let i=Math.max(0,lo-1);i<=Math.min(driveCount-1,hi+3);i++)preparePhoto(i);
   for(let i=lo;i<=hi;i++)g.drawImage(pixelTile(i),-72,off+i*driveStep,144,driveStep);
   for(const key of tiles.keys())if(key<lo-1||key>hi+1)tiles.delete(key);
   propsTexture.needsUpdate=true;
@@ -547,8 +635,9 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn;
-  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap;
+  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,bendAt,bendRadius;
+  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld;
+  uniform vec3 truckPath;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
   float grain(vec2 p){
    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -610,29 +699,51 @@
     vec4 scenery=texture2D(propMap,coord);
     float solid=along>140.?land:1.;
     water=mix(water,scenery.rgb,scenery.a*solid);
+    if(photoReady>.5){
+     vec2 photoUV=vec2(.5+q.x/(resolution.x<resolution.y?95.:144.),(250.-along)/250.);
+     float span=smoothstep(.011,.13,photoUV.y)*(1.-smoothstep(.85,.995,photoUV.y));
+     float sides=smoothstep(0.,.04,photoUV.x)*(1.-smoothstep(.96,1.,photoUV.x));
+     vec3 grade=texture2D(photoWorld,photoUV).rgb*vec3(.86,.91,.94);
+     water=mix(water,grade,span*sides*smoothstep(7.5,12.,abs(q.x)));
+    }
    }
    // The deck stays 16 m wide, even when it is below a single pixel.
-   float side=abs(q.x), halfDeck=8.;
+   float side=abs(q.x),roadAlong=worldQ.y, signedEdge=q.x;
+   float mY=-worldQ.y-bendAt;
+   if(routeOn>.5&&mY>0.){
+    if(q.x>=bendRadius){
+     signedEdge=bendRadius-mY;
+     roadAlong=-bendAt-bendRadius*1.570796-(q.x-bendRadius);
+    }else{
+     signedEdge=bendRadius-length(vec2(q.x-bendRadius,mY));
+     roadAlong=-bendAt-bendRadius*atan(mY,bendRadius-q.x);
+    }
+    side=abs(signedEdge);
+   }
+   float halfDeck=8.;
    float projectedHalf=halfDeck*ppm;
-   float pixelLeft=P.x-.5,pixelRight=P.x+.5;
+   float pixelLeft=signedEdge*ppm-.5,pixelRight=signedEdge*ppm+.5;
    float deck=max(0.,min(pixelRight,projectedHalf)-max(pixelLeft,-projectedHalf));
    deck*=smoothstep(.20,1.14,2.*projectedHalf);
 
-   float shadow=cover(q.x-3.1,9.3,3.2+aa);
-   float piers=1.-smoothstep(.11,.23,abs(fract((worldQ.y+17.)/34.)-.5));
+   float shadow=cover(signedEdge-3.1,9.3,3.2+aa);
+   float piers=1.-smoothstep(.11,.23,abs(fract((roadAlong+17.)/34.)-.5));
    water*=1.-shadow*(.18+.13*piers*smoothstep(.36,1.4,ppm))*near*(1.-land*.84);
    float asphalt=grain(q*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
    vec3 road=vec3(.067,.080,.086)+asphalt;
    float detail=smoothstep(.22,1.8,ppm);
    float rails=cover(side-7.77,.16,aa)*detail;
    float seam=cover(side-6.75,.074,aa)*detail;
-   float dash=smoothstep(.15,.21,fract((worldQ.y+.3)/12.6))*(1.-smoothstep(.47,.53,fract((worldQ.y+.3)/12.6)));
+   float dash=smoothstep(.15,.21,fract((roadAlong+.3)/12.6))*(1.-smoothstep(.47,.53,fract((roadAlong+.3)/12.6)));
    road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
-   road+=cover(q.x,.082,aa)*dash*vec3(.56,.59,.56)*detail;
+   road+=cover(signedEdge,.082,aa)*dash*vec3(.56,.59,.56)*detail;
    vec3 dst=mix(water,road,deck);
    if(bridgeAssets>.99&&ppm>.16){
     float truckY=mix(43.,-6.,smoothstep(.17,1.,s));
-    vec2 V=(q-vec2(-3.65,truckY))/vec2(17.2*154./643.,17.2)+.5;
+    vec3 pose=routeOn>.5?truckPath:vec3(-3.65,truckY,0.);
+    float c=cos(pose.z),r=sin(pose.z);
+    vec2 carQ=mat2(c,-r,r,c)*(q-pose.xy);
+    vec2 V=carQ/vec2(17.2*154./643.,17.2)+.5;
     if(all(greaterThan(V,vec2(-.04)))&&all(lessThan(V,vec2(1.05)))){
      vec4 cab=texture2D(bridgeCab,clamp(V,vec2(.002),vec2(.998)));
      vec4 trailer=texture2D(bridgeTrailer,clamp(V,vec2(.002),vec2(.998)));
@@ -645,7 +756,7 @@
     }
    }
    gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap});
+  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,bendAt,bendRadius,truckPath});
  function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
@@ -660,8 +771,12 @@
   bridgePPM.value=ppm0*Math.exp(span*curve);
   if(distance>0)bridgePPM.value*=1.-.21*smooth(segment(distance,0,44));
   satelliteRatio.value=ppm0/bridgePPM.value;
-  routeDistance.value=distance;routeOn.value=distance>0?1:0;
-  if(distance>0)paintRoadProps(w,h,bridgePPM.value,distance);
+  const camera=Math.min(driveLength,distance)+16*smooth(segment(distance-driveLength,0,35));
+  routeDistance.value=camera;routeOn.value=distance>0?1:0;
+  if(distance>0){
+   truckAfterBridge(distance,camera);
+   paintRoadProps(w,h,bridgePPM.value,camera);
+  }
   R.setRenderTarget(satelliteFrame);
   macro(now,0);
   R.setRenderTarget(null);
@@ -690,7 +805,7 @@
   }
   scrollWasActive=scrollActive;
   const x=Math.min(1,renderedScroll/routeSplit());
-  const distance=driveLength*segment(renderedScroll,routeSplit(),1);
+  const distance=(driveLength+finalRun)*segment(renderedScroll,routeSplit(),1);
   routeLabel(distance,distance>0&&!!worldBody?.loaded.surface);
   const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
@@ -717,6 +832,7 @@
    // Tie the cosmic camera to scroll too, so tracking backwards retraces the reveal.
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
    eyeShot.value=dive;
+   if(x>.65){prepareLandscape();preparePhoto(1);preparePhoto(2);}
    if(x>.72)prepareBridge();
    if(x>=bridgeJoin&&worldBody?.loaded.surface)bridgeAt(x,now,distance);
    else macro(now,0);
