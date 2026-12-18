@@ -35,6 +35,73 @@
   starsMat.fragmentShader=`varying float value;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float c=exp(-r*r*92.);float h=exp(-r*12.);gl_FragColor=vec4(mix(vec3(.54,.72,1.),vec3(1.,.88,.75),clamp((value-.72)*1.2,0.,1.)),value*(c+.24*h)*.77);}`;
   starsMat.needsUpdate=true;
  }
+ // Demo telemetry lives on the 3D display, not in an overlay on the site.
+ const wallHud=tex(1200,154,()=>{});
+ wallHud.depthWrite=false;
+ const wallCard=plane(S,0,1.57,.29,4.85,.625,wallHud);
+ wallCard.name='delta-wall-telemetry';
+ wallCard.renderOrder=3;
+ const hud=wallHud.map.image.getContext('2d');
+ const ink='#e7f2ff',soft='#a4bbd6',mint='#88fce1',warn='#ffd08a';
+ const units=[
+  {id:'ТЯГАЧ 024',speed:64,fuel:218,route:8},
+  {id:'САМОСВАЛ 017',speed:42,fuel:183,route:12},
+  {id:'ПОГРУЗЧИК 006',speed:18,fuel:96,route:5}
+ ];
+ const log=[
+  ['Вход в геозону',1],
+  ['Телеметрия обновлена',0],
+  ['Прибытие на объект',0],
+  ['Стоянка началась',0],
+ ];
+ function drawHud(now){
+  const sec=Math.floor(now/1000),event=log[Math.floor(sec/5)%log.length],unit=units[Math.floor(sec/5)%units.length];
+  const stamp='14:'+String(26+Math.floor(sec/60)%30).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+  const label=(s,x,y,px,color=ink,weight=600)=>{hud.font=weight+' '+px+'px Arial';hud.fillStyle=color;hud.fillText(s,x,y)};
+  hud.clearRect(0,0,1200,154);
+  hud.fillStyle='#061522';hud.fillRect(0,0,1200,154);
+  hud.fillStyle='#21445f';hud.fillRect(0,0,1200,3);
+  hud.fillStyle=mint;hud.beginPath();hud.arc(27,30,7,0,Math.PI*2);hud.fill();
+  label('ДЕМО / МОНИТОРИНГ',48,38,25,mint);
+  label(stamp+'  UTC+5',956,38,25,soft);
+  hud.fillStyle='#20384f';hud.fillRect(28,55,1144,2);
+  for(const x of [430,744])hud.fillRect(x,73,2,57);
+  label(unit.id,28,92,25,soft);label('●  В сети',28,132,34,mint);
+  label('СКОРОСТЬ / ТОПЛИВО',455,92,23,soft);
+  label((unit.speed+Math.round(3*Math.sin(sec*.67)))+' км/ч   ·   '+(unit.fuel-sec%3)+' л',455,130,33);
+  label('ПОСЛЕДНЕЕ СОБЫТИЕ',770,92,24,soft);
+  label(event[0],770,130,30,event[1]?warn:mint);
+  wallHud.map.needsUpdate=true;
+ }
+ const markGeom=new T.CircleGeometry(.033,12);
+ const trailGeom=new T.CircleGeometry(.018,10);
+ const markerMats=[mint,warn].map(color=>new T.MeshBasicMaterial({color,toneMapped:false,depthWrite:false}));
+ const fades=[.40,.24,.13].map(opacity=>new T.MeshBasicMaterial({color:mint,transparent:true,opacity,depthWrite:false,toneMapped:false}));
+ const markers=units.filter(u=>routes[u.route]).map((u,i)=>{
+  const head=mesh(S,markGeom,markerMats[i===1?1:0],0,0,.235);head.renderOrder=2;
+  const trail=fades.map(m=>{const dot=mesh(S,trailGeom,m,0,0,.233);dot.renderOrder=1;return dot;});
+  return {head,trail,route:routes[u.route],offset:i*.24};
+ });
+ let shownSec=-1, prevBeat=-1;
+ function demoTelemetry(now){
+  const sec=Math.floor(now/1000), beat=Math.floor(now/80);
+  const cardScale=C.aspect<.8?Math.min(1,C.aspect*1.52):1;
+  wallCard.scale.set(cardScale,cardScale,1);
+  if(sec!==shownSec){drawHud(now);shownSec=sec;}
+  if(beat===prevBeat)return;
+  prevBeat=beat;
+  for(const {head,trail,route,offset} of markers){
+   const [x,y,X,Y,m,n]=route;
+   const dest=(dot,q)=>{
+    const u=q-Math.floor(q),h=1-u;
+    dot.position.x=((x*h*h+2*h*u*m+X*u*u)/3072-.5)*12.96;
+    dot.position.y=2.67+(.5-(y*h*h+2*h*u*n+Y*u*u)/1024)*4.36;
+   };
+   const u=now*.000075+offset;
+   dest(head,u);trail.forEach((v,i)=>dest(v,u-(i+1)*.025));
+  }
+ }
+ demoTelemetry(0);
  const blend=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
  const smooth=x=>{x=clamp01(x);return x*x*x*(x*(x*6-15)+10)};
  const segment=(x,a,b)=>clamp01((x-a)/(b-a));
@@ -61,6 +128,7 @@
   document.documentElement.dataset.deltaPhase=phase(x);
   tune(dt);
   if(x<eyeEnd){refresh(now);animatePeople(now);dots.forEach(f=>f(now));}
+  if(x<faceEnd)demoTelemetry(now);
   if(x<=faceEnd){
    dive=0;C.zoom=1;C.near=.025;C.updateProjectionMatrix();
    const pose=poseAt(x);
