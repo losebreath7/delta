@@ -308,10 +308,8 @@
     if(trace>.001){
      vec2 error=(uv0-vec2((180.+51.25)/360.,(90.+46.12)/180.))*vec2(360.,180.);
      vec2 pixels=error/max(fwidth(error),vec2(.00003));
-     float extent=.91*smoothstep(.19,.82,trace);
-     float path=(1.-smoothstep(1.55,2.7,abs(pixels.x)))*(1.-smoothstep(extent,extent+max(.001,fwidth(error.y)*2.),abs(error.y)));
-     float dotMark=1.-smoothstep(5.4,6.6,length(pixels));
-     col=mix(col,vec3(.96,.105,.15),max(path,dotMark)*smoothstep(.005,.16,trace));
+     float dotMark=1.-smoothstep(4.4,5.6,length(pixels));
+     col=mix(col,vec3(.96,.105,.15),dotMark*trace);
     }
     gl_FragColor=vec4(col,1.);
    }`,toneMapped:false});
@@ -334,7 +332,7 @@
  }
  // Smooth monotonic interpolation in log-altitude keeps the descent continuous
  // and gives the full globe a readable beat before the last push to the coast.
- const approachKeys=[[0,95],[.15,26],[.36,4.0],[.46,2.4],[.61,.64],[.73,.19],[.83,.061],[.918,.019],[1,.0058]];
+ const approachKeys=[[0,95],[.15,26],[.36,4.0],[.46,2.4],[.61,.64],[.73,.19],[.83,.061],[.918,.015],[1,.0042]];
  function orbitalAltitude(t){
   let i=0;while(i<approachKeys.length-2&&t>approachKeys[i+1][0])i++;
   const [a,y]=approachKeys[i],[b,z]=approachKeys[i+1];
@@ -353,8 +351,10 @@
   const {group,body,halo,u,loaded}=worldBody;
   if(!loaded.surface){group.visible=false;return;}
   if(!planetSignal){planetSignal=true;parent.postMessage({type:'delta-center-planet-ready'},location.origin);}
-  const t=segment(x,.850,.968),portrait=C.aspect<.8;
-  const alt=orbitalAltitude(t)*(portrait?1+.66*Math.sin(Math.PI*t)**2:1);
+  const t=segment(x,.850,.949),portrait=C.aspect<.8;
+  // Match framing across aspect ratios before handing over to the water shot.
+  const finalCrop=1-smooth(segment(t,.79,1))*(1-Math.min(1,1.85/Math.max(1,C.aspect)));
+  const alt=orbitalAltitude(t)*(portrait?1+.66*Math.sin(Math.PI*t)**2:1)*finalCrop;
   const turn=smooth(segment(t,.15,.68));
   const drift=(1-smooth(segment(t,.10,.65)))*.066;
   group.visible=x>=.850;
@@ -367,13 +367,13 @@
   u.light.value.set(-.44+.38*turn,.40-.19*turn,.77+.15*turn).normalize();
   halo.material.uniforms.strength.value=1-smooth(segment(t,.58,.87));
   halo.visible=t<.88;
-  u.trace.value=segment(t,.63,.94);
+  u.trace.value=smooth(segment(t,.58,.68))*(1-smooth(segment(t,.83,.94)));
   document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
  }
- // The red geographic trace and the overhead bridge share the same centerline.
+ // Stay on the satellite view until only water is in frame, then hand off to the bridge.
  // The bridge is a visual transition, not a road recorded in the satellite data.
  const bridgeScene=new T.Scene();
- const bridgeMix={value:0},bridgeProgress={value:0},bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
+ const bridgeMix={value:0},bridgeProgress={value:0},bridgeSea={value:null},bridgeSeaReady={value:0},bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
  let loadBridgeTextures=false;
  function prepareBridge(){
   if(loadBridgeTextures)return;
@@ -388,23 +388,25 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeMix,bridgeProgress,bridgeAssets;
-  uniform sampler2D bridgeCab,bridgeTrailer;
+  uniform float bridgeMix,bridgeProgress,bridgeAssets,bridgeSeaReady;
+  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
   float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}
   float line(float d,float w){return 1.-smoothstep(w,w+1.25,abs(d));}
   void main(){
    vec2 P=(coord-.5)*resolution;
    float s=bridgeProgress,m=min(resolution.x,resolution.y);
-   float lift=smoothstep(.15,.83,s);
+   float lift=smoothstep(.08,.72,s);
    float width=mix(1.7,min(resolution.x*(resolution.x<resolution.y?.151:.092),resolution.y*.127),lift);
    float side=abs(P.x);
-   float road=1.-smoothstep(width-.8,width+.8,side);
+   float road=(1.-smoothstep(width-.8,width+.8,side))*smoothstep(.06,.27,s);
    float art=grain(coord*vec2(16.,32.));
    float wave=grain(coord*vec2(13.,83.)+vec2(art*1.6,s*.38));
    float sheen=pow(max(0.,wave),3.)*.085;
-   vec3 water=mix(vec3(.048,.151,.208),vec3(.118,.176,.186),smoothstep(.20,1.,s));
-   water+=vec3(.34,.57,.60)*(sheen+art*.044)-dot(coord-.5,coord-.5)*.043;
+   vec3 offshore=vec3(.088,.246,.34);
+   if(bridgeSeaReady>.5)offshore=texture2D(bridgeSea,vec2(14.25/28.,12.12/20.)).rgb*.90;
+   vec3 water=mix(offshore,vec3(.118,.176,.186),smoothstep(.03,.89,s));
+   water+=(vec3(.34,.57,.60)*(sheen+art*.033)-dot(coord-.5,coord-.5)*.035)*smoothstep(.05,.70,s);
    float shadow=1.-smoothstep(width*.78,width+12.+width*.15,abs(P.x-width*.24));
    water*=1.-shadow*.47*lift;
    float noise=(hash(floor(gl_FragCoord.xy))-.5)*.017;
@@ -416,10 +418,6 @@
               (1.-smoothstep(.55,.59,fract((P.y+resolution.y*.031)/max(38.,resolution.y*.104))));
    vec3 dst=mix(water,deck,road);
    dst+=line(P.x,1.25)*dash*vec3(.46,.51,.51)*smoothstep(.55,.94,s);
-   vec3 red=vec3(.96,.105,.15);
-   float redTrace=line(P.x,1.6)*(1.-smoothstep(.28,.82,s));
-   float dotR=1.-smoothstep(5.5,6.6,length(P));
-   dst=mix(dst,red,max(redTrace,dotR*(1.-smoothstep(.10,.43,s))));
    if(bridgeAssets>.99){
     float size=resolution.y*(resolution.x<resolution.y?.27:.36);
     float centerY=mix(.70,-.09,smoothstep(.40,1.,s))*resolution.y;
@@ -437,11 +435,13 @@
     }
    }
    gl_FragColor=vec4(clamp(dst,0.,1.),bridgeMix);
-  }`,{bridgeMix,bridgeProgress,bridgeAssets,bridgeCab,bridgeTrailer});
+  }`,{bridgeMix,bridgeProgress,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,bridgeSeaReady});
  function bridgeAt(x){
   if(x>.72)prepareBridge();
-  bridgeMix.value=smooth(segment(x,.943,.966));
-  bridgeProgress.value=segment(x,.945,1);
+  bridgeMix.value=worldBody?.loaded.surface?smooth(segment(x,.956,.972)):0;
+  bridgeProgress.value=segment(x,.959,1);
+  bridgeSeaReady.value=Number(!!worldBody?.loaded.tile);
+  if(bridgeSeaReady.value)bridgeSea.value=worldBody.u.tile.value;
   if(bridgeMix.value<=0)return;
   document.documentElement.dataset.deltaEarthPhase='bridge';
   R.autoClear=false;
