@@ -112,7 +112,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=5',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=6',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

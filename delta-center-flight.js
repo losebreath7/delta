@@ -32,6 +32,159 @@
   starsMat.fragmentShader=`varying float value;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float c=exp(-r*r*104.);float h=exp(-r*16.);gl_FragColor=vec4(mix(vec3(.66,.77,1.),vec3(1.,.90,.75),clamp((value-.54)*1.35,0.,1.)),value*(c+.15*h)*.69);}`;
   starsMat.needsUpdate=true;
  }
+ // Keep the employee's actual face and lid geometry. Only replace the projected
+ // corneal detail during the close-up, then open the aperture onto the same sky.
+ const eyePortal=portal.children.find(o=>o.isMesh)?.material;
+ const eyeShot={value:0};
+ if(blank?.uniforms?.dust){
+  blank.uniforms.eyeShot=eyeShot;
+  blank.fragmentShader=blank.fragmentShader.replace('uniform float time,progress;', 'uniform float time,progress,eyeShot;').replace('gl_FragColor=vec4(col,1.);', `
+   vec2 pos=(coord-.5)*resolution/min(resolution.x,resolution.y);
+   float handoff=smoothstep(.72,.93,eyeShot)*(1.-smoothstep(3.0,3.55,time));
+   vec2 k0=pos-vec2(-.21,.19),k1=pos-vec2(-.12,.24),k2=pos-vec2(.19,-.16),k3=pos-vec2(.061,.108);
+   float stars=exp(-dot(k0,k0)*183000.)*.81+exp(-dot(k1,k1)*208000.)*.54
+              +exp(-dot(k2,k2)*171000.)*.70+exp(-dot(k3,k3)*218000.)*.36;
+   col+=vec3(.69,.82,1.)*stars*handoff;
+   gl_FragColor=vec4(col,1.);
+  `);
+ }
+ if(eyePortal?.uniforms?.space){
+  eyePortal.uniforms.eyeShot=eyeShot;
+  eyePortal.fragmentShader=`
+   varying vec2 coord;
+   uniform sampler2D space;
+   uniform vec2 origin,resolution;
+   uniform float radius,eyeShot;
+   float hash(float x){return fract(sin(x*17.17)*43758.5453);}
+   float noise(float x){float i=floor(x);return mix(hash(i),hash(i+1.),smoothstep(0.,1.,fract(x)));}
+   float glint(vec2 p,vec2 c,vec2 w){vec2 q=(p-c)/w;return exp(-dot(q,q));}
+   float spark(vec2 p,vec2 center,vec2 end,float flight,float stretch,float strength){
+    vec2 k=mix(center,end,flight);
+    vec2 shape=mix(vec2(.087,.033)*stretch,vec2(.0023,.0023),flight);
+    float core=glint(p,k,shape),scatter=glint(p,k,shape*2.35);
+    return strength*(.91*core+.13*scatter);
+   }
+   void main(){
+    vec2 p=(gl_FragCoord.xy-origin)/max(radius,1.);
+    // The thin lens mask fits under the actual upper and lower lid.
+    vec2 q=p-vec2(.016,.008);
+    float r=length(q*vec2(1.,1.014));
+    float a=atan(q.y,q.x);
+    float upper=.592-.106*p.x*p.x+.045*p.x;
+    float lower=-.588+.097*p.x*p.x+.050*p.x;
+    float cover=mix(smoothstep(lower-.025,lower+.05,p.y)*(1.-smoothstep(upper-.06,upper+.025,p.y)),1.,smoothstep(.655,.76,eyeShot));
+    
+    float inner=.414+.010*noise(a*17.)+.012*noise(a*6.);
+    float edge=mix(inner,inner*1.065,smoothstep(.49,.70,eyeShot));
+    float pupilCut=1.-smoothstep(edge-.018,edge+.016,r);
+    float fil= .52*noise(a*55.+sin(r*18.+a*7.)*.59)+.30*noise(a*113.+r*7.+sin(r*23.)*.38)
+              +.18*noise(a*227.+sin(r*36.+a*4.)*.88);
+    float ring=exp(-pow((r-.61-.072*(noise(a*19.)-.5))*15.,2.));
+    vec3 iris=mix(vec3(.092,.048,.029),vec3(.39,.247,.131),pow(fil,1.52));
+    iris+=ring*vec3(.062,.039,.018)*(1.-fil*.61);
+    iris*= (1.-.56*smoothstep(.78,.97,r))*(.46+.47*smoothstep(-.14,.49,-q.y)+.11*smoothstep(-.7,.52,q.x));
+    iris*=mix(.45,1.,smoothstep(edge-.016,edge+.065,r));
+    vec3 sky=texture2D(space,coord).rgb;
+    float emerging=smoothstep(.58,.88,eyeShot);
+    vec3 core=sky*emerging; // true black before any stars enter
+    float travel=smoothstep(.56,.84,eyeShot);
+    vec2 sp=(gl_FragCoord.xy-resolution*.5)/min(resolution.x,resolution.y);
+    // Two soft monitor reflections separate into smaller points in the same frame.
+    float old=1.-smoothstep(.0,.93,travel);
+    vec2 curved=q+vec2(.32*q.x*q.y,.17*q.x*q.x);
+    float primary=glint(curved,vec2(-.192,.211),vec2(.090,.033));
+    float weak=glint(curved,vec2(.161,-.13),vec2(.044,.014));
+    float reflection=(primary*.67+weak*.25)*old;
+    float scatterGate=smoothstep(.02,.24,travel)*(1.-smoothstep(.82,1.,travel));
+    float flecks=spark(sp,vec2(-.056,.060),vec2(-.21,.19),travel,1.,.92)
+                +spark(sp,vec2(-.049,.057),vec2(-.12,.24),travel,.90,.68)
+                +spark(sp,vec2(.041,-.037),vec2(.19,-.16),travel,.59,.65)
+                +spark(sp,vec2(-.047,.062),vec2(.061,.108),travel,.53,.42);
+    vec3 surface=mix(iris,core,pupilCut)+vec3(.77,.89,1.)*reflection;
+    float irisMask=(1.-smoothstep(.83,1.00,r))*cover*smoothstep(.325,.505,eyeShot);
+    // Expand from the pupil, not its iris rim. At the handoff the portal and
+    // normal starfield sample the exact same camera with no color or size jump.
+    float skyAlpha=max(pupilCut*cover*emerging,smoothstep(.726,.814,eyeShot));
+    float alpha=skyAlpha+irisMask*(1.-skyAlpha);
+    vec3 composed=(sky*skyAlpha+surface*irisMask*(1.-skyAlpha))/max(alpha,.00001);
+    composed+=vec3(.66,.80,1.)*flecks*scatterGate*max(pupilCut*cover,skyAlpha);
+    if(alpha<.001)discard;
+    gl_FragColor=vec4(composed,alpha);
+   }`;
+  eyePortal.needsUpdate=true;
+ }
+ // Build tapered, irregular upper and lower lash ribbons on the existing head
+ // rig, so they follow the employee's face and lids rather than floating in 2D.
+ const headRig=rigs.get(3),headsetGroup=headRig?.headset;
+ const lashMesh=headsetGroup?.children.find(o=>o.geometry?.getAttribute('drop'));
+ if(lashMesh){
+  const pos=[],weights=[],color=[],idx=[];
+  const random=i=>{const t=Math.sin(i*139.17+41.83)*43758.5453;return t-Math.floor(t);};
+  for(const side of [-1,1])for(const upper of [true,false]){
+   const count=upper?65:29;
+   for(let i=0;i<count;i++){
+    const seed=i+117*side+(upper?0:251);
+    const u=((i+.16+.68*random(seed))/count)*2-1;
+    const arc=Math.max(0,1-u*u),full=Math.sqrt(arc);
+    const rootX=.033+(upper?.0128:.0123)*u;
+    const rootY=1.40032+(upper?.00383:-.00367)*arc+(upper?.00018:-.00032)+.00037*u+.00020*random(seed+29);
+    const rootZ=-.11388+.00423*u*u+.00058*u+(upper?0:.00056);
+    const len=(upper?.00131+.00257*full:.00061+.00113*full)*(.53+.58*random(seed+13));
+    const sweep=(.19+.65*u+.33*(random(seed+19)-.5))*(upper?1:.78);
+    const rootWidth=(upper?.000072:.000057)*(.53+.68*random(seed+53));
+    const light=.019+.026*random(seed+4),start=pos.length/3,segments=6;
+    for(let j=0;j<=segments;j++){
+     const t=j/segments, width=rootWidth*(1.-.94*Math.pow(t,.92));
+     const px=rootX+len*sweep*(.26*t+1.00*t*t);
+     const py=rootY+(upper?1:-1)*len*(.16*t+.81*t*t);
+     const pz=rootZ-len*(1.12*t-.40*t*t);
+     for(const edge of [-1,1]){
+      pos.push(side*(px+edge*width),py+edge*width*.17,pz+edge*width*.29);
+      weights.push((upper?-.0058:.00085)*arc);
+      color.push(light*1.08,light*.80,light*.67);
+     }
+     if(j){let b=start+j*2;idx.push(b-2,b-1,b,b-1,b+1,b);}
+    }
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('drop',new T.Float32BufferAttribute(weights,1));
+  geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.setIndex(idx);
+  lashMesh.geometry=geo;
+  lashMesh.material.color.setHex(0xffffff);lashMesh.material.vertexColors=true;
+  lashMesh.material.opacity=.86;lashMesh.material.needsUpdate=true;
+  lashMesh.name='delta-natural-eyelashes';
+ }
+ // Sculpt lighting at the lid margin and eye socket without replacing skin texture.
+ S.traverse(obj=>{
+  const mat=obj.material;
+  if(mat?.userData?.rigKey!=='true')return;
+  const previous=mat.onBeforeCompile;
+  mat.onBeforeCompile=function(shader,renderer){
+   previous.call(this,shader,renderer);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    float lidX=(abs(portrait.x)-.033)*1000.;
+    float lidY=(portrait.y-1.40026)*1000.;
+    float hood=max(0.,1.-pow(lidX/13.7,2.));
+    float rimTop=3.38*hood+.029*lidX;
+    float rimLow=-3.13*hood+.023*lidX;
+    float taper=1.-smoothstep(9.2,14.4,abs(lidX));
+    float facing=1.-smoothstep(-.105,-.082,portrait.z);
+    float socket=exp(-pow((lidY-7.5+.019*lidX*lidX)/3.3,2.))*exp(-pow(lidX/21.,2.));
+    float lowerFold=exp(-pow((lidY+6.6-.015*lidX*lidX)/1.7,2.))*exp(-pow(lidX/18.,2.));
+    float upperShade=exp(-pow((lidY-rimTop-.32)/.57,2.))*taper;
+    float wetLid=exp(-pow((lidY-rimLow+.13)/.37,2.))*taper;
+    diffuseColor.rgb*=1.-facing*(.15*socket+.08*lowerFold+.14*upperShade)*(1.-shut*.72);
+    diffuseColor.rgb+=vec3(.038,.023,.019)*wetLid*facing*(1.-shut);
+    diffuseColor.rgb+=vec3(.024,.014,.010)*exp(-pow((lidY-rimTop-1.11)/.66,2.))*taper*facing;
+    #include <roughnessmap_fragment>
+    roughnessFactor=mix(roughnessFactor,.41,wetLid*facing*.52);
+   `);
+  };
+  mat.needsUpdate=true;
+ });
+
  // Keep route markers on the wall; telemetry is on the operator screens.
  const mint='#88fce1',warn='#ffd08a';
  const markGeom=new T.CircleGeometry(.033,12);
@@ -223,9 +376,10 @@
    shoot();
   } else {
    const d=segment(x,faceEnd,eyeEnd);
-   dive=x>=eyeEnd?1:smooth(d);
+   dive=x>=eyeEnd?1:smooth(d-.078*Math.sin(Math.PI*d)**2);
    // Tie the cosmic camera to scroll too, so tracking backwards retraces the reveal.
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
+   eyeShot.value=dive;
    macro(now,0);
   }
   if(!scrollReady){scrollReady=true;parent.postMessage({type:'delta-center-ready'},location.origin)}
