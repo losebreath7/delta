@@ -113,95 +113,68 @@
    }`;
   eyePortal.needsUpdate=true;
  }
- // Resolve roots on the imported face surface itself. Each root starts just
- // inside the skin, which prevents disconnected stubs in the extreme close-up.
- let faceGeo;
- S.traverse(o=>{if(o.material?.userData?.rigKey==='true')faceGeo=o.geometry;});
+ // The imported portrait keeps both lid margins, but no lash geometry.
  const headRig=rigs.get(3),headsetGroup=headRig?.headset;
  const lashMesh=headsetGroup?.children.find(o=>o.geometry?.getAttribute('drop'));
- if(lashMesh&&faceGeo?.index){
-  const vertices=faceGeo.attributes.position, indices=faceGeo.index;
-  const eyeTriangles=[],result=new T.Vector3(),ray=new T.Ray(new T.Vector3(),new T.Vector3(0,0,1));
-  for(let i=0;i<indices.count;i+=3){
-   const f=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(vertices,indices.getX(i+j)));
-   if(f.some(p=>Math.abs(p.x)>.015&&Math.abs(p.x)<.051&&p.y>1.393&&p.y<1.409&&p.z<-.100)){
-    eyeTriangles.push({f,x0:Math.min(...f.map(v=>v.x)),x1:Math.max(...f.map(v=>v.x)),y0:Math.min(...f.map(v=>v.y)),y1:Math.max(...f.map(v=>v.y))});
-   }
-  }
-  function rootDepth(x,y){
-   ray.origin.set(x,y,-.134);
-   let z=Infinity;
-   for(const a of eyeTriangles)if(x>=a.x0&&x<=a.x1&&y>=a.y0&&y<=a.y1&&ray.intersectTriangle(...a.f,false,result)){
-    z=Math.min(z,result.z);
-   }
-   return z;
-  }
-  const pos=[],weights=[],color=[],idx=[];
-  const random=i=>{const t=Math.sin(i*139.17+41.83)*43758.5453;return t-Math.floor(t);};
-  for(const side of [-1,1])for(const upper of [true,false]){
-   const count=upper?48:19;
-   for(let i=0;i<count;i++){
-    const seed=i+117*side+(upper?0:251);
-    const u=((i+.14+.73*random(seed))/count)*2-1;
-    const arc=Math.max(0,1-u*u),full=Math.sqrt(arc);
-    const rootX=side*(.033+(upper?.0119:.0099)*u);
-    const rootY=1.40026+(upper?.00360:-.00355)*arc-(upper?0:.00072*(1-arc))+.00037*u+.00017*(random(seed+29)-.5);
-    const z=rootDepth(rootX,rootY);
-    if(!Number.isFinite(z))continue;
-    const rootZ=z+.00027;
-    const len=(upper?.00063+.00159*full:.00031+.00084*full)*(.53+.63*random(seed+13));
-    const sweep=(.20+.68*u+.38*(random(seed+19)-.5))*(upper?1:.76);
-    const rootWidth=(upper?.000040:.000034)*(.66+.59*random(seed+53));
-    const light=.014+.018*random(seed+4),start=pos.length/3,segments=7;
-    for(let j=0;j<=segments;j++){
-     const t=j/segments,width=rootWidth*(1.-.94*Math.pow(t,.98));
-     const px=rootX+side*len*sweep*(.29*t+.94*t*t);
-     const py=rootY+(upper?1:-1)*len*(.09*t+.79*t*t);
-     const pz=rootZ-len*(1.55*t-.65*t*t);
-     for(const edge of [-1,1]){
-      pos.push(px+edge*width,py+edge*width*.17,pz+edge*width*.18);
-      weights.push((upper?-.0058:.00085)*arc);
-      color.push(light*1.08,light*.74,light*.58);
-     }
-     if(j){let b=start+j*2;idx.push(b-2,b-1,b,b-1,b+1,b);}
-    }
-   }
-  }
-  if(pos.length){
-   const geo=new T.BufferGeometry();
-   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-   geo.setAttribute('drop',new T.Float32BufferAttribute(weights,1));
-   geo.setAttribute('color',new T.Float32BufferAttribute(color,3));geo.setIndex(idx);
-   lashMesh.geometry=geo;
-   lashMesh.material.color.setHex(0xffffff);lashMesh.material.vertexColors=true;
-   lashMesh.material.opacity=.83;lashMesh.material.needsUpdate=true;
-   lashMesh.name='delta-natural-eyelashes';
-  }
+ if(lashMesh)headsetGroup.remove(lashMesh);
+
+ // Shape the actual eyelid surfaces, and retain the original scan, skin texture
+ // and blink deformation. The small depth change is continuous across the socket.
+ const sq=x=>x*x;
+ function lidProfile(x,y){
+  const u=(Math.abs(x)-.033)*1000,v=(y-1.40026)*1000;
+  const arc=Math.max(0,1-sq(u/14.1));
+  const top=3.56*arc+.030*u,bottom=-3.48*arc+.020*u;
+  const shoulder=Math.exp(-sq(u/12.2));
+  const gaussian=(y,c,w)=>Math.exp(-sq((y-c)/w));
+  return .001*shoulder*(-.69*gaussian(v-top,1.58,1.10)+.17*gaussian(v-top,3.55,.93)
+                        -.49*gaussian(v-bottom,-.96,1.04)+.13*gaussian(v-bottom,-3.45,1.16));
  }
- // Sculpt lighting at the lid margin and eye socket without replacing skin texture.
  S.traverse(obj=>{
   const mat=obj.material;
   if(mat?.userData?.rigKey!=='true')return;
+  const {position,normal}=obj.geometry.attributes;
+  const n=new T.Vector3(),e=.00011;
+  for(let i=0;i<position.count;i++){
+   const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+   const fadeZ=1-T.MathUtils.smoothstep(z,-.108,-.082);
+   if(fadeZ<.001||Math.abs(Math.abs(x)-.033)>.021||Math.abs(y-1.40026)>.013)continue;
+   const shift=lidProfile(x,y)*fadeZ;
+   const dx=(lidProfile(x+e,y)-lidProfile(x-e,y))*fadeZ/(2*e);
+   const dy=(lidProfile(x,y+e)-lidProfile(x,y-e))*fadeZ/(2*e);
+   position.setZ(i,z+shift);
+   n.set(normal.getX(i)-normal.getZ(i)*dx,normal.getY(i)-normal.getZ(i)*dy,normal.getZ(i)).normalize();
+   normal.setXYZ(i,n.x,n.y,n.z);
+  }
+  position.needsUpdate=true;normal.needsUpdate=true;
   const previous=mat.onBeforeCompile;
   mat.onBeforeCompile=function(shader,renderer){
    previous.call(this,shader,renderer);
    shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
-    float lidX=(abs(portrait.x)-.033)*1000.;
-    float lidY=(portrait.y-1.40026)*1000.;
-    float hood=max(0.,1.-pow(lidX/13.7,2.));
-    float rimTop=3.38*hood+.029*lidX;
-    float rimLow=-3.13*hood+.023*lidX;
-    float taper=1.-smoothstep(9.2,14.4,abs(lidX));
-    float facing=1.-smoothstep(-.105,-.082,portrait.z);
-    float socket=exp(-pow((lidY-7.5+.019*lidX*lidX)/3.3,2.))*exp(-pow(lidX/21.,2.));
-    float lowerFold=exp(-pow((lidY+6.6-.015*lidX*lidX)/1.7,2.))*exp(-pow(lidX/18.,2.));
-    float upperShade=exp(-pow((lidY-rimTop-.32)/.57,2.))*taper;
-    float wetLid=exp(-pow((lidY-rimLow+.13)/.37,2.))*taper;
-    diffuseColor.rgb*=1.-facing*(.15*socket+.08*lowerFold+.14*upperShade)*(1.-shut*.72);
-    diffuseColor.rgb+=vec3(.038,.023,.019)*wetLid*facing*(1.-shut);
-    diffuseColor.rgb+=vec3(.024,.014,.010)*exp(-pow((lidY-rimTop-1.11)/.66,2.))*taper*facing;
+    float lx=(abs(portrait.x)-.033)*1000.;
+    float ly=(portrait.y-1.40026)*1000.;
+    float arc=max(0.,1.-pow(lx/14.1,2.));
+    float high=3.56*arc+.030*lx;
+    float low=-3.48*arc+.020*lx;
+    float weight=(1.-smoothstep(8.7,14.4,abs(lx)))*(1.-smoothstep(-.105,-.083,portrait.z));
+    float openLid=1.-shut*.90;
+    float up=ly-high, down=ly-low;
+    float crease=exp(-pow((up-3.54+.12*sin(lx*.54))/.80,2.))*weight;
+    float upperSkin=exp(-pow((up-1.72)/1.20,2.))*weight;
+    float upperContact=exp(-pow((up+.22)/.63,2.))*weight;
+    float lowerRoll=exp(-pow((down+.94)/.94,2.))*weight;
+    float fold=exp(-pow((down+3.46-.11*sin(lx*.38))/1.12,2.))*weight;
+    float inner=exp(-pow((lx+11.7)/2.3,2.)-pow((ly+.29)/1.55,2.))*(1.-smoothstep(-.102,-.087,portrait.z));
+    float micro=texture2D(detailNoise,vec2(lx,ly)*.039+portrait.z*2.).g;
+    float wet=exp(-pow((down+.055+.044*sin(lx*1.23))/.245,2.))*weight*openLid;
+    float catchLight=wet*(.27+.54*exp(-pow((lx+4.1)/4.3,2.)))*(.77+.23*micro);
+    diffuseColor.rgb*=1.-(.10*crease+.10*upperContact+.091*fold)*openLid;
+    diffuseColor.rgb+=vec3(.033,.022,.017)*upperSkin*openLid;
+    diffuseColor.rgb+=vec3(.025,.013,.010)*lowerRoll*openLid;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,.77,.76),inner*.48*openLid);
+    diffuseColor.rgb+=vec3(.090,.076,.064)*catchLight;
     #include <roughnessmap_fragment>
-    roughnessFactor=mix(roughnessFactor,.41,wetLid*facing*.52);
+    roughnessFactor=mix(roughnessFactor,.31,wet*.57);
    `);
   };
   mat.needsUpdate=true;
