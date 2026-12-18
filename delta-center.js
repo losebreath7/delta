@@ -17,11 +17,11 @@ if(section){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   current=clamp((rootTop-rect.top)/Math.max(1,section.offsetHeight-stage.offsetHeight));
   currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
-  const end=clamp((current-.91)/.09);
+  const end=clamp((current-.94)/.06);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(current/.17)));
-  stage.style.setProperty('--center-globe-opacity',String(clamp((current-.9)/.045)));
+  stage.style.setProperty('--center-globe-opacity',String(clamp((current-.94)/.035)));
   stage.style.setProperty('--center-globe-scale',String(.04+end*2.7));
-  stage.style.setProperty('--center-globe-fade',String(1-clamp((current-.98)/.02)));
+  stage.style.setProperty('--center-globe-fade',String(1-clamp((current-.99)/.01)));
   stage.style.setProperty('--center-end',String(clamp((current-.985)/.015)));
   send();
   requestAnimationFrame(update);
@@ -36,7 +36,18 @@ if(section){
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-unavailable'){failed=true;stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));}
   });
-  frame.addEventListener('load',()=>send(true));
+  frame.addEventListener('load',()=>{
+   // The scene and its controller are same-origin. A failed enhancement leaves V15 usable.
+   try {
+    const doc=frame.contentDocument;
+    if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
+     const script=doc.createElement('script');
+     script.src=new URL('delta-center-flight.js?v=1',document.baseURI).href;
+     doc.head.append(script);
+    }
+   } catch {}
+   send(true);
+  });
   requestAnimationFrame(update);
  }else{stage.classList.add('is-fallback');}
 }
