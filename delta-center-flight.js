@@ -368,9 +368,9 @@
  // Metric tiles along one road. The camera traverses the same space backwards.
  const driveStep=112,driveFirst=83,driveCount=15,driveLength=driveFirst+(driveCount-1)*driveStep+44;
  const routeSplit=()=>innerWidth<=767?.365:.413;
- const endRadius=22, endCurve=driveLength+9, finalRun=102;
+ const finalRun=102;
  const propMap={value:null},routeDistance={value:0},routeOn={value:0};
- const bendAt={value:endCurve},bendRadius={value:endRadius},truckPath={value:new T.Vector3(-3.65,-6,0)};
+ const truckPath={value:new T.Vector3(-3.65,-6,0)};
  const photoWorld={value:null},photoReady={value:0};
  let landscapeLoad=false;
  function prepareLandscape(){
@@ -381,16 +381,6 @@
    tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
    photoWorld.value=tex;photoReady.value=1;
   });
- }
- function truckAfterBridge(driven,camera){
-  const progress=driven+6-endCurve,r=endRadius;
-  if(progress<=0){truckPath.value.set(-3.65,camera-driven-6,0);return;}
-  if(progress<r*Math.PI*.5){
-   const angle=progress/r;
-   truckPath.value.set(r-(r+3.65)*Math.cos(angle),camera-endCurve-(r+3.65)*Math.sin(angle),angle);
-  }else{
-   truckPath.value.set(r+progress-r*Math.PI*.5,camera-endCurve-r-3.65,Math.PI*.5);
-  }
  }
  let sceneCanvas,sceneContext,propsTexture,lastPaintM=-100,lastDimensions='';
  const tiles=new Map();
@@ -617,6 +607,145 @@
 
  // A single metric scene: the bridge, lane markings, truck and water do not
  // change physical size. Only camera altitude and resolved surface detail do.
+ // One continuous world: the same road is reprojected under a real 3D camera.
+ // Forward motion is along +Z; the camera arcs to its left until +Z reads as screen right.
+ const exitProgress={value:0},exitBody={value:0},exitPass={value:null};
+ const exitOrigin={value:new T.Vector3()},exitRight={value:new T.Vector3()},
+  exitUp={value:new T.Vector3()},exitForward={value:new T.Vector3()};
+ const exitFov=42,exitTan=Math.tan(exitFov*Math.PI/360);
+ let exitRig;
+ function makeExitRig(){
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(exitFov,1,.08,1200);
+  const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
+  if(R.capabilities.isWebGL2)target.samples=Math.min(2,R.capabilities.maxSamples||0);
+  exitPass.value=target.texture;
+  const truck=new T.Group();scene.add(truck);
+  scene.add(new T.HemisphereLight(0xe4eeff,0xa29580,2.1));
+  const key=new T.DirectionalLight(0xffeed3,2.55);key.position.set(-5,9,3);scene.add(key);
+  const rim=new T.DirectionalLight(0xc0d7ee,.74);rim.position.set(6,4,-6);scene.add(rim);
+  const material=(color,roughness=.65,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness});
+  const silver=material(0x9ca5aa,.43,.22),shell=material(0x17232b,.32,.14),cabTop=material(0x27323b,.45,.16);
+  const glass=material(0x354c5b,.20,.27),dark=material(0x1e2529),rubber=material(0x15191c,.91);
+  const tread=material(0x303638,.81),steel=material(0x89969d,.37,.36),trim=material(0x5e6a71,.55,.18);
+  const light=material(0xeaf0df,.24),red=material(0xa32a26,.48),amber=material(0xbc7d36,.48);
+  function put(geometry,m,x,y,z,parent=truck){
+   const o=new T.Mesh(geometry,m);o.position.set(x,y,z);parent.add(o);return o;
+  }
+  function box(w,h,l,m,x,y,z,parent=truck){return put(new T.BoxGeometry(w,h,l),m,x,y,z,parent);}
+  function profile(points,width,m,x=0,bevel=.075){
+   const shape=new T.Shape();
+   points.forEach(([z,y],i)=>i?shape.lineTo(-z,y):shape.moveTo(-z,y));shape.closePath();
+   const g=new T.ExtrudeGeometry(shape,{depth:width,bevelEnabled:bevel>0,bevelThickness:bevel,bevelSize:bevel,bevelSegments:2,steps:1,curveSegments:2});
+   const o=put(g,m,x-width/2,0,0);o.rotation.y=Math.PI/2;return o;
+  }
+  const metal=document.createElement('canvas');metal.width=768;metal.height=192;
+  const g=metal.getContext('2d'),wash=g.createLinearGradient(0,0,0,192);
+  wash.addColorStop(0,'#e1e4e6');wash.addColorStop(.50,'#c7cdd0');wash.addColorStop(1,'#a8b2b9');
+  g.fillStyle=wash;g.fillRect(0,0,768,192);
+  for(let x=6;x<768;x+=14){
+   g.fillStyle='#4455653a';g.fillRect(x,0,2,192);
+   g.fillStyle='#fafbfc9c';g.fillRect(x+2,0,3,192);
+  }
+  const corrugated=new T.CanvasTexture(metal);corrugated.colorSpace=T.SRGBColorSpace;
+  corrugated.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
+  const panels=new T.MeshStandardMaterial({map:corrugated,color:0xbbc5c8,roughness:.65,metalness:.07});
+  put(new T.BoxGeometry(2.57,2.70,13.12),[panels,panels,panels,silver,panels,panels],0,2.63,-1.80);
+  box(2.49,.20,13.40,dark,0,1.22,-1.80);
+  for(const side of [-1,1]){
+   const x=side*1.30;
+   for(const y of [1.32,3.98])box(.075,.085,13.17,silver,x,y,-1.80);
+   for(const z of [-8.34,4.74])box(.084,2.63,.085,silver,x,2.63,z);
+   for(const z of [-7.88,-4.25,-.6,3.2])box(.022,.072,.16,amber,x+side*.05,1.39,z);
+   box(.026,.85,4.77,material(0x233d48,.64),x+side*.017,2.56,-1.6);
+  }
+  new T.TextureLoader().load(new URL('assets/delta.svg',location.href).href,logo=>{
+   logo.colorSpace=T.SRGBColorSpace;
+   const ink=new T.MeshBasicMaterial({map:logo,transparent:true,alphaTest:.3,depthWrite:false,opacity:.91});
+   for(const side of [-1,1]){
+    const o=put(new T.PlaneGeometry(3.43,.67),ink,side*1.336,2.56,-1.60);
+    o.rotation.y=side*Math.PI/2;
+   }
+  });
+  box(2.4,.56,4.28,dark,0,.83,6.34);
+  profile([[5.19,1.10],[8.46,1.10],[8.54,2.38],[8.20,3.00],[7.89,3.68],[6.02,3.79],[5.16,3.42]],2.34,shell);
+  profile([[5.32,3.37],[6.48,3.82],[7.74,3.73],[7.96,3.59],[5.44,3.44]],2.26,cabTop,0,.045);
+  profile([[8.51,2.71],[8.10,3.55],[7.94,3.54],[8.31,2.70]],2.20,glass,0,.014);
+  for(const side of [-1,1]){
+   const x=side*1.251;
+   profile([[6.42,2.6],[8.26,2.66],[7.88,3.53],[6.46,3.52]],.038,glass,x,.009);
+   box(.049,.96,.045,trim,x*1.027,3.02,6.95);
+   box(.03,.07,.37,steel,x*1.03,2.38,6.64);
+   box(.14,.08,1.42,steel,x,1.36,6.88);
+   box(.35,.68,1.30,trim,side*.95,.94,6.2);
+   box(.41,.058,1.12,silver,side*1.02,1.02,7.44);
+   box(.27,.073,.075,trim,side*1.3,2.84,8.0);
+   box(.16,.42,.20,shell,side*1.43,2.75,8.0);
+   box(.014,.30,.15,glass,side*1.52,2.75,7.99);
+   box(.54,.17,.082,light,side*.82,1.57,8.57);
+   box(.21,.18,.065,red,side*.91,1.13,-8.49);
+   for(const z of [-7.52,-6.24,-4.96]){
+    box(.49,.12,1.16,dark,side*.98,1.10,z);
+   }
+  }
+  box(2.39,.14,.12,trim,0,1.14,8.56);
+  box(1.43,.76,.10,dark,0,2.07,8.56);
+  for(let i=0;i<6;i++)box(1.37,.024,.094,steel,0,1.80+i*.107,8.61);
+  for(const side of [-1,1])box(.052,2.31,.10,trim,side*.56,2.63,-8.40);
+  const wheels=[];
+  for(const z of [-7.50,-6.22,-4.94,5.24,7.40]) for(const side of [-1,1]){
+   const pivot=new T.Group();pivot.position.set(side*1.01,.54,z);truck.add(pivot);wheels.push(pivot);
+   const disk=(r,width,m,x)=>{const a=put(new T.CylinderGeometry(r,r,width,24),m,x,0,0,pivot);a.rotation.z=Math.PI/2;};
+   disk(.54,.46,rubber,0);disk(.517,.03,tread,side*.229);disk(.33,.041,steel,side*.248);disk(.17,.067,trim,side*.272);disk(.097,.055,steel,side*.31);
+   for(let j=0;j<8;j++){
+    const a=2*Math.PI*j/8;
+    put(new T.SphereGeometry(.027,6,4),dark,side*.282,.228*Math.sin(a),.228*Math.cos(a),pivot);
+   }
+  }
+  const shade=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:`
+    varying vec2 uv0;void main(){uv0=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+   `,fragmentShader:`
+    varying vec2 uv0;void main(){vec2 p=abs(uv0-.5)*2.;
+    float a=(1.-smoothstep(.38,1.,p.x))*(1.-smoothstep(.65,1.,p.y));
+    gl_FragColor=vec4(.008,.010,.012,.69*a);}
+   `});
+  const shadow=put(new T.PlaneGeometry(4.5,19.5),shade,.30,.016,-.25);shadow.rotation.x=-Math.PI/2;
+  return {scene,camera,truck,wheels,target};
+ }
+ function renderExit(p,w,h,ppm){
+  const rig=exitRig||(exitRig=makeExitRig()),{camera,truck,wheels,target,scene}=rig;
+  const quality=Math.min(1,1250/Math.sqrt(w*h));
+  const tw=Math.max(2,Math.round(w*quality)),th=Math.max(2,Math.round(h*quality));
+  if(target.width!==tw||target.height!==th)target.setSize(tw,th);
+  const tilt=smooth(segment(p,0,.67)),yaw=Math.PI*.5*smooth(segment(p,0,.63));
+  const angle=(Math.PI*.5-.155)*tilt;
+  const right=new T.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+  const north=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+  const toward=new T.Vector3(0,-Math.cos(angle),0).addScaledVector(north,Math.sin(angle));
+  const zoom=1+(w<h?.36:1.04)*tilt;
+  const halfWidth=w/(2*ppm*zoom);
+  const aim=new T.Vector3(-3.65*tilt,0,(9.1+halfWidth*.38)*tilt);
+  const radius=h/(2*exitTan*ppm*zoom);
+  camera.position.copy(aim).addScaledVector(toward,-radius);
+  camera.up.set(0,Math.sin(angle),0).addScaledVector(north,Math.cos(angle));
+  camera.lookAt(aim);
+  camera.aspect=w/h;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const exitSpace=halfWidth*1.38+12.2;
+  const ramp=smooth(segment(p,.47,.94)),travel=exitSpace*ramp;
+  const z=6+3.1*tilt+travel;
+  // Lower the truck in the side composition without changing where it contacts the road.
+  truck.position.set(-3.65,0,z);
+  wheels.forEach(wheel=>{wheel.rotation.x=(z-6)/.54;});
+  exitOrigin.value.copy(camera.position);
+  exitRight.value.copy(right).multiplyScalar(exitTan*camera.aspect);
+  exitUp.value.copy(camera.up).multiplyScalar(exitTan);
+  exitForward.value.copy(toward);
+  exitBody.value=smooth(segment(p,0,.15));
+  const oldColor=R.getClearColor(new T.Color()),oldAlpha=R.getClearAlpha();
+  R.setClearColor(0,0);
+  R.setRenderTarget(target);R.render(scene,camera);R.setRenderTarget(null);
+  R.setClearColor(oldColor,oldAlpha);
+ }
+
  const bridgeScene=new T.Scene();
  const bridgeProgress={value:0},bridgePPM={value:.02},satelliteRatio={value:1};
  const satelliteFrame=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
@@ -635,9 +764,10 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,bendAt,bendRadius;
+  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
   uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld;
-  uniform vec3 truckPath;
+  uniform vec3 truckPath,exitOrigin,exitRight,exitForward,exitUp;
+   uniform sampler2D exitPass;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
   float grain(vec2 p){
    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -655,8 +785,24 @@
   void main(){
    vec2 P=(coord-.5)*resolution;
    float s=bridgeProgress,ppm=max(.001,bridgePPM);
-   vec2 q=P/ppm, worldQ=vec2(q.x,q.y-routeDistance);
-   float aa=.72/ppm;
+   vec2 q=P/ppm;
+    vec3 ray=exitForward+exitRight*(coord.x-.5)*2.+exitUp*(coord.y-.5)*2.;
+    float ground=0.,skyMix=0.,haze=0.;
+    vec3 air=vec3(.50,.57,.60);
+    if(exitProgress>0.){
+     ground=min(630.,exitOrigin.y/max(-ray.y,.002));
+     vec3 hit=exitOrigin+ray*ground;
+     q=vec2(hit.x,-hit.z);
+     float az=atan(ray.z,ray.x);
+     float skyline=.001+grain(vec2(az*8.,3.5))*.020+grain(vec2(az*25.,9.2))*.006;
+     skyMix=smoothstep(-.012,skyline,ray.y);
+     haze=smoothstep(42.,460.,ground)*.94;
+     air=mix(vec3(.58,.603,.583),vec3(.28,.413,.48),smoothstep(-.025,.42,ray.y));
+     air+=.026*(grain(ray.xz*32.+ray.y*7.)-.5)*smoothstep(.021,.18,ray.y);
+     air=mix(air,vec3(.41,.44,.418),smoothstep(.001,.014,ray.y)*(1.-smoothstep(skyline,skyline+.012,ray.y))*.38);
+    }
+    vec2 worldQ=vec2(q.x,q.y-routeDistance);
+    float aa=.72/ppm;
    // Use the last real Earth frame, not a separately graded color.
    vec3 offshore=texture2D(bridgeSea,.5+(coord-.5)*satelliteRatio).rgb;
    float near=smoothstep(.15,2.25,ppm);
@@ -696,7 +842,15 @@
     float surf=exp(-abs(shore+2.8)*.51)*(.17+.37*grain(worldQ*.24));
     water+=vec3(.13,.21,.18)*surf;
     water=mix(water,terra,land);
-    vec4 scenery=texture2D(propMap,coord);
+    vec2 sceneryUV=.5+q*ppm/resolution;
+    vec4 scenery=texture2D(propMap,clamp(sceneryUV,0.,1.));
+    if(exitProgress>0.){
+     vec2 edge=1.-smoothstep(vec2(.46),vec2(.5),abs(sceneryUV-.5));
+     float field=grain(worldQ*.38)*.7+grain(worldQ*1.7)*.30;
+     vec3 sod=mix(vec3(.244,.242,.195),vec3(.397,.367,.284),field);
+     water=mix(water,sod,land*.93*smoothstep(0.,.26,exitProgress));
+     scenery.a*=mix(1.,edge.x*edge.y,smoothstep(0.,.26,exitProgress));
+    }
     float solid=along>140.?land:1.;
     water=mix(water,scenery.rgb,scenery.a*solid);
     if(photoReady>.5){
@@ -709,17 +863,6 @@
    }
    // The deck stays 16 m wide, even when it is below a single pixel.
    float side=abs(q.x),roadAlong=worldQ.y, signedEdge=q.x;
-   float mY=-worldQ.y-bendAt;
-   if(routeOn>.5&&mY>0.){
-    if(q.x>=bendRadius){
-     signedEdge=bendRadius-mY;
-     roadAlong=-bendAt-bendRadius*1.570796-(q.x-bendRadius);
-    }else{
-     signedEdge=bendRadius-length(vec2(q.x-bendRadius,mY));
-     roadAlong=-bendAt-bendRadius*atan(mY,bendRadius-q.x);
-    }
-    side=abs(signedEdge);
-   }
    float halfDeck=8.;
    float projectedHalf=halfDeck*ppm;
    float pixelLeft=signedEdge*ppm-.5,pixelRight=signedEdge*ppm+.5;
@@ -737,8 +880,17 @@
    float dash=smoothstep(.15,.21,fract((roadAlong+.3)/12.6))*(1.-smoothstep(.47,.53,fract((roadAlong+.3)/12.6)));
    road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
    road+=cover(signedEdge,.082,aa)*dash*vec3(.56,.59,.56)*detail;
+   if(exitProgress>0.){
+    float shoulder=(1.-smoothstep(8.,9.35,abs(q.x)))*smoothstep(7.7,8.35,abs(q.x));
+    vec3 gravel=vec3(.30,.30,.264)+(grain(worldQ*2.)-.5)*.084;
+    water=mix(water,gravel,shoulder*smoothstep(0.,.35,exitProgress));
+   }
    vec3 dst=mix(water,road,deck);
-   if(bridgeAssets>.99&&ppm>.16){
+    if(exitProgress>0.){
+     dst=mix(dst,air,haze);
+     dst=mix(dst,air,skyMix);
+    }
+   if(bridgeAssets>.99&&ppm>.16&&exitBody<.999){
     float truckY=mix(43.,-6.,smoothstep(.17,1.,s));
     vec3 pose=routeOn>.5?truckPath:vec3(-3.65,truckY,0.);
     float c=cos(pose.z),r=sin(pose.z);
@@ -749,14 +901,19 @@
      vec4 trailer=texture2D(bridgeTrailer,clamp(V,vec2(.002),vec2(.998)));
      float shade=texture2D(bridgeCab,clamp(V-vec2(.15,-.027),vec2(.002),vec2(.998))).a;
      float inside=step(0.,V.x)*step(V.x,1.)*step(0.,V.y)*step(V.y,1.);
-     float car=inside*smoothstep(.16,.71,ppm);
+     float car=inside*smoothstep(.16,.71,ppm)*(1.-exitBody);
      dst*=1.-.49*shade*car;
      dst=mix(dst,cab.rgb*.96,cab.a*car);
      dst=mix(dst,trailer.rgb*.93,trailer.a*car);
     }
    }
-   gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,bendAt,bendRadius,truckPath});
+    if(exitBody>0.){
+     vec4 over=texture2D(exitPass,coord);
+     vec3 lit=pow(max(over.rgb/max(over.a,.0001),0.),vec3(.4545));
+     dst=mix(dst,lit,over.a*exitBody);
+    }
+    gl_FragColor=vec4(clamp(dst,0.,1.),1.);
+  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
  function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
@@ -771,10 +928,14 @@
   bridgePPM.value=ppm0*Math.exp(span*curve);
   if(distance>0)bridgePPM.value*=1.-.21*smooth(segment(distance,0,44));
   satelliteRatio.value=ppm0/bridgePPM.value;
-  const camera=Math.min(driveLength,distance)+16*smooth(segment(distance-driveLength,0,35));
+  const camera=Math.min(driveLength,distance);
+   const exit=segment(distance,driveLength,driveLength+finalRun);
+   exitProgress.value=exit;exitBody.value=0;
+   if(exit>0)renderExit(exit,w,h,bridgePPM.value);
+   else if(distance>driveLength-45&&!exitRig)exitRig=makeExitRig();
   routeDistance.value=camera;routeOn.value=distance>0?1:0;
   if(distance>0){
-   truckAfterBridge(distance,camera);
+   truckPath.value.set(-3.65,-6,0);
    paintRoadProps(w,h,bridgePPM.value,camera);
   }
   R.setRenderTarget(satelliteFrame);
@@ -806,7 +967,7 @@
   scrollWasActive=scrollActive;
   const x=Math.min(1,renderedScroll/routeSplit());
   const distance=(driveLength+finalRun)*segment(renderedScroll,routeSplit(),1);
-  routeLabel(distance,distance>0&&!!worldBody?.loaded.surface);
+  routeLabel(distance,distance>0&&distance<driveLength+finalRun*.42&&!!worldBody?.loaded.surface);
   const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;
@@ -842,6 +1003,7 @@
  scrollFrame=render;
  parent.postMessage({type:'delta-center-motion-ready'},location.origin);
 })();
+
 
 
 

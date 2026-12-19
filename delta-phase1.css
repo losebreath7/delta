@@ -50,7 +50,7 @@
 
 .delta-center-stage.has-space-planet .delta-center-globe{opacity:.13}
 
-.delta-road-enabled #situation-center:not(.center-static){height:1262svh}
+.delta-road-enabled #situation-center:not(.center-static){height:1354svh}
 .delta-route-caption{position:absolute;z-index:4;left:5vw;bottom:9vh;width:min(34vw,440px);padding:30px 0 0;color:#f5f8f6;pointer-events:none;text-shadow:0 2px 12px #080f11}
 .delta-route-caption[hidden]{display:none}
 .delta-route-caption::before{content:"";position:absolute;inset:-55px -50px -44px -12vw;z-index:-1;background:radial-gradient(ellipse at 38% 69%,#090f13e0 0%,#090f1380 44%,transparent 73%)}
@@ -67,10 +67,11 @@
 .delta-route-index li span{display:block;margin-top:3px;font-size:12px}
 .delta-road-live .home-service-third-screen,.delta-road-live .home-service-mb-text-wrap:has(.delta-industries-heading),.delta-road-live .home-service-mb-empty-block.second-screen,.delta-road-live .home-service-mb-truck-wrap{display:none!important}
 @media(max-width:767px){
- .delta-road-enabled #situation-center:not(.center-static){height:1169svh}
+ .delta-road-enabled #situation-center:not(.center-static){height:1261svh}
  .delta-route-caption{left:6vw;bottom:8vh;width:86vw;padding:16px 0 0}
  .delta-route-caption::before{inset:-45px -8vw -9vh -8vw;background:linear-gradient(0deg,#090f13e8,#090f1388 59%,transparent)}
  .delta-route-title{max-width:24ch;font-size:clamp(23px,6.1vw,38px)}
  .delta-route-points{max-width:43ch;font-size:13px}
  .delta-route-index ol{grid-template-columns:1fr}
 }
+

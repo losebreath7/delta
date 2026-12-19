@@ -8,6 +8,8 @@ if(section){
  const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
  if(!reduced)docRoot.classList.add('delta-road-enabled');
  const storySplit=()=>innerWidth<=767?.365:.413;
+ // Add scroll room only after the final industry; preceding scenes keep their pacing.
+ const roadEnd=()=>storySplit()+(1-storySplit())*1695/1797;
  function showChapter(i){
   const entry=routeLabels[i];
   panel.hidden=!entry;
@@ -91,14 +93,19 @@ if(section){
  }
  function update(){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
-  current=clamp((rootTop-rect.top)/Math.max(1,section.offsetHeight-stage.offsetHeight));
+  const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
+  if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
+   const oldSpan=span-.92*stage.offsetHeight,cut=roadEnd(),cutPx=oldSpan*cut;
+   current=travel<=cutPx?clamp(travel/oldSpan):cut+(1-cut)*clamp((travel-cutPx)/(span-cutPx));
+  }else current=clamp(travel/span);
   currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
   // Do not cancel a drag on a few pixels of residual trackpad scrolling.
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
-  stage.style.setProperty('--center-globe-opacity',String(clamp((progress-.94)/.035)));
+  const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
+  stage.style.setProperty('--center-globe-opacity',String(outro));
 
 
   stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
@@ -127,7 +134,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=14',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=15',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
@@ -136,4 +143,5 @@ if(section){
   requestAnimationFrame(update);
  }else{stage.classList.add('is-fallback');}
 }
+
 
