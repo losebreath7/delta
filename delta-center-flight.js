@@ -616,6 +616,7 @@
  let exitRig,outroArt=false;
  function makeExitRig(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(exitFov,1,.08,1200);
+  const matched=outroArt;
   const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
   if(R.capabilities.isWebGL2)target.samples=Math.min(2,R.capabilities.maxSamples||0);
   exitPass.value=target.texture;
@@ -656,13 +657,13 @@
    for(const y of [1.32,3.98])box(.075,.085,13.17,silver,x,y,-1.80);
    for(const z of [-8.34,4.74])box(.084,2.63,.085,silver,x,2.63,z);
    for(const z of [-7.88,-4.25,-.6,3.2])box(.022,.072,.16,amber,x+side*.05,1.39,z);
-   box(.026,.85,4.77,material(0x233d48,.64),x+side*.017,2.56,-1.6);
+   if(!matched)box(.026,.85,4.77,material(0x233d48,.64),x+side*.017,2.56,-1.6);
   }
   new T.TextureLoader().load(new URL('assets/delta.svg',location.href).href,logo=>{
    logo.colorSpace=T.SRGBColorSpace;
-   const ink=new T.MeshBasicMaterial({map:logo,transparent:true,alphaTest:.3,depthWrite:false,opacity:.91});
+   const ink=new T.MeshBasicMaterial({map:logo,color:matched?0x5c86ee:0xffffff,transparent:true,alphaTest:.3,depthWrite:false,opacity:.98});
    for(const side of [-1,1]){
-    const o=put(new T.PlaneGeometry(3.43,.67),ink,side*1.336,2.56,-1.60);
+    const o=put(new T.PlaneGeometry(matched?6.53:3.43,matched?1.27:.67),ink,side*1.336,matched?2.54:2.56,matched?-2.57:-1.60);
     o.rotation.y=side*Math.PI/2;
    }
   });
@@ -692,7 +693,8 @@
   for(let i=0;i<6;i++)box(1.37,.024,.094,steel,0,1.80+i*.107,8.61);
   for(const side of [-1,1])box(.052,2.31,.10,trim,side*.56,2.63,-8.40);
   const wheels=[];
-  for(const z of [-7.50,-6.22,-4.94,5.24,7.40]) for(const side of [-1,1]){
+  const axles=matched?[-5.40,-4.10,-2.77,3.10,7.21]:[-7.50,-6.22,-4.94,5.24,7.40];
+  for(const z of axles) for(const side of [-1,1]){
    const pivot=new T.Group();pivot.position.set(side*1.01,.54,z);truck.add(pivot);wheels.push(pivot);
    const disk=(r,width,m,x)=>{const a=put(new T.CylinderGeometry(r,r,width,24),m,x,0,0,pivot);a.rotation.z=Math.PI/2;};
    disk(.54,.46,rubber,0);disk(.517,.03,tread,side*.229);disk(.33,.041,steel,side*.248);disk(.17,.067,trim,side*.272);disk(.097,.055,steel,side*.31);
@@ -724,7 +726,7 @@
   const toward=new T.Vector3(0,-Math.cos(angle),0).addScaledVector(north,Math.sin(angle));
   const mobile=innerWidth<=767;
   const dartWidth=Math.min(w*(mobile?.84:.55),1.36*h);
-  const sideZoom=dartWidth/(17.18*ppm);
+  const sideZoom=.95*dartWidth/(17.18*ppm);
   const zoom=outroArt?1+(sideZoom-1)*tilt:1+(w<h?.36:1.04)*tilt;
   const halfWidth=w/(2*ppm*zoom);
   const ramp=smooth(segment(p,.47,.94)),travel=halfWidth*1.38*ramp+12.2*ramp;
