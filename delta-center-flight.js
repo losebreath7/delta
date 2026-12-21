@@ -911,10 +911,10 @@
      terra=mix(fill,grade,edge);
     }
     if(leaseReady>.5&&along>123.&&along<251.&&u<.445){
-     float lx=clamp(.015+u*1.55,.006,.985);
-     float ly=.659+(along-123.)/244.;
-     vec3 yard=texture2D(leasePhoto,vec2(lx,1.-clamp(ly,.660,.991))).rgb*vec3(.93,.925,.89);
-     float item=smoothstep(123.,137.,along)*(1.-smoothstep(203.,207.,along));
+     float lx=clamp(.015+u*1.33,.006,.985);
+     float ly=.611+(along-123.)/244.;
+     vec3 yard=texture2D(leasePhoto,vec2(lx,1.-clamp(ly,.611,.991))).rgb*vec3(.93,.925,.89);
+     float item=smoothstep(123.,129.,along)*(1.-smoothstep(211.,217.,along));
      float rightLip=1.-smoothstep(.320,.430,u);
      terra=mix(terra,yard,item*rightLip);
     }
