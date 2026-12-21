@@ -7,8 +7,11 @@ window.smoothScroll=smoothScroll;
 gsap.registerPlugin(ScrollTrigger);
 const service=new Service();
 const desktop=viewport.w>767;
-const copyOnly=new URLSearchParams(location.search).has('copy');
-if(copyOnly)document.documentElement.classList.add('source-copy-only');
+const flags=new URLSearchParams(location.search);
+const reordered=flags.has('reordered');
+let framesReady=Promise.resolve(),sequence;
+if(reordered)document.documentElement.classList.add('source-reordered');
+if(reordered&&flags.has('narrow'))document.documentElement.classList.add('source-narrow');
 service.el=document.querySelector(desktop?'.home-service-wrap':'.home-service-mb');
 gsap.set('.home-service-stick.second-screen',{top:0});
 gsap.set('.home-service-truck-cont,.home-service-main,.home-service-main-inner',{autoAlpha:1});
@@ -18,12 +21,14 @@ smoothScroll.reInit();
 if(desktop){
  service.animationScrubDesktop();
  service.initSpeedometer();
- if(!copyOnly){
+ {
  const names=await fetch('./assets/frames.json').then(r=>r.json());
- new FrameSequence({
+ let ready;
+ if(reordered)framesReady=new Promise(r=>{ready=r});
+ sequence=new FrameSequence({
   canvas:document.querySelector('.home-service-truck-sq'),
   frames:names.map(name=>'assets/'+name),
-  windowed:true,fit:'contain',clear:true,concurrency:6,progressive:true,lerp:1,
+  windowed:!reordered,onReady:ready,onProgress:loaded=>{document.documentElement.dataset.sourceFrames=String(loaded);},fit:'contain',clear:true,concurrency:6,progressive:true,lerp:1,
   scrollTrigger:{trigger:document.querySelector('.home-service-second-screen'),start:()=>`bottom-=${toPx(180,'vh')} bottom`,end:()=>`bottom-=${toPx(100,'vh')} bottom`,scrub:true}
  });
  }
@@ -44,47 +49,32 @@ window.deltaSource={
  range:k=>({start:tr(k)?.start,end:tr(k)?.end}),
  go,
 };
+await framesReady;
+if(desktop&&reordered){
+ const {bindSourceOutro}=await import('./delta-source-outro.js?v=20');
+ sequence._st?.disable(false);
+ // The source junction already wears the white DELTA roof mark. Keep
+ // that same decal on the nearly overhead frames until the roof tilts away.
+ const roof=new Image();roof.src='./assets/delta.svg';
+ await roof.decode().catch(()=>{});
+ let painted=-1;
+ const renderSourceFrame=i=>{
+  const frame=Math.round(i*(sequence.totalFrames-1));
+  if(frame!==painted||sequence._lastRenderedRawFrame!==frame){
+   sequence._lastRenderedRawFrame=-1;
+   sequence._renderFrame(frame);
+   const still=sequence.images[frame],opacity=Math.min(1,Math.max(0,(frame-35)/8));
+   if(still?.naturalWidth&&roof.naturalWidth&&opacity){
+    const c=sequence.ctx,fit=sequence._computeDrawParams(still.naturalWidth,still.naturalHeight,sequence._displayWidth,sequence._displayHeight);
+    const w=fit.dw*.31,h=w*82/421;
+    c.save();c.globalAlpha=opacity;c.drawImage(roof,fit.dx+fit.dw*.392-w/2,fit.dy+fit.dh*.505-h/2,w,h);c.restore();
+   }
+   painted=frame;
+  }
+  document.documentElement.dataset.sourceFrame=String(frame);
+ };
+ window.deltaSource.play=bindSourceOutro({service,go,renderSourceFrame});
+ window.deltaSource.play(0);
+}
 document.documentElement.dataset.sourceReady='true';
-
-const clamp=x=>Math.max(0,Math.min(1,x));
-const phase=(p,a,b)=>clamp((p-a)/(b-a));
-const ease=x=>x*x*(3-2*x);
-const html=document.documentElement;
-const moveRange=tr('tlMoveTruckIn'),rotateRange=tr('tlTruckRot');
-const seed=.21;
-const finish=()=>clamp((rotateRange.start-moveRange.start-200)/(moveRange.end-moveRange.start));
-let last=-1;
-window.deltaSource.play=function(p){
- if(!desktop||!moveRange||!rotateRange||Math.abs(last-p)<1e-5)return;
- last=p;
- const rotEnd=.38;
- const turning=p<rotEnd;
- html.classList.toggle('source-reverse',turning);
- html.dataset.sourcePhase=turning?'turn':p>.86?'exit':'benefits';
- const align=turning?0:1-ease(phase(p,rotEnd,.475));
- const leave=ease(phase(p,.855,.985));
- html.style.setProperty('--source-truck-x',`${align*6.8+leave*117}vw`);
- html.style.setProperty('--source-truck-scale',String(1-.055*align));
- // Drive the existing DELTA scroll triggers, not replacement tweens.
- // Their rotation is reversed; their advantages timeline runs forward.
- const y=turning
-   ? rotateRange.end-15-(rotateRange.end-rotateRange.start-24)*phase(p,.125,rotEnd)
-   : moveRange.start+(moveRange.end-moveRange.start)*(seed+(finish()-seed)*phase(p,rotEnd,.823));
- go(y);
- html.dataset.sourceTime=String(y);
-};
 if(parent!==window)parent.postMessage({type:'delta-native-benefits-ready'},location.origin);
-
-// The parent supplies the only vehicle. Preserve all original DESKTOP text and
-// road tweens while rendering no second set of cab/container pixels.
-window.deltaSource.playBenefits=function(q){
- if(!desktop||!moveRange||!rotateRange)return;
- html.classList.add('source-copy-only');
- html.classList.remove('source-reverse');
- html.dataset.sourcePhase='benefits';
- const v=clamp(q);
- const y=moveRange.start+(moveRange.end-moveRange.start)*(seed+(finish()-seed)*v);
- if(Math.abs(y-(+html.dataset.sourceTime||-100))<.055)return;
- html.dataset.sourceTime=String(y);
- go(y);
-};

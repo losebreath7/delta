@@ -28,6 +28,23 @@ html,.body-inner{scrollbar-width:none}
  .home-service-item-desc .txt{width:auto;max-width:26ch}
 }
 
-.source-copy-only .home-service-truck,.source-copy-only .home-service-speed,.source-copy-only .home-service-new-truck-wrap{visibility:hidden!important}
 
-.source-copy-only .home-service-truck{opacity:0!important}
+/* Rotate the authored junction in its plane, not the camera. All native
+   road elements and their original computed GSAP transforms stay intact. */
+.source-reordered.source-junction .home-service{rotate:180deg;transform-origin:var(--junction-pivot,50% 50%)}
+.source-reordered.source-junction .home-service-new-truck-stick{rotate:180deg;scale:var(--entry-truck-scale,1);transform-origin:var(--truck-pivot,50% 50%)}
+.source-reordered.source-before-benefits .home-service-cms,
+.source-reordered.source-before-benefits .home-service-text-wrap,
+.source-reordered.source-before-benefits .home-service-label,
+.source-reordered.source-before-benefits .home-service-speed,
+.source-reordered .delta-industry-background{visibility:hidden!important}
+
+.source-narrow .home-service-item{width:78vw;padding:2vw 5vw 6vw}
+.source-narrow .home-service-item .heading h3{font-size:clamp(34px,5.2vw,59px);line-height:1.04}
+.source-narrow .home-service-item .txt{font-size:clamp(30px,4.2vw,45px);line-height:1.4}
+.source-narrow .home-service-item .delta-number{font-size:3.4vw}
+.source-narrow .home-service-main-inner{width:max-content;max-width:none;grid-column-gap:15vw}
+.source-narrow .home-service-item-desc,.source-narrow .home-service-item-title{width:100%;max-width:none}
+.source-narrow .home-service-item-desc .txt{width:auto;max-width:26ch}
+
+.source-reordered.source-hide-entry-truck .home-service-new-truck-stick{opacity:0!important}

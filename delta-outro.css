@@ -2,59 +2,13 @@
 .delta-road-enabled.delta-outro-enabled #situation-center:not(.center-static){height:1639svh;--delta-outro-extra:3.77}
 .delta-road-live.delta-outro-enabled .home-service-wrap,
 .delta-road-live.delta-outro-enabled .home-service-mb{display:none!important}
-.delta-outro[hidden]{display:none}
-.delta-outro{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;container-type:size;opacity:var(--outro-reveal,0);background:transparent;font-family:Exo,Arial,sans-serif;--outro-truck-width:min(55cqw,136cqh);--outro-split:43%}
-.delta-outro-sky{position:absolute;inset:0 0 auto;height:var(--outro-split-now,var(--outro-split));background:#fff;overflow:hidden;isolation:isolate}
-.delta-outro-type{position:absolute;white-space:nowrap;left:var(--outro-type-x,80%);bottom:14%;font-size:clamp(54px,11cqw,240px);line-height:.95;letter-spacing:-.05em;color:#e9e9e9;font-weight:850;opacity:var(--outro-type-alpha,0)}
-.delta-outro-truck{position:absolute;bottom:0;left:var(--outro-truck-x,42%);width:var(--outro-truck-width);aspect-ratio:2664/614;transform:translateX(-50%);opacity:var(--outro-art,0)}
-.delta-outro-truck-layer{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
-.delta-outro-logo{position:absolute;left:16.05%;top:19%;width:38%;aspect-ratio:421/82;background:#5c86ee;mask:url('assets/delta.svg') center/contain no-repeat}
-.delta-outro-wheel{position:absolute;display:block;width:7.25%;height:auto;bottom:0;transform:translateX(-50%) rotate(var(--outro-wheel-angle,0deg));will-change:transform}
-.delta-outro-wheel.wheel-a{left:18.65%}
-.delta-outro-wheel.wheel-b{left:26.15%}
-.delta-outro-wheel.wheel-c{left:33.92%}
-.delta-outro-wheel.wheel-d{left:68.04%}
-.delta-outro-wheel.wheel-e{left:91.9%}
-.delta-outro-deck{position:absolute;inset:var(--outro-split-now,var(--outro-split)) 0 0;background:#0d0d0d;color:#fff;isolation:isolate}
-.delta-outro-road{position:absolute;inset:0 0 auto;height:2px;opacity:.34;background:repeating-linear-gradient(90deg,#626262 0 42px,transparent 42px 95px);background-position-x:var(--outro-road-x,0px);z-index:1}
-.delta-outro h2{position:absolute;left:27.8%;top:17%;margin:0;color:#fff;font-size:clamp(33px,3.8cqw,74px);font-weight:850;line-height:.99;text-transform:uppercase;letter-spacing:-.044em;opacity:var(--outro-heading,0);transform:translateY(var(--outro-heading-y,12px));max-width:90%}
-.delta-outro-card-window{position:absolute;inset:15% 0 0;overflow:hidden;opacity:var(--outro-cards,0);transform:translateY(var(--outro-cards-y,14px))}
-.delta-outro-cards{display:flex;width:max-content;max-width:none;gap:0;list-style:none;padding:0 8cqw;margin:0;transform:translate3d(var(--outro-cards-x,0px),0,0)}
-.delta-outro-cards li{box-sizing:border-box;flex:0 0 auto;width:clamp(280px,25cqw,490px);min-height:clamp(188px,29cqh,350px);padding:clamp(17px,3.1cqh,38px) clamp(20px,2.4cqw,50px);margin:0!important;border-left:1px solid #262626}
-.delta-outro-cards li:last-child{border-right:1px solid #262626}
-.delta-outro-cards span{font-size:clamp(14px,1.05cqw,21px);line-height:1.2;color:#8da2bd;letter-spacing:.11em}
-.delta-outro-cards h3{margin:clamp(18px,4cqh,58px) 0 9px;color:#fff;font-size:clamp(21px,1.76cqw,38px);text-transform:uppercase;font-weight:750;line-height:1.12;letter-spacing:-.035em;text-wrap:pretty;overflow-wrap:break-word}
-.delta-outro-cards p{margin:0;color:#b8b8b8;font-size:clamp(15px,1.08cqw,23px);line-height:1.52;max-width:29ch}
+
 @media(max-width:767px){
  .delta-road-enabled.delta-outro-enabled #situation-center:not(.center-static){height:1771svh;--delta-outro-extra:6.02}
- .delta-outro{--outro-truck-width:min(84cqw,136cqh);--outro-split:43%}
- .delta-outro-type{font-size:21cqw;bottom:12%}
- .delta-outro h2{left:7%;top:18%;font-size:clamp(30px,8cqw,58px)}
- .delta-outro-card-window{inset:13% 0 0}
- .delta-outro-cards{padding-inline:7cqw}
- .delta-outro-cards li{width:79cqw;min-height:0;padding:16px 6cqw 22px}
- .delta-outro-cards h3{margin-top:22px;font-size:clamp(20px,5.6cqw,29px)}
 }
-@media(max-height:500px){
- .delta-outro-cards li{min-height:0;padding-block:9px}
- .delta-outro-cards h3{margin-top:9px;font-size:clamp(17px,2cqw,26px)}
- .delta-outro-cards p{font-size:14px;line-height:1.3}
-}
-@media(prefers-reduced-motion:reduce){.delta-outro{display:none}}
-
-.delta-outro-turn-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
-.delta-outro-turn-white{position:absolute;inset:auto 0 0;height:var(--outro-lower-white,0%);background:#fff}
-.delta-outro-turn-lane{position:absolute;left:0;right:0;height:clamp(3px,.75cqh,8px);z-index:1;opacity:var(--outro-lane-alpha,0);background:repeating-linear-gradient(90deg, #242424 0 4.5cqw, transparent 4.5cqw 14cqw);background-position-x:var(--outro-road-x,0px)}
-.delta-outro-turn-lane--upper{top:calc(var(--outro-sheet-y,58%) - 11cqh)}
-.delta-outro-turn-lane--lower{top:calc(var(--outro-sheet-y,58%) + 11cqh)}
-.delta-outro-original-truck{position:absolute;z-index:2;left:var(--outro-truck-x,42%);top:var(--outro-sheet-y,58%);width:calc(var(--outro-truck-width)*1.038);aspect-ratio:2880/809;transform:translate(-50%,-50%);opacity:var(--outro-sheet-alpha,0)}
-.delta-outro-original-frame{display:block;width:100%;height:100%}
-.delta-outro-original-logo{position:absolute;left:24%;top:43%;width:30%;aspect-ratio:421/82;background:white;mask:url('assets/delta.svg') center/contain no-repeat;opacity:var(--outro-top-logo,0)}
-
+.delta-native-matte{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:linear-gradient(to bottom,#fff 54%,color-mix(in srgb,#fff,#0c0c0c calc(var(--native-surround,0)*100%)) 54%)}
 .delta-native-outro-frame{position:absolute;inset:0 auto auto 0;border:0;z-index:6;pointer-events:none;transform-origin:top left;opacity:var(--native-outro-opacity,0);background:transparent}
 .delta-native-outro-frame[hidden]{display:none}
-
-.delta-unified-road,.delta-unified-truck{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.delta-unified-road{z-index:5}
-.delta-unified-truck{z-index:7}
-@media (prefers-reduced-motion:reduce){.delta-unified-road,.delta-unified-truck{display:none}}
+.delta-unified-truck{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.delta-unified-truck{z-index:7;opacity:var(--delta-industry-truck-opacity,1)}
+@media(prefers-reduced-motion:reduce){.delta-native-matte,.delta-native-outro-frame,.delta-unified-truck{display:none}}

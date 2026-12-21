@@ -1,5 +1,4 @@
-import {continuousTruck} from './delta-continuous-truck.js?v=19';
-import {originalTruckTurn} from './delta-original-turn.js?v=17';
+import {continuousTruck} from './delta-continuous-truck.js?v=20';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
@@ -11,9 +10,11 @@ if(section){
   const w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h||w===nativeW&&h===nativeH)return;
   nativeW=w;nativeH=h;
-  const scale=Math.min(1,w/1024);
-  nativeOutro.style.width=`${Math.round(w/scale)}px`;
-  nativeOutro.style.height=`${Math.round(h/scale)}px`;
+  const narrow=w<768, virtualWidth=narrow?1440:Math.max(w,1024);
+  const scale=w/virtualWidth,height=narrow?900:h;
+  nativeOutro.style.width=`${virtualWidth}px`;
+  nativeOutro.style.height=`${height}px`;
+  nativeOutro.style.top=narrow?`${Math.round(h*.54-height*scale/2)}px`:'0';
   nativeOutro.style.transform=`scale(${scale})`;
  }
  function loadNative(){
@@ -21,14 +22,12 @@ if(section){
   nativeStarted=true;sizeNative();
   // It must have layout while preloading, but stays transparent until the join.
   nativeOutro.hidden=false;
-  nativeOutro.src=nativeOutro.dataset.src;
+  const url=new URL(nativeOutro.dataset.src,location.href);
+  if(stage.clientWidth<768)url.searchParams.set('narrow','1');
+  nativeOutro.src=url.href;
  }
- const outroLayer=stage.querySelector('.delta-outro'),outroTruck=outroLayer?.querySelector('.delta-outro-truck');
- const outroCards=outroLayer?.querySelector('.delta-outro-cards'),outroWindow=outroLayer?.querySelector('.delta-outro-card-window');
- const turnCanvas=outroLayer?.querySelector('.delta-outro-original-frame');
- const sourceTurn=turnCanvas?originalTruckTurn(turnCanvas):null;
- let outroArt=false,outroPrevious=-1,outroWidth=0,outroOffset=0,outroTruckWidth=0;
-
+ const matte=stage.querySelector('.delta-native-matte');
+ let outroArt=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
  const panel=stage.querySelector('.delta-route-caption'),counter=panel.querySelector('.delta-route-label span');
@@ -52,80 +51,23 @@ if(section){
  const span01=(x,a,b)=>clamp((x-a)/(b-a));
  const smooth=x=>x*x*(3-2*x);
  const ramp=(x,a,b)=>smooth(span01(x,a,b));
- if(!reduced&&outroLayer){
-  // If the original art cannot load, leave the original static advantages in place.
-  const art=[...outroLayer.querySelectorAll('img')];
-  Promise.all(art.map(i=>i.decode())).then(()=>{
-   outroArt=art.every(i=>i.naturalWidth>0);
-   docRoot.classList.toggle('delta-outro-enabled',outroArt);
-   if(outroArt)send(true);
-  }).catch(()=>{});
- }
  function paintOutro(progress){
-  if(unified?.ready&&ready&&enhanced&&stage.classList.contains('has-space-planet')){
-   const p=span01(progress,roadEnd(),1), split=storySplit();
-   const distance=span01(progress,split,1)*1797;
-   if(p>0)docRoot.classList.add('delta-road-live');
-   if(outroLayer)outroLayer.hidden=true;
-   // Reuse the native heading and rail untouched. Timeline stays paused until
-   // the one vehicle finishes its overhead turn and its separate camera move.
-   const showNative=nativeReady?ramp(p,.632,.663):0;
-   if(nativeReady){
-    sizeNative();
-    nativeOutro.style.setProperty('--native-outro-opacity',String(showNative));
-    nativeOutro.contentWindow?.deltaSource?.playBenefits(span01(p,.638,.858));
-   }
-   unified.paint(distance,p,showNative);
-   if(p>.17)unified.prepare();
-   return;
+  if(!(unified?.ready&&ready&&enhanced&&stage.classList.contains('has-space-planet')))return;
+  const p=span01(progress,roadEnd(),1), split=storySplit();
+  const distance=span01(progress,split,1)*1797;
+  if(p>0&&outroArt)docRoot.classList.add('delta-road-live');
+  const cover=nativeReady?ramp(p,.008,.113):0;
+  if(nativeReady){
+   sizeNative();
+   nativeOutro.style.setProperty('--native-outro-opacity',String(cover));
+   matte.style.opacity=String(cover);
+   matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
+   if(p>0)nativeOutro.contentWindow?.deltaSource?.play(p);
   }
-  if(!outroLayer)return;
-  const p=span01(progress,roadEnd(),1);
-  const visible=outroArt&&ready&&enhanced&&stage.classList.contains('has-space-planet')&&p>.105;
-  if(visible)docRoot.classList.add('delta-road-live');
-  if(outroLayer.hidden===visible){outroLayer.hidden=!visible;outroPrevious=-1;}
-  if(!visible)return;
-  const w=outroWindow.clientWidth;
-  if(w!==outroWidth||outroTruck.offsetWidth!==outroTruckWidth||outroPrevious<0){
-   outroWidth=w;outroOffset=Math.max(0,outroCards.scrollWidth-w);
-   outroTruckWidth=outroTruck.offsetWidth;outroPrevious=-1;
-  }
-  const frameNumber=44-Math.round(44*span01(p,.157,.315));
-  const needsFrame=p<.357;
-  const plateReady=!needsFrame||sourceTurn?.paint(frameNumber);
-  if(!plateReady){outroLayer.style.setProperty('--outro-reveal','0');outroPrevious=-1;return;}
-  if(Math.abs(p-outroPrevious)<.00015)return;
-  outroPrevious=p;
-  const peel=ramp(p,.105,.17),follow=span01(p,.358,.805),leave=span01(p,.845,.978);
-  const trail=leave*leave*(2-leave),truckX=(innerWidth<=767?.50:.42)+(innerWidth<=767?0:.055)*follow;
-  const heading=ramp(p,.353,.4)*(1-ramp(p,.449,.496)),cards=ramp(p,.465,.52);
-  // Side movement continues independently from the cards. The card rail is already
-  // at its final stop before the truck accelerates beyond the right edge.
-  const cardProgress=span01(p,.525,.807);
-  const legalCardProgress=cardProgress<=.06?cardProgress*cardProgress/(.12*.94):
-   cardProgress>=.94?1-(1-cardProgress)*(1-cardProgress)/(.12*.94):(cardProgress-.03)/.94;
-  const truckFinish=1.07+outroTruckWidth/(2*Math.max(1,w));
-  const moving=span01(p,.155,.98), flatten=ramp(p,.15,.317);
-  const skyHeight=24+19*flatten;
-  const stageHeight=outroLayer.clientHeight||stage.clientHeight;
-  const sheetHeight=outroTruckWidth*1.038*809/2880;
-  const sideY=.43-(sheetHeight*.437/Math.max(1,stageHeight));
-  const sheetY=.58+(sideY-.58)*flatten;
-  const sideIn=ramp(p,.323,.357);
-  const values={
-   '--outro-reveal':peel,'--outro-art':sideIn,'--outro-type-alpha':ramp(p,.34,.414),
-   '--outro-split-now':`${skyHeight}%`,'--outro-sheet-y':`${sheetY*100}%`,
-   '--outro-sheet-alpha':1-sideIn,'--outro-lane-alpha':1-ramp(p,.19,.319),
-   '--outro-lower-white':`${(1-flatten)*15}%`,'--outro-top-logo':1-ramp(p,.158,.19),
-   '--outro-heading':heading,'--outro-heading-y':`${(1-heading)*17}px`,
-   '--outro-type-x':`${79-245*moving}%`,'--outro-road-x':`${-1150*moving}px`,
-   '--outro-wheel-angle':`${2870*moving}deg`,'--outro-truck-x':`${100*(truckX+(truckFinish-truckX)*trail)}%`,
-   '--outro-cards':cards,'--outro-cards-y':`${(1-cards)*16}px`,
-   '--outro-cards-x':`${-outroOffset*clamp(legalCardProgress)}px`
-  };
-  Object.entries(values).forEach(([key,value])=>outroLayer.style.setProperty(key,String(value)));
+  unified.paint(distance);
+  stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>=.113?'0':'1');
+  panel.style.opacity=String(1-cover);
  }
-
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
  let drag=null,touch=null,lookX=0,lookY=0;
@@ -210,7 +152,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  if(current>roadEnd()-.18){loadNative();unified?.prepare();if(!unified?.ready&&!nativeReady)sourceTurn?.prepare();}
+  if(current>roadEnd()-.30&&!reduced)loadNative();
   paintOutro(progress);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
@@ -228,14 +170,16 @@ if(section){
   addEventListener('message',e=>{
    if(e.source===nativeOutro?.contentWindow&&e.origin===location.origin&&e.data?.type==='delta-native-benefits-ready'){
     nativeReady=true;
-    nativeOutro.contentWindow?.deltaSource?.playBenefits(0);
+    outroArt=true;
+    docRoot.classList.add('delta-outro-enabled');
+    nativeOutro.contentWindow?.deltaSource?.play(0);
     send(true);
     return;
    }
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
-   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=10)sourceTurn?.prepare();if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
+   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
