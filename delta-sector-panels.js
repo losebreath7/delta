@@ -107,6 +107,7 @@ export function createSectorPanels(stage,labels){
   for(let i=lo;i<=hi;i++){
    const p=plates.get(i)??create(i);
    if(!p)continue;
+   p.root.classList.toggle('is-current',i===current);
    const y=h/2+(origin+i*step-d)*ppm;
    const height=core+(i===order.length-1?h*.55:0)+1;
    if(Math.abs(y-p.y)>.05||!Number.isFinite(p.y)){p.root.style.translate=`0 ${y}px`;p.y=y;}

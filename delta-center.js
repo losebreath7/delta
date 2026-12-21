@@ -1,4 +1,4 @@
-import {createSectorPanels} from './delta-sector-panels.js?v=21';
+import {createSectorPanels} from './delta-sector-panels.js?v=21.1';
 import {continuousTruck} from './delta-continuous-truck.js?v=20.4.1';
 const section=document.querySelector('#situation-center');
 if(section){
