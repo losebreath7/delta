@@ -1257,7 +1257,7 @@ function openDeltaCatalog(){if(parent!==window)parent.postMessage({type:'delta-o
  addEventListener('touchstart',e=>{touch=!localScroll(e)&&e.touches.length===1?e.touches[0]:null;},{passive:true});
  addEventListener('touchmove',e=>{
    if(!touch||e.touches.length!==1)return;
-   const t=e.touches[0],dy=touch.clientY-t.clientY,dx=t.clientX-touch.clientX;
+   const t=e.touches[0],dy=touch.screenY-t.screenY,dx=t.screenX-touch.screenX;
    touch=t;if(Math.abs(dx)>=Math.abs(dy))return;
    if(e.cancelable)e.preventDefault();forward(dy,'touch');
  },{passive:false});
