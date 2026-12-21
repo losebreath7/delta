@@ -30,3 +30,15 @@
  .delta-sector-points{gap:4px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.delta-sector-track{display:none!important}}
+
+/* The first two live scenes keep the caption clear of the lead truck on touch. */
+@media(max-width:767px){
+ .delta-sector-plate:is([data-sector="marine"],[data-sector="car-finance"]) .delta-sector-copy{
+  top:calc(var(--sector-core) * .5 + 27svh)
+ }
+}
+@media(max-width:767px) and (max-height:620px){
+ .delta-sector-plate:is([data-sector="marine"],[data-sector="car-finance"]) .delta-sector-copy{
+  top:calc(var(--sector-core) * .5 + 23svh)
+ }
+}

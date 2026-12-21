@@ -371,15 +371,20 @@
  const finalRun=102;
  const propMap={value:null},routeDistance={value:0},routeOn={value:0};
  const truckPath={value:new T.Vector3(-3.65,-6,0)};
- const photoWorld={value:null},photoReady={value:0};
+ const photoWorld={value:null},photoReady={value:0},waterDetail={value:null},waterReady={value:0};
  let landscapeLoad=false;
  function prepareLandscape(){
   if(landscapeLoad)return;
   landscapeLoad=true;
-  const source=new URL('assets/delta-route/port-and-leasing.webp',location.href);
+  const source=new URL('assets/delta-route/caspian-quay-v22.webp',location.href);
   new T.TextureLoader().load(source.href,tex=>{
    tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
    photoWorld.value=tex;photoReady.value=1;
+  });
+  new T.TextureLoader().load(new URL('assets/delta-route/caspian-water-v22.webp',location.href).href,tex=>{
+   tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;
+   tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());
+   waterDetail.value=tex;waterReady.value=1;
   });
  }
  let sceneCanvas,sceneContext,propsTexture,lastPaintM=-100,lastDimensions='';
@@ -776,7 +781,7 @@
  }
 
  const bridgeScene=new T.Scene();
- const bridgeProgress={value:0},bridgePPM={value:.02},satelliteRatio={value:1};
+ const seaTime={value:0},bridgeProgress={value:0},bridgePPM={value:.02},satelliteRatio={value:1};
  const satelliteFrame=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
  const bridgeSea={value:satelliteFrame.texture},satelliteSize=new T.Vector2();
  const bridgeCab={value:null},bridgeTrailer={value:null},bridgeAssets={value:0};
@@ -793,8 +798,8 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float externalTruck,bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
-  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld;
+  uniform float waterReady,seaTime,externalTruck,bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
+  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld,waterDetail;
   uniform vec3 truckPath,exitOrigin,exitRight,exitForward,exitUp;
    uniform sampler2D exitPass;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
@@ -802,14 +807,17 @@
    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
   }
-  float filtered(float freq,float ppm){return 1.-smoothstep(.31,1.52,freq/max(ppm,.0001));}
-  vec3 swell(vec2 p,vec2 k,float drift,float bend,float ppm){
-   float phase=dot(p,k)+drift+.68*bend;
-   float amp=filtered(length(k),ppm);
-   return vec3(normalize(k)*cos(phase),sin(phase))*amp;
-  }
   float cover(float distance,float width,float aa){
    return 1.-smoothstep(max(0.,width-aa),width+aa,abs(distance));
+  }
+  // Photo is projected in world metres. Its water pixels are not composited.
+  float quayEdge(float x){
+   if(x<.184)return .622;
+   if(x<.386)return .319+.007*sin((x-.184)*20.);
+   if(x<.420)return mix(.327,.480,smoothstep(.386,.420,x));
+   if(x<.510)return mix(.480,.550,(x-.420)/.090);
+   if(x<.690)return mix(.550,.632,(x-.510)/.180);
+   return mix(.632,.693,smoothstep(.690,1.,x));
   }
   void main(){
    vec2 P=(coord-.5)*resolution;
@@ -830,64 +838,74 @@
      air+=.026*(grain(ray.xz*32.+ray.y*7.)-.5)*smoothstep(.021,.18,ray.y);
      air=mix(air,vec3(.41,.44,.418),smoothstep(.001,.014,ray.y)*(1.-smoothstep(skyline,skyline+.012,ray.y))*.38);
     }
-    vec2 worldQ=vec2(q.x,q.y-routeDistance);
+    float approachOffset=routeOn>.5?0.:(1.-s)*resolution.y/ppm*1.72;
+    vec2 worldQ=vec2(q.x,q.y-routeDistance+approachOffset);
     float aa=.72/ppm;
    // Use the last real Earth frame, not a separately graded color.
    vec3 offshore=texture2D(bridgeSea,.5+(coord-.5)*satelliteRatio).rgb;
-   float near=smoothstep(.15,2.25,ppm);
+   float near=smoothstep(.08,1.1,ppm);
    vec3 water=offshore;
    if(near>.001){
-    vec2 cur=vec2(grain(worldQ*.018),grain(worldQ*.019+13.));
-    float swellField=grain(worldQ*.025+cur*2.7), wisps=grain(worldQ*vec2(.084,.049)+cur*3.1);
-    float eddies=swellField*.62+wisps*.38;
-    vec2 flow=worldQ+(vec2(grain(worldQ*.059+cur*2.7),grain(worldQ*.044+cur.yx*2.2+18.))-.5)*17.;
-    float energy=.70+.53*eddies;
-    vec3 n0=swell(flow,vec2(.17,.25),s*3.5,swellField,ppm)*.084;
-    n0+=swell(flow,vec2(-.34,.19),s*-2.3,wisps*1.6,ppm)*.077;
-    n0+=swell(flow,vec2(.59,.43),s*4.,swellField*2.1,ppm)*.067;
-    n0+=swell(flow,vec2(-1.30,1.12),s*6.4,wisps*2.3,ppm)*.043;
-    n0+=swell(flow,vec2(2.07,.92),s*-5.,swellField*3.4,ppm)*.058;
-    n0+=swell(flow,vec2(-3.1,3.8),s*6.8,wisps,ppm)*.024;
-    n0*=energy;
-    vec3 normal=normalize(vec3(n0.xy,1.));
-    float flecks=pow(clamp(dot(normal,normalize(vec3(-.23,.20,1.))),0.,1.),53.);
-    float glitter=pow(clamp(dot(normal,normalize(vec3(-.19,.18,1.))),0.,1.),132.);
-    float cloud=grain(worldQ*.012+14.)*.50+eddies*.50;
-    vec3 deep=mix(vec3(.045,.126,.164),vec3(.089,.230,.263),cloud);
-    deep+=vec3(.21,.32,.36)*flecks*(.16+.42*cloud);
-    float micro=grain(flow*vec2(.72,1.18)+worldQ*.033);
-    deep+=vec3(.38,.47,.47)*glitter*(.07+.25*micro);
-    deep+=vec3(.052,.109,.131)*n0.z;
-    water=mix(offshore,deep,near*.67);
+    vec2 cur=vec2(grain(worldQ*.027),grain(worldQ*.024+13.));
+    float t=seaTime+s*.74;
+    vec2 flow=worldQ+(cur-.5)*5.5;
+    float swellShade=(sin(dot(flow,vec2(.12,.22))+t*.38)*.36+
+     sin(dot(flow,vec2(-.29,.17))-t*.52)*.29)*.025;
+    vec3 deep=mix(vec3(.045,.15,.197),vec3(.076,.224,.267),cur.x);
+    if(waterReady>.5){
+     vec2 uv=flow/81.+vec2(.003,.004)*t;
+     vec2 uvFine=mat2(.91,.42,-.42,.91)*flow/39.-vec2(.002,.003)*t;
+     vec3 ripples=texture2D(waterDetail,uv).rgb;
+     vec3 micro=texture2D(waterDetail,uvFine).rgb;
+     deep=mix(ripples,micro,.25)*vec3(.84,.90,.98);
+     deep+=(cur.x-.5)*vec3(.013,.031,.035);
+    }
+    deep+=swellShade*vec3(.41,.70,.79);
+    water=mix(offshore,deep,near);
    }
-   float land=0.;
-   if(routeOn>.5){
+   float land=0.,abutment=0.;
+   if(s>.66||routeOn>.5){
     float along=-worldQ.y;
-    float shore=along+worldQ.x*.79+8.*sin(worldQ.x*.067)+2.4*sin(worldQ.x*.29)-148.;
-    land=smoothstep(-1.6,1.8,shore);
+    bool portrait=resolution.x<resolution.y;
+    float routePPM=min(resolution.x*(portrait?.28:.17),resolution.y*.255)/16.*.79;
+    float portWidth=max(portrait?82.:165.,resolution.x/routePPM);
+    float u=clamp(.5+worldQ.x/portWidth,0.,1.);
+    float v=(along+58.)/224.;
+    float edge=quayEdge(u);
+    float shore=(v-edge)*224.;
+    land=smoothstep(-.78,.85,shore);
+    abutment=smoothstep(70.,80.,along);
     float soil=grain(worldQ*.044)*.57+grain(worldQ*.103)*.43;
     vec3 terra=mix(vec3(.217,.249,.229),vec3(.397,.382,.313),soil);
     terra+=(grain(worldQ*.57)-.5)*.045;
-    float surf=exp(-abs(shore+2.8)*.51)*(.17+.37*grain(worldQ*.24));
-    water+=vec3(.13,.21,.18)*surf;
+    float surf=exp(-abs(shore+1.3)*.65)*smoothstep(.50,.81,grain(worldQ*.64));
+    water+=vec3(.10,.19,.19)*surf*(1.-land);
     water=mix(water,terra,land);
     vec2 sceneryUV=.5+q*ppm/resolution;
     vec4 scenery=texture2D(propMap,clamp(sceneryUV,0.,1.));
     if(exitProgress>0.){
-     vec2 edge=1.-smoothstep(vec2(.46),vec2(.5),abs(sceneryUV-.5));
+     vec2 edgeFade=1.-smoothstep(vec2(.46),vec2(.5),abs(sceneryUV-.5));
      float field=grain(worldQ*.38)*.7+grain(worldQ*1.7)*.30;
      vec3 sod=mix(vec3(.244,.242,.195),vec3(.397,.367,.284),field);
      water=mix(water,sod,land*.93*smoothstep(0.,.26,exitProgress));
-     scenery.a*=mix(1.,edge.x*edge.y,smoothstep(0.,.26,exitProgress));
+     scenery.a*=mix(1.,edgeFade.x*edgeFade.y,smoothstep(0.,.26,exitProgress));
     }
-    float solid=along>140.?land:1.;
-    water=mix(water,scenery.rgb,scenery.a*solid);
-    if(photoReady>.5){
-     vec2 photoUV=vec2(.5+q.x/(resolution.x<resolution.y?95.:144.),(250.-along)/250.);
-     float span=smoothstep(.011,.13,photoUV.y)*(1.-smoothstep(.85,.995,photoUV.y));
-     float sides=smoothstep(0.,.04,photoUV.x)*(1.-smoothstep(.96,1.,photoUV.x));
-     vec3 grade=texture2D(photoWorld,photoUV).rgb*vec3(.86,.91,.94);
-     water=mix(water,grade,span*sides*smoothstep(7.5,12.,abs(q.x)));
+    water=mix(water,scenery.rgb,scenery.a*smoothstep(224.,251.,along)*land);
+    if(photoReady>.5 && along<252. && v>.28){
+     // Reflect within the paved apron below the source frame, never
+     // extrapolate its last row or reintroduce the coastline.
+     float sampleV=v<=.72?v:.72+.28*(1.-abs(mod((v-.72)/.28,2.)-1.));
+     vec3 photo=texture2D(photoWorld,vec2(u,1.-clamp(sampleV,0.,1.))).rgb;
+     // Water in the reference serves only as a key. The precisely delimited
+     // vessel and harbour stay opaque; the WebGL water remains underneath.
+     float belowPier=smoothstep(.287,.302,v)*(1.-smoothstep(.350,.383,v));
+     float pierWindow=smoothstep(.176,.193,u)*(1.-smoothstep(.579,.595,u))*belowPier;
+     float shipWindow=smoothstep(.062,.076,u)*(1.-smoothstep(.181,.197,u))*smoothstep(.292,.321,v)*(1.-smoothstep(.596,.611,v));
+     float photoSolid=1.-smoothstep(.026,.085,min(photo.g,photo.b)-photo.r);
+     float opaque=max(land,max(pierWindow,shipWindow)*photoSolid);
+     // Keep the eye on the vessel/vehicles, not on the caption background.
+     photo*=mix(.96,.80,smoothstep(.64,.94,u));
+     water=mix(water,photo,opaque*(1.-smoothstep(228.,251.,along)));
     }
    }
    // The deck stays 16 m wide, even when it is below a single pixel.
@@ -896,16 +914,16 @@
    float projectedHalf=halfDeck*ppm;
    float pixelLeft=signedEdge*ppm-.5,pixelRight=signedEdge*ppm+.5;
    float deck=max(0.,min(pixelRight,projectedHalf)-max(pixelLeft,-projectedHalf));
-   deck*=smoothstep(.20,1.14,2.*projectedHalf);
+   deck*=smoothstep(.45,4.2,2.*projectedHalf);
 
    float shadow=cover(signedEdge-3.1,9.3,3.2+aa);
    float piers=1.-smoothstep(.11,.23,abs(fract((roadAlong+17.)/34.)-.5));
    water*=1.-shadow*(.18+.13*piers*smoothstep(.36,1.4,ppm))*near*(1.-land*.84);
-   float asphalt=grain(q*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
-   vec3 road=vec3(.067,.080,.086)+asphalt;
+   float asphalt=grain(worldQ*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
+   vec3 road=mix(vec3(.067,.080,.086),vec3(.122,.133,.139),abutment)+asphalt;
    float detail=smoothstep(.22,1.8,ppm);
-   float rails=cover(side-7.77,.16,aa)*detail;
-   float seam=cover(side-6.75,.074,aa)*detail;
+   float rails=cover(side-7.77,.16,aa)*detail*(1.-abutment);
+   float seam=cover(side-mix(6.75,7.23,abutment),mix(.074,.10,abutment),aa)*detail;
    float dash=smoothstep(.15,.21,fract((roadAlong+.3)/12.6))*(1.-smoothstep(.47,.53,fract((roadAlong+.3)/12.6)));
    road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
    road+=cover(signedEdge,.082,aa)*dash*vec3(.56,.59,.56)*detail;
@@ -942,7 +960,7 @@
      dst=mix(dst,lit,over.a*exitBody);
     }
     gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,externalTruck,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
+  }`,{waterReady,waterDetail,seaTime,bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,externalTruck,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
  function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
@@ -953,6 +971,7 @@
   // Match the incoming log-velocity; there's no pause or new zoom ramp.
   const tangent=descentSlope*(1-bridgeJoin)/((bridgeJoin-orbitStart)*span);
   const t2=z*z,t3=t2*z,curve=3*t2-2*t3+(t3-2*t2+z)*tangent;
+  seaTime.value=(now*.001)%420;
   bridgeProgress.value=z;
   bridgePPM.value=ppm0*Math.exp(span*curve);
   if(distance>0)bridgePPM.value*=1.-.21*smooth(segment(distance,0,44));

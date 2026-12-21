@@ -10,6 +10,7 @@ const photos={
  quarry:'quarry.webp',freight:'freight.webp',municipal:'municipal.webp',rail:'rail.webp',
  'special-cargo':'special-cargo.webp',private:'private.webp',
 };
+const liveWorld=new Set(['marine','car-finance']);
 const atlas={energy:0,emergency:1,insurance:2,livestock:3};
 const asset=name=>new URL(`./assets/${name}`,import.meta.url).href;
 const step=112,first=83,origin=first-step/2,lastStop=first+step*14+44;
@@ -29,6 +30,7 @@ export function createSectorPanels(stage,labels){
  function prepare(i){
   if(i<0||i>=order.length)return;
   const key=order[i];
+  if(liveWorld.has(key))return;
   if(key==='agriculture'){load('agriculture-left.jpg');load('agriculture-right.jpg');}
   else load(photos[key]??'delta-route/industry-atlas.webp');
  }
@@ -58,7 +60,9 @@ export function createSectorPanels(stage,labels){
   const key=plate.key;
   const dim=`${w}/${Math.round(h)}`;
   if(plate.loaded&&plate.dimensions===dim)return true;
-  if(key==='agriculture'){
+  if(liveWorld.has(key)){
+   plate.art.hidden=true;
+  } else if(key==='agriculture'){
    const a=load('agriculture-left.jpg'),b=load('agriculture-right.jpg');
    if(!a.ready||!b.ready)return false;
    plate.left.style.backgroundImage=`url("${a.image.src}")`;

@@ -1,4 +1,4 @@
-import {createSectorPanels} from './delta-sector-panels.js?v=21.1';
+import {createSectorPanels} from './delta-sector-panels.js?v=22';
 import {continuousTruck} from './delta-continuous-truck.js?v=20.4.1';
 const section=document.querySelector('#situation-center');
 if(section){
@@ -242,7 +242,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=19',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=22',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
