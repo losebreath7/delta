@@ -153,7 +153,8 @@ if(section){
  }
  function send(force=false){
   if(!loaded||failed)return;
-  if(force||Math.abs(lastProgress-current)>.00025||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
+  const precision=outroArt&&current>=roadEnd()-.001?.00002:.00025;
+  if(force||Math.abs(lastProgress-current)>precision||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
    frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt},location.origin);
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
   }
@@ -204,7 +205,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=17',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=17.1',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

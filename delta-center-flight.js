@@ -1005,7 +1005,10 @@
   viewX+=(manualX*manualFade-viewX)*feel;
   viewY+=(manualY*manualFade-viewY)*feel;
   document.documentElement.dataset.deltaPhase=phase(x);
-  if(Math.abs(renderedScroll-lastPainted)>.00025&&(now-lastPosted>32||renderedScroll===scrollProgress)){
+  const platePhase=outroArt&&distance>=driveLength-1;
+   const settled=renderedScroll===scrollProgress;
+   const paintDelta=Math.abs(renderedScroll-lastPainted);
+   if((paintDelta>(platePhase?.000018:.00025)||(platePhase&&settled&&paintDelta>1e-8))&&(now-lastPosted>32||settled)){
    lastPainted=renderedScroll;lastPosted=now;parent.postMessage({type:'delta-center-painted',progress:renderedScroll},location.origin);
   }
   tune(dt);
