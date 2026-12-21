@@ -33,6 +33,7 @@
 
 /* The first two live scenes keep the caption clear of the lead truck on touch. */
 @media(max-width:767px){
+ .delta-sector-plate.is-current:is([data-sector="marine"],[data-sector="car-finance"]){z-index:1}
  .delta-sector-plate:is([data-sector="marine"],[data-sector="car-finance"]) .delta-sector-copy{
   top:calc(var(--sector-core) * .5 + 27svh)
  }
