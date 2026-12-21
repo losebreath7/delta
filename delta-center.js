@@ -78,7 +78,24 @@ if(section){
   unified.paint(truckPose?Math.max(1,distance):0,truckPose);
   stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>0&&!truckPose?'0':'1');
  }
- let exitView=null;
+ let exitView=null,flatRoute=null;
+ async function useCanvas(){
+  if(failed)return;
+  failed=true;clearLook();
+  try{
+   const {canvasRoute}=await import('./delta-route-canvas.js?v=25');
+   flatRoute=await canvasRoute(stage);
+   frame.hidden=true;frame.onDeltaPaint=null;
+   section.style.height=innerWidth<=767?'3000svh':'2700svh';
+   stage.classList.add('is-ready','has-space-planet');
+   ready=enhanced=true;exitView=null;
+   loadNative();
+  }catch{
+   docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');
+   stage.classList.add('is-fallback');section.classList.add('center-static');
+  }
+  window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
+ }
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
  let drag=null,touch=null,lookX=0,lookY=0;
@@ -154,12 +171,14 @@ if(section){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
-   const base=(innerWidth<=767?4.24:5.18)*stage.offsetHeight;
-   const intro=base+1.35*stage.offsetHeight;
+   const base=(flatRoute?1.55:innerWidth<=767?4.24:5.18)*stage.offsetHeight;
+   const intro=flatRoute?4*stage.offsetHeight:base+1.35*stage.offsetHeight;
    const orbit=.85*base;
    const route=(innerWidth<=767?16.8:15)*stage.offsetHeight;
    const cut=roadEnd(), start=storySplit();
-   current=travel<orbit?start*clamp(travel/base)
+   current=flatRoute&&travel<base?start*.85*clamp(travel/base)
+    :flatRoute&&travel<intro?start*(.85+.15*(travel-base)/(intro-base))
+    :travel<orbit?start*clamp(travel/base)
     :travel<intro?start*(.85+.15*(travel-orbit)/(intro-orbit))
     :travel<intro+route?start+(cut-start)*routeDistance((travel-intro)/route)/1094
     :cut+(1-cut)*clamp((travel-intro-route)/Math.max(1,span-intro-route));
@@ -168,7 +187,13 @@ if(section){
   // Do not cancel a drag on a few pixels of residual trackpad scrolling.
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
-  if(exitView){
+  if(flatRoute){
+   if(currentActive||painted!==current){
+    painted=current;
+    const view=flatRoute(Math.min(current/storySplit(),1),1094*span01(current,storySplit(),roadEnd()),projection(stage.clientWidth,stage.clientHeight));
+    paintOutro(current,view);
+   }
+  }else if(exitView){
    // A translated iframe can be throttled out of view. The outer page
    // owns the white-background turn, even during a fast reverse scroll.
    paintOutro(Math.max(roadEnd(),current),exitView);
@@ -176,7 +201,7 @@ if(section){
   }
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
   if(current>storySplit()+.16&&!reduced)loadNative();
-  stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
+  stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/(flatRoute?.85:.17))));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
   stage.style.setProperty('--center-globe-opacity',String(outro));
 
@@ -186,7 +211,9 @@ if(section){
  }
  if(!reduced){
   const preload=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting)&&!loaded){loaded=true;frame.src=frame.dataset.src;preload.disconnect();}
+   if(entries.some(e=>e.isIntersecting)&&!loaded){loaded=true;preload.disconnect();
+    if(!window.WebGL2RenderingContext)useCanvas();
+    else frame.src=frame.dataset.src;}
   },{root:scrollRoot,rootMargin:'110% 0px'});
   preload.observe(section);
   addEventListener('message',e=>{
@@ -204,12 +231,10 @@ if(section){
  
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
-   if(e.data?.type==='delta-center-unavailable'){
-    failed=true;outroArt=false;docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
-    window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
-   }
+   if(e.data?.type==='delta-center-unavailable')useCanvas();
   });
   frame.addEventListener('load',()=>{
+   if(failed)return;
    enhanced=false;painted=null;stage.classList.remove('has-space-planet');
    try {
     const doc=frame.contentDocument;
