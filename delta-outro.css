@@ -12,3 +12,5 @@
 .delta-unified-truck{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .delta-unified-truck{z-index:7;opacity:var(--delta-industry-truck-opacity,1)}
 @media(prefers-reduced-motion:reduce){.delta-native-matte,.delta-native-outro-frame,.delta-unified-truck{display:none}}
+
+.delta-native-road-extension{position:absolute;top:0;background:#0c0c0c url("native/6a44eec1ed1af2c4c403e714_road-line-ver.svg") repeat-y 50% 0/100% auto}

@@ -11,6 +11,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
  const narrow=html.classList.contains('source-narrow');
  const stick=document.querySelector('.home-service-new-truck-stick');
  const [cab,container]=stick.querySelectorAll('.home-service-new-truck-inner');
+ const roadExit=document.querySelector('.home-service-road-bot');
  const truck=document.querySelector('.home-service-truck');
  const clamp=x=>Math.max(0,Math.min(1,x));
  const at=(p,a,b)=>clamp((p-a)/(b-a));
@@ -80,5 +81,10 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   }
   html.dataset.sourceTime=String(y);
  }
+ play.entryRoad=()=>{
+  if(!narrow||!html.classList.contains('source-junction'))return null;
+  const r=roadExit.getBoundingClientRect();
+  return r.top<=0&&r.bottom>0?{left:r.left,width:r.width,bottom:r.bottom,viewport:innerWidth}:null;
+ };
  return play;
 }

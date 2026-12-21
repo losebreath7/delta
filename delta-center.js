@@ -27,6 +27,7 @@ if(section){
   nativeOutro.src=url.href;
  }
  const matte=stage.querySelector('.delta-native-matte');
+ const roadExtension=matte.querySelector('.delta-native-road-extension');
  let outroArt=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
@@ -62,7 +63,17 @@ if(section){
    nativeOutro.style.setProperty('--native-outro-opacity',String(cover));
    matte.style.opacity=String(cover);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
-   if(p>0)nativeOutro.contentWindow?.deltaSource?.play(p);
+   const play=nativeOutro.contentWindow?.deltaSource?.play;
+   if(p>0)play?.(p);
+   const edge=p>0&&stage.clientWidth<768?play?.entryRoad():null;
+   roadExtension.hidden=!edge;
+   if(edge){
+    const scale=stage.clientWidth/edge.viewport,top=parseFloat(nativeOutro.style.top);
+    roadExtension.style.left=`${edge.left*scale}px`;
+    roadExtension.style.width=`${edge.width*scale}px`;
+    roadExtension.style.height=`${top+1}px`;
+    roadExtension.style.backgroundPosition=`50% ${top+edge.bottom*scale}px`;
+   }
   }
   unified.paint(distance);
   stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>=.113?'0':'1');
