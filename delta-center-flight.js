@@ -713,6 +713,21 @@
   const shadow=put(new T.PlaneGeometry(4.5,19.5),shade,.30,.016,-.25);shadow.rotation.x=-Math.PI/2;
   return {scene,camera,truck,wheels,target};
  }
+ function renderOriginalRoad(p,w,h,ppm){
+  // Keep the camera overhead and turn the road into the heading of the
+  // original top-down plate. The elevation change is the original AVIF sequence.
+  const pan=smooth(segment(p,0,.112)),yaw=Math.PI*.5*pan;
+  const mobile=innerWidth<=767;
+  const artWidth=Math.min(w*(mobile?.84:.55),1.36*h);
+  const targetPPM=artWidth/17.2;
+  const viewPPM=ppm+(targetPPM-ppm)*pan;
+  const right=new T.Vector3(Math.cos(yaw),0,Math.sin(yaw));
+  const north=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
+  exitOrigin.value.set((-3.65+.08*h/targetPPM)*pan,h/(2*exitTan*viewPPM),(6+(mobile?0:.08*w/targetPPM))*pan);
+  exitRight.value.copy(right).multiplyScalar(exitTan*w/h);
+  exitUp.value.copy(north).multiplyScalar(exitTan);
+  exitForward.value.set(0,-1,0);
+ }
  function renderExit(p,w,h,ppm){
   const rig=exitRig||(exitRig=makeExitRig()),{camera,truck,wheels,target,scene}=rig;
   const quality=Math.min(1,1250/Math.sqrt(w*h));
@@ -944,9 +959,11 @@
   const camera=Math.min(driveLength,distance);
    const exit=segment(distance,driveLength,driveLength+finalRun);
    exitProgress.value=exit;exitBody.value=0;
-   if(outroArt&&exit>.302)return;
-   if(exit>0)renderExit(exit,w,h,bridgePPM.value);
-   else if(distance>driveLength-45&&!exitRig)exitRig=makeExitRig();
+   if(outroArt&&exit>.174)return;
+   if(exit>0){
+    if(outroArt)renderOriginalRoad(exit,w,h,bridgePPM.value);
+    else renderExit(exit,w,h,bridgePPM.value);
+   }else if(!outroArt&&distance>driveLength-45&&!exitRig)exitRig=makeExitRig();
   routeDistance.value=camera;routeOn.value=distance>0?1:0;
   if(distance>0){
    truckPath.value.set(-3.65,-6,0);
@@ -982,7 +999,7 @@
   scrollWasActive=scrollActive;
   const x=Math.min(1,renderedScroll/routeSplit());
   const distance=(driveLength+finalRun)*segment(renderedScroll,routeSplit(),1);
-  routeLabel(distance,distance>0&&distance<driveLength+finalRun*(outroArt?.152:.42)&&!!worldBody?.loaded.surface);
+  routeLabel(distance,distance>0&&distance<driveLength+finalRun*(outroArt?.095:.42)&&!!worldBody?.loaded.surface);
   const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;

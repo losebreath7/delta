@@ -1,8 +1,11 @@
+import {originalTruckTurn} from './delta-original-turn.js?v=17';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const outroLayer=stage.querySelector('.delta-outro'),outroTruck=outroLayer?.querySelector('.delta-outro-truck');
  const outroCards=outroLayer?.querySelector('.delta-outro-cards'),outroWindow=outroLayer?.querySelector('.delta-outro-card-window');
+ const turnCanvas=outroLayer?.querySelector('.delta-outro-original-frame');
+ const sourceTurn=turnCanvas?originalTruckTurn(turnCanvas):null;
  let outroArt=false,outroPrevious=-1,outroWidth=0,outroOffset=0,outroTruckWidth=0;
 
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,7 +43,7 @@ if(section){
  function paintOutro(progress){
   if(!outroLayer)return;
   const p=span01(progress,roadEnd(),1);
-  const visible=outroArt&&ready&&enhanced&&stage.classList.contains('has-space-planet')&&p>.151;
+  const visible=outroArt&&ready&&enhanced&&stage.classList.contains('has-space-planet')&&p>.105;
   if(visible)docRoot.classList.add('delta-road-live');
   if(outroLayer.hidden===visible){outroLayer.hidden=!visible;outroPrevious=-1;}
   if(!visible)return;
@@ -49,20 +52,33 @@ if(section){
    outroWidth=w;outroOffset=Math.max(0,outroCards.scrollWidth-w);
    outroTruckWidth=outroTruck.offsetWidth;outroPrevious=-1;
   }
+  const frameNumber=44-Math.round(44*span01(p,.157,.315));
+  const needsFrame=p<.357;
+  const plateReady=!needsFrame||sourceTurn?.paint(frameNumber);
+  if(!plateReady){outroLayer.style.setProperty('--outro-reveal','0');outroPrevious=-1;return;}
   if(Math.abs(p-outroPrevious)<.00015)return;
   outroPrevious=p;
-  const peel=ramp(p,.16,.29),follow=span01(p,.24,.805),leave=span01(p,.845,.978);
+  const peel=ramp(p,.105,.17),follow=span01(p,.358,.805),leave=span01(p,.845,.978);
   const trail=leave*leave*(2-leave),truckX=(innerWidth<=767?.50:.42)+(innerWidth<=767?0:.055)*follow;
-  const heading=ramp(p,.285,.37)*(1-ramp(p,.439,.496)),cards=ramp(p,.465,.52);
+  const heading=ramp(p,.353,.4)*(1-ramp(p,.449,.496)),cards=ramp(p,.465,.52);
   // Side movement continues independently from the cards. The card rail is already
   // at its final stop before the truck accelerates beyond the right edge.
   const cardProgress=span01(p,.525,.807);
   const legalCardProgress=cardProgress<=.06?cardProgress*cardProgress/(.12*.94):
    cardProgress>=.94?1-(1-cardProgress)*(1-cardProgress)/(.12*.94):(cardProgress-.03)/.94;
   const truckFinish=1.07+outroTruckWidth/(2*Math.max(1,w));
-  const moving=span01(p,.18,.98);
+  const moving=span01(p,.155,.98), flatten=ramp(p,.15,.317);
+  const skyHeight=24+19*flatten;
+  const stageHeight=outroLayer.clientHeight||stage.clientHeight;
+  const sheetHeight=outroTruckWidth*1.038*809/2880;
+  const sideY=.43-(sheetHeight*.437/Math.max(1,stageHeight));
+  const sheetY=.58+(sideY-.58)*flatten;
+  const sideIn=ramp(p,.323,.357);
   const values={
-   '--outro-reveal':peel,'--outro-art':ramp(p,.185,.27),'--outro-type-alpha':ramp(p,.28,.414),
+   '--outro-reveal':peel,'--outro-art':sideIn,'--outro-type-alpha':ramp(p,.34,.414),
+   '--outro-split-now':`${skyHeight}%`,'--outro-sheet-y':`${sheetY*100}%`,
+   '--outro-sheet-alpha':1-sideIn,'--outro-lane-alpha':1-ramp(p,.19,.319),
+   '--outro-lower-white':`${(1-flatten)*15}%`,'--outro-top-logo':1-ramp(p,.158,.19),
    '--outro-heading':heading,'--outro-heading-y':`${(1-heading)*17}px`,
    '--outro-type-x':`${79-245*moving}%`,'--outro-road-x':`${-1150*moving}px`,
    '--outro-wheel-angle':`${2870*moving}deg`,'--outro-truck-x':`${100*(truckX+(truckFinish-truckX)*trail)}%`,
@@ -155,6 +171,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
+  if(current>roadEnd()-.12)sourceTurn?.prepare();
   paintOutro(progress);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
@@ -173,7 +190,7 @@ if(section){
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
-   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
+   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=10)sourceTurn?.prepare();if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
@@ -187,7 +204,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=16.1',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=17',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
