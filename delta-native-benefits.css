@@ -1,0 +1,29 @@
+html,body{background:#fff;margin:0;}
+body::-webkit-scrollbar,.body-inner::-webkit-scrollbar{display:none}
+html,.body-inner{scrollbar-width:none}
+.source-before{height:100vh}
+.source-after{height:200vh}
+/* Bridge between independently scrubbed original scenes. Geometry adjustment
+   affects only the entry and the requested right-edge departure. */
+.source-reverse .home-service-cms,.source-reverse .home-service-text-wrap,.source-reverse .home-service-label{visibility:hidden!important}
+.home-service-truck{opacity:1;translate:var(--source-truck-x,0px) 0px!important;scale:var(--source-truck-scale,1)!important;transform-origin:center bottom}
+@media (max-aspect-ratio:3/4) {
+ .home-service-item{width:78vw;padding:2vw 5vw 6vw}
+ .home-service-item .heading h3{font-size:clamp(34px,5.2vw,59px);line-height:1.04}
+ .home-service-item .txt{font-size:clamp(30px,4.2vw,45px);line-height:1.4}
+ .home-service-item .delta-number{font-size:3.4vw}
+ .home-service-main-inner{grid-column-gap:15vw}
+ .home-service-main-inner .delta-benefits-heading{font-size:7vw}
+ .home-service-speed .txt{font-size:2.8vw}
+}
+/* Only the source advantages and the turn are reused; the industry section
+   stays in the parent and must not ghost in under the original road. */
+.home-service-third-screen .home-service-title.sub,
+.home-service-third-screen .home-service-sub-wrap{visibility:hidden!important}
+@media (max-aspect-ratio:3/4){
+ .home-service-truck{scale:calc(var(--source-truck-scale,1)*1.58)!important}
+}
+@media (max-aspect-ratio:3/4){
+ .home-service-item-desc,.home-service-item-title{width:100%;max-width:none}
+ .home-service-item-desc .txt{width:auto;max-width:26ch}
+}

@@ -2,6 +2,24 @@ import {originalTruckTurn} from './delta-original-turn.js?v=17';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
+ const nativeOutro=stage.querySelector('.delta-native-outro-frame');
+ let nativeReady=false,nativeStarted=false,nativeW=0,nativeH=0;
+ function sizeNative(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  if(!w||!h||w===nativeW&&h===nativeH)return;
+  nativeW=w;nativeH=h;
+  const scale=Math.min(1,w/1024);
+  nativeOutro.style.width=`${Math.round(w/scale)}px`;
+  nativeOutro.style.height=`${Math.round(h/scale)}px`;
+  nativeOutro.style.transform=`scale(${scale})`;
+ }
+ function loadNative(){
+  if(!nativeOutro||nativeStarted)return;
+  nativeStarted=true;sizeNative();
+  // It must have layout while preloading, but stays transparent until the join.
+  nativeOutro.hidden=false;
+  nativeOutro.src=nativeOutro.dataset.src;
+ }
  const outroLayer=stage.querySelector('.delta-outro'),outroTruck=outroLayer?.querySelector('.delta-outro-truck');
  const outroCards=outroLayer?.querySelector('.delta-outro-cards'),outroWindow=outroLayer?.querySelector('.delta-outro-card-window');
  const turnCanvas=outroLayer?.querySelector('.delta-outro-original-frame');
@@ -41,6 +59,15 @@ if(section){
   }).catch(()=>{});
  }
  function paintOutro(progress){
+  if(nativeReady){
+   const p=span01(progress,roadEnd(),1);
+   sizeNative();
+   const show=ready&&enhanced&&stage.classList.contains('has-space-planet');
+   const alpha=show?ramp(p,.115,.18):0;
+   nativeOutro.style.setProperty('--native-outro-opacity',String(alpha));
+   if(alpha>0){docRoot.classList.add('delta-road-live');nativeOutro.contentWindow?.deltaSource?.play(p);}
+   if(alpha>=1){outroLayer.hidden=true;return;}
+  }
   if(!outroLayer)return;
   const p=span01(progress,roadEnd(),1);
   const visible=outroArt&&ready&&enhanced&&stage.classList.contains('has-space-planet')&&p>.105;
@@ -172,7 +199,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  if(current>roadEnd()-.12)sourceTurn?.prepare();
+  if(current>roadEnd()-.18){loadNative();if(!nativeReady)sourceTurn?.prepare();}
   paintOutro(progress);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
@@ -188,6 +215,12 @@ if(section){
   },{root:scrollRoot,rootMargin:'110% 0px'});
   preload.observe(section);
   addEventListener('message',e=>{
+   if(e.source===nativeOutro?.contentWindow&&e.origin===location.origin&&e.data?.type==='delta-native-benefits-ready'){
+    nativeReady=true;
+    nativeOutro.contentWindow?.deltaSource?.play(.125);
+    send(true);
+    return;
+   }
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
@@ -205,7 +238,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=17.1',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=18',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

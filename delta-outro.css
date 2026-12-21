@@ -50,3 +50,6 @@
 .delta-outro-original-truck{position:absolute;z-index:2;left:var(--outro-truck-x,42%);top:var(--outro-sheet-y,58%);width:calc(var(--outro-truck-width)*1.038);aspect-ratio:2880/809;transform:translate(-50%,-50%);opacity:var(--outro-sheet-alpha,0)}
 .delta-outro-original-frame{display:block;width:100%;height:100%}
 .delta-outro-original-logo{position:absolute;left:24%;top:43%;width:30%;aspect-ratio:421/82;background:white;mask:url('assets/delta.svg') center/contain no-repeat;opacity:var(--outro-top-logo,0)}
+
+.delta-native-outro-frame{position:absolute;inset:0 auto auto 0;border:0;z-index:6;pointer-events:none;transform-origin:top left;opacity:var(--native-outro-opacity,0);background:transparent}
+.delta-native-outro-frame[hidden]{display:none}
