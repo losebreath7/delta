@@ -20,3 +20,5 @@
 .delta-center-stage.is-source-joining .delta-center-frame{z-index:2;translate:0 var(--delta-outgoing-y,0%);opacity:1;transition:none}
 .delta-center-stage.is-source-joining .delta-center-globe{z-index:3}
 .delta-center-stage.is-source-joining .delta-route-caption{transform:translateY(var(--delta-outgoing-y,0px))}
+
+.delta-native-road-extension::after{content:"";position:absolute;inset:0;opacity:var(--entry-stripe,0);background:repeating-linear-gradient(0deg,#121618 0 24px,#858e87 24px 36px,#121618 36px 42px) center/2% 100% no-repeat,#131719}

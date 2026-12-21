@@ -26,7 +26,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   piece.append(skin);
   return [piece,skin];
  });
- let previous=-1,previousMode,flatAnchor=null;
+ let previous=-1,previousMode,flatAnchor=null,entry=null,entryMatch=0;
  const seek=(r,t)=>go(mix(r.start,r.end,clamp(t)));
  function measureFlatAnchor(){
   const old=truck.style.getPropertyValue('--source-truck-x');
@@ -50,22 +50,33 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   html.classList.remove('source-junction');
   scene.style.removeProperty('--junction-pivot');
   stick.style.removeProperty('--truck-pivot');
+  scene.style.removeProperty('--junction-scale');
+  stick.style.removeProperty('--junction-stick-x');
+  const rawRoad=roadExit.getBoundingClientRect();
   const box=stick.getBoundingClientRect(),a=cab.getBoundingClientRect(),b=container.getBoundingClientRect(),base=scene.getBoundingClientRect();
   // Reverse the travel and rotate the source junction in its plane so the
   // approach starts above and the outgoing lane is to the right. Counter-
   // rotate the original articulated vehicle about its center to face forward.
   const x=(a.x+a.width/2+b.x+b.width/2)/2,y=(a.y+a.height/2+b.y+b.height/2)/2;
   const ppm=Math.min(innerWidth*(innerWidth<innerHeight?.28:.17),innerHeight*.255)/16;
-  const entryX=innerWidth*.5-ppm*3.65*.79,entryY=innerHeight*.5+ppm*6*.79;
-  const move=smooth(at(phase,.112,.435));
-  const lead=.64*smooth(at(phase,.112,.325))+.36*at(phase,.21,.435);
-  // Original scene pans left toward the junction in its forward playback.
-  // Undo the reversed pan and align the truck AND road with the next
-  // overhead frame; this prevents the right-facing truck sliding left.
+  const entryX=entry?.x??innerWidth*.5-ppm*3.65*.79;
+  const entryY=entry?.y??innerHeight*.5+ppm*6*.79;
+  const move=smooth(at(phase,.155,.435));
+  const lead=.64*smooth(at(phase,.155,.325))+.36*at(phase,.21,.435);
+  const widening=entry?smooth(at(phase,.117,.219)):1;
+  entryMatch=1-widening;
+  const initialScale=entry?Math.min(1.45,Math.max(.5,entry.width/Math.max(1,rawRoad.width))):1;
+  const scale=mix(initialScale,1,widening);
   const goalX=mix(entryX,Math.max(entryX,flatAnchor.x),lead);
-  const goalY=mix(entryY,flatAnchor.y,move)+innerHeight*.10*Math.sin(Math.PI*move);
-  const shiftX=goalX-(innerWidth-x),shiftY=goalY-(innerHeight-y);
-  scene.style.setProperty('--junction-pivot',`${(innerWidth/2-base.x)+shiftX/2}px ${(innerHeight/2-base.y)+shiftY/2}px`);
+  const goalY=mix(entryY+(entry?.width??0)*.035,flatAnchor.y,move)+innerHeight*.10*Math.sin(Math.PI*move);
+  const rawRoadX=rawRoad.left+rawRoad.width/2;
+  const pivotX=mix(((entry?.center??innerWidth*.5)+scale*rawRoadX)/(1+scale),(goalX+scale*x)/(1+scale),widening);
+  const pivotY=(goalY+scale*y)/(1+scale);
+  const currentTruckX=(1+scale)*pivotX-scale*x;
+  scene.style.setProperty('--junction-pivot',`${pivotX-base.x}px ${pivotY-base.y}px`);
+  scene.style.setProperty('--junction-scale',String(scale));
+  scene.style.setProperty('--entry-stripe',String(entryMatch));
+  stick.style.setProperty('--junction-stick-x',`${(currentTruckX-goalX)/scale}px`);
   stick.style.setProperty('--truck-pivot',`${x-box.x}px ${y-box.y}px`);
   html.classList.add('source-junction');
   steerWithTravel();
@@ -84,7 +95,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   }
   html.dataset.sourcePhase=straight?'straight':mode;
   html.classList.toggle('source-hide-entry-truck',p<.113);
-  stick.style.setProperty('--entry-truck-scale',String(mix(narrow?1.16:.82,1,smooth(at(p,.11,.214)))));
+  stick.style.setProperty('--entry-truck-scale',String(mix(.84,1,smooth(at(p,.126,.23)))));
   let y=0;
   if(turn){
    html.classList.remove('source-junction');
@@ -112,10 +123,11 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   }
   html.dataset.sourceTime=String(y);
  }
+ play.setEntryLayout=layout=>{entry=layout};
  play.entryRoad=()=>{
   if(!narrow||!html.classList.contains('source-junction'))return null;
   const r=roadExit.getBoundingClientRect();
-  return r.top<=0&&r.bottom>0?{left:r.left,width:r.width,bottom:r.bottom,viewport:innerWidth}:null;
+  return r.top<=0&&r.bottom>0?{left:r.left,width:r.width,bottom:r.bottom,viewport:innerWidth,match:entryMatch}:null;
  };
  return play;
 }

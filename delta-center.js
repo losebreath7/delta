@@ -68,7 +68,18 @@ if(section){
    stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
    const play=nativeOutro.contentWindow?.deltaSource?.play;
-   if(p>0)play?.(p);
+   if(p>0&&play){
+    const w=stage.clientWidth,h=stage.clientHeight,view=nativeOutro.contentWindow;
+    const frameScale=w/view.innerWidth,frameTop=parseFloat(nativeOutro.style.top)||0;
+    const ppm=Math.min(w*(w<h?.28:.17),h*.255)/16*.79;
+    // Feed the exact upstream projection, in the source renderer's pixels.
+    // The white scene starts with the same road width, axis and truck anchor.
+    play.setEntryLayout({
+     center:w*.5/frameScale,width:16*ppm/frameScale,
+     x:(w*.5-3.65*ppm)/frameScale,y:(h*.5+6*ppm-frameTop)/frameScale,
+    });
+    play(p);
+   }
    const edge=p>0&&stage.clientWidth<768?play?.entryRoad():null;
    roadExtension.hidden=!edge;
    if(edge){
@@ -77,6 +88,7 @@ if(section){
     roadExtension.style.width=`${edge.width*scale}px`;
     roadExtension.style.height=`${top+1}px`;
     roadExtension.style.backgroundPosition=`50% ${top+edge.bottom*scale}px`;
+    roadExtension.style.setProperty('--entry-stripe',String(edge.match));
    }
   }
   unified.paint(distance);
