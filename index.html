@@ -2,12 +2,14 @@
 
 <html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Системы контроля DELTA: преимущества, сферы применения и каталог оборудования." name="description"/><title>DELTA — системы контроля и оборудование</title><link href="native/original.css" rel="stylesheet"/><link href="native/embed-4.css" rel="stylesheet"/><link href="native/embed-2.css" rel="stylesheet"/><link href="native/embed-14.css" rel="stylesheet"/><link href="native/embed-6.css" rel="stylesheet"/><link href="native/embed-1.css" rel="stylesheet"/><link href="native/embed-5.css" rel="stylesheet"/><link href="native/embed-7.css" rel="stylesheet"/><link href="delta-native.css" rel="stylesheet"/><link href="catalog/catalog.css" rel="stylesheet"/><link href="partners/partners.css" rel="stylesheet"/><link href="coverage/coverage.css" rel="stylesheet"/><link href="footer/footer.css" rel="stylesheet"/><link href="inquiry/inquiry.css" rel="stylesheet"/><link href="intro/intro.css" rel="stylesheet"/><link href="delta-design-system.css" rel="stylesheet"/><link href="intro/orbit-v8.css?v=20" rel="stylesheet"/><link href="delta-catalog-gate.css" rel="stylesheet"/><style>
 /* Isolated source scenes retain their own canvas, shaders and typography. */
-.delta-hero-reveal-section{position:relative!important;display:block!important;width:100%!important;height:100svh!important;min-height:680px!important;overflow:hidden!important;background:#07090c!important;padding:0!important;margin:0!important}
+.delta-hero-reveal-section{position:relative!important;display:block!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;background:#07090c!important;padding:0!important;margin:0!important}
+/* The 15 source entries still drive the scroll scene; only the duplicate index UI is hidden. */
+.delta-route-index[hidden]{display:none!important}
 .delta-hero-reveal-section iframe{display:block;width:100%;height:100%;border:0;background:#07090c}
 #delta-open-catalog[hidden]{display:none!important}
 #delta-footer.delta-immersive-footer{display:block!important;position:relative!important;min-height:0!important;height:100svh!important;width:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;background:#080e15!important}
 #delta-footer.delta-immersive-footer iframe{display:block!important;width:100%!important;height:100%!important;border:0!important;background:#080e15}
-@media(max-width:767px){.delta-hero-reveal-section{min-height:560px!important;height:100svh!important}}
+
 </style><style id="delta-promo-video-styles">
 /* Isolated full-viewport insert, no changes to the surrounding page. */
 #delta-promo-video{position:relative;display:block;width:100%;height:100vh;height:100svh;min-height:320px;overflow:hidden;background:#05090f;isolation:isolate;contain:layout paint}
@@ -89,7 +91,7 @@
   
  </div>
 </section>
-<details class="delta-route-index" id="industries"><summary>Все отрасли DELTA <span>15</span></summary><ol><li data-route-key="marine"><strong>Морской и речной транспорт</strong><span>Местоположение, моточасы и расход топлива</span></li><li data-route-key="car-finance"><strong>Лизинг, автокредиты и автоломбарды</strong><span>Контроль лизинговых объектов • Работа с неплательщиками</span></li><li data-route-key="taxi"><strong>Таксопарки</strong><span>Мониторинг автомобилей таксопарка</span></li><li data-route-key="equipment-rental"><strong>Строительство и тяжёлая техника</strong><span>Краны, экскаваторы, самосвалы и миксеры • Контроль аренды спецтехники</span></li><li data-route-key="quarry"><strong>Недропользование, промышленность и нефтегазовый сектор</strong><span>Топливные базы, АЗС, резервуары и бензовозы • Карьерная и стационарная техника</span></li><li data-route-key="freight"><strong>Грузоперевозки, логистика и дистрибуция</strong><span>Контроль грузов и маршрутов доставки • Курьеры и торговые представители</span></li><li data-route-key="agriculture"><strong>Сельское хозяйство</strong><span>Площадь обработанных полей • Реальный расход топлива • Количество отработанных часов • Полный контроль эксплуатации ТС • Сокращение расходов на ТО</span></li><li data-route-key="municipal"><strong>Коммунальные службы</strong><span>Мониторинг специализированной техники</span></li><li data-route-key="rail"><strong>Железнодорожный транспорт</strong><span>Пассажирские и грузовые вагоны, платформы, цистерны и локомотивы</span></li><li data-route-key="special-cargo"><strong>Опасные и скоропортящиеся грузы</strong><span>Цистерны, рефрижераторы и перевозка прекурсоров</span></li><li data-route-key="private"><strong>Личный транспорт, аренда и каршеринг</strong><span>Автомобили, мотоциклы и самокаты</span></li><li data-route-key="energy"><strong>Энергетика</strong><span>Дизель-генераторы, моточасы и расход топлива</span></li><li data-route-key="emergency"><strong>Экстренные службы</strong><span>Местоположение и время прибытия</span></li><li data-route-key="insurance"><strong>Страхование</strong></li><li data-route-key="livestock"><strong>Животноводство</strong></li></ol></details>
+<details class="delta-route-index" id="industries" hidden><summary>Все отрасли DELTA <span>15</span></summary><ol><li data-route-key="marine"><strong>Морской и речной транспорт</strong><span>Местоположение, моточасы и расход топлива</span></li><li data-route-key="car-finance"><strong>Лизинг, автокредиты и автоломбарды</strong><span>Контроль лизинговых объектов • Работа с неплательщиками</span></li><li data-route-key="taxi"><strong>Таксопарки</strong><span>Мониторинг автомобилей таксопарка</span></li><li data-route-key="equipment-rental"><strong>Строительство и тяжёлая техника</strong><span>Краны, экскаваторы, самосвалы и миксеры • Контроль аренды спецтехники</span></li><li data-route-key="quarry"><strong>Недропользование, промышленность и нефтегазовый сектор</strong><span>Топливные базы, АЗС, резервуары и бензовозы • Карьерная и стационарная техника</span></li><li data-route-key="freight"><strong>Грузоперевозки, логистика и дистрибуция</strong><span>Контроль грузов и маршрутов доставки • Курьеры и торговые представители</span></li><li data-route-key="agriculture"><strong>Сельское хозяйство</strong><span>Площадь обработанных полей • Реальный расход топлива • Количество отработанных часов • Полный контроль эксплуатации ТС • Сокращение расходов на ТО</span></li><li data-route-key="municipal"><strong>Коммунальные службы</strong><span>Мониторинг специализированной техники</span></li><li data-route-key="rail"><strong>Железнодорожный транспорт</strong><span>Пассажирские и грузовые вагоны, платформы, цистерны и локомотивы</span></li><li data-route-key="special-cargo"><strong>Опасные и скоропортящиеся грузы</strong><span>Цистерны, рефрижераторы и перевозка прекурсоров</span></li><li data-route-key="private"><strong>Личный транспорт, аренда и каршеринг</strong><span>Автомобили, мотоциклы и самокаты</span></li><li data-route-key="energy"><strong>Энергетика</strong><span>Дизель-генераторы, моточасы и расход топлива</span></li><li data-route-key="emergency"><strong>Экстренные службы</strong><span>Местоположение и время прибытия</span></li><li data-route-key="insurance"><strong>Страхование</strong></li><li data-route-key="livestock"><strong>Животноводство</strong></li></ol></details>
 <div class="home-service-wrap">
 <section class="home-service"><div class="home-service-speed"><div class="home-service-speed-inner">
 <div class="home-service-speed-number"><div class="txt w-variant-3648de38-311e-0b18-0c7d-747bd60ae1a8 fs-12" data-current-speed="0" data-speed="" data-wf--text--text-styles="mono">00</div></div>
@@ -282,7 +284,7 @@
 </div></section>
 
 
-<section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="delta-monitor-ready/index.html" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section>
+<section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="delta-monitor-ready/index.html?v=2" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section>
 <section aria-label="Каталог оборудования" class="delta-catalog" hidden="" id="catalog">
 <div aria-hidden="true" class="catalog-background"><div class="liquid-ether"><canvas class="liquid-ether__canvas"></canvas></div></div>
 <div class="catalog-content">
@@ -365,23 +367,76 @@ deltaFrames.forEach(frame=>{
  frame.addEventListener('load',()=>frame.contentWindow?.postMessage({type:'delta-frame-active',active:frame.dataset.active==='true'},location.origin));
  frameWatch.observe(frame);
 });
-// Only the embedded DELTA hero may request catalog disclosure.
-window.addEventListener('message',function(event){
- const frame=document.getElementById('delta-hero-reveal-frame');
- if(!frame||event.source!==frame.contentWindow||event.origin!==location.origin)return;
- if(event.data?.type==='delta-hero-scroll'){
-   const dy=Number(event.data.dy);
-   if(!Number.isFinite(dy)||Math.abs(dy)>5000)return;
-   const scroller=window.innerWidth<=767?document.querySelector('.body-inner'):null;
-   const current=scroller?scroller.scrollTop:window.scrollY;
-   const next=current+dy;
-   if(window.smoothScroll?.scrollTo){
-     window.smoothScroll.scrollTo(next,{immediate:true});
-   }else if(scroller){scroller.scrollTop=next;}
-   else{window.scrollBy({top:dy,behavior:'instant'});}
-   return;
+// Keep one scroll position across the page and the embedded monitoring panel.
+const monitorSection=document.getElementById('delta-hero-reveal-section');
+const monitorFrame=document.getElementById('delta-hero-reveal-frame');
+const reduceMonitorMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const pageScroller=()=>innerWidth<=767?(document.querySelector('.body-inner')||window):window;
+const pageY=()=>pageScroller()===window?window.scrollY:pageScroller().scrollTop;
+const easeMonitor=t=>1-Math.pow(1-t,3);
+let userScrollAt=-Infinity, lastRelayAt=-Infinity, relayDestination=0;
+let quietUntil=0, alignTimer=0, armed=true;
+
+function rememberMonitorIntent(){
+ userScrollAt=performance.now();
+}
+function moveMonitorPage(top,duration){
+ const instance=window.smoothScroll?.lenis;
+ const instant=reduceMonitorMotion.matches;
+ if(instance&&!instance.isStopped&&!instance.isLocked){
+  instance.scrollTo(Math.round(top),{immediate:instant,duration,easing:easeMonitor});
+ }else if(!instance){
+  pageScroller().scrollTo({top,behavior:instant?'instant':'smooth'});
  }
- if(event.data?.type==='delta-open-catalog-from-hero')document.getElementById('delta-open-catalog')?.click();
+}
+function alignMonitoringPanel(){
+ clearTimeout(alignTimer);
+ if(!monitorSection||!armed||performance.now()<quietUntil||
+    performance.now()-userScrollAt>1000)return;
+ const box=monitorSection.getBoundingClientRect();
+ if(Math.abs(box.top)>box.height*.42)return;
+ // On arrival, settle once. Later gestures can always leave in either direction.
+ if(Math.abs(box.top)<2){armed=false;return;}
+ alignTimer=setTimeout(()=>{
+  const rect=monitorSection.getBoundingClientRect();
+  if(Math.abs(rect.top)>rect.height*.42||performance.now()<quietUntil)return;
+  armed=false;
+  lastRelayAt=-Infinity;
+  if(Math.abs(rect.top)>=2)moveMonitorPage(pageY()+rect.top,.42);
+ },reduceMonitorMotion.matches?90:125);
+}
+function monitorPageScrolled(){
+ if(!monitorSection)return;
+ const box=monitorSection.getBoundingClientRect();
+ if(Math.abs(box.top)>box.height*.62)armed=true;
+ alignMonitoringPanel();
+}
+window.addEventListener('wheel',e=>{if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX))rememberMonitorIntent();},{passive:true,capture:true});
+window.addEventListener('touchmove',rememberMonitorIntent,{passive:true,capture:true});
+window.addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&['PageDown','PageUp','ArrowDown','ArrowUp',' '].includes(e.key))rememberMonitorIntent();});
+window.addEventListener('scroll',monitorPageScrolled,{passive:true});
+document.querySelector('.body-inner')?.addEventListener('scroll',monitorPageScrolled,{passive:true});
+window.addEventListener('message',event=>{
+ if(!monitorFrame||event.source!==monitorFrame.contentWindow||event.origin!==location.origin)return;
+ if(event.data?.type==='delta-hero-scroll'){
+  const dy=event.data.dy;
+  if(!Number.isFinite(dy)||!dy||Math.abs(dy)>5000)return;
+  const now=performance.now(), scroller=pageScroller();
+  const max=scroller===window?
+   document.documentElement.scrollHeight-innerHeight:scroller.scrollHeight-scroller.clientHeight;
+  const continuing=now-lastRelayAt<260;
+  relayDestination=Math.max(0,Math.min(max,(continuing?relayDestination:pageY())+dy));
+  rememberMonitorIntent();
+  lastRelayAt=now;
+  moveMonitorPage(relayDestination,event.data.mode==='touch'?.18:.29);
+  return;
+ }
+ if(event.data?.type==='delta-open-catalog-from-hero'){
+  clearTimeout(alignTimer);
+  quietUntil=performance.now()+900;
+  lastRelayAt=-Infinity;
+  document.getElementById('delta-open-catalog')?.click();
+ }
 });
 </script><script id="delta-promo-video-init">
 (function(){
