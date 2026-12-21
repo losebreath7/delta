@@ -1,0 +1,1265 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>DELTA • Легковой автомобиль</title>
+
+<style>
+.entry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.entry-actions .catalog-link{padding:10px 15px;border-radius:8px}
+</style>
+<style>
+@font-face{font-family:Exo;src:url('media/dca1f9e0702c1564.otf')}@font-face{font-family:Exo;src:url('media/54390c54f5cb56f3.otf');font-weight:300}@font-face{font-family:Exo;src:url('media/af9c5ac95fa5cb2b.otf');font-weight:500}@font-face{font-family:Onder;src:url('media/a180016858fd3fc2.otf')}
+*{box-sizing:border-box}body{margin:0;background:#07090c;color:#eff4ff;font:16px Exo,Arial}main{max-width:1900px;margin:auto;padding:0 5vw}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header,footer{height:10svh;min-height:64px;color:#a8b4c6;font-size:14px}header{border-bottom:1px solid #29313c}footer{border-top:1px solid #29313c}strong{font:15px Onder;color:white}small,.tag{font:12px monospace;letter-spacing:1px;color:#83b4ff}section{display:grid;grid-template-columns:40% 60%;align-items:center;min-height:max(600px,80svh)}article{padding:28px 0;z-index:2}h1{font:clamp(16px,1.9vw,34px)/2 Onder;margin:24px 0}p{color:#a6b0bf;line-height:1.55;max-width:400px}h2{font:500 clamp(26px,2.65vw,44px)/1.12 Exo;margin:16px 0 24px;letter-spacing:-.03em}button{cursor:pointer;background:none;color:inherit;font:inherit;border:1px solid #364153;padding:12px 17px;border-radius:30px}button:hover,button:focus-visible,.on{background:#2365e2;border-color:#528fff;color:white}button:focus-visible{outline:2px solid white}button:disabled{opacity:.5;cursor:default}.primary{background:#285fd4;border-color:#417afa}.hero{position:relative;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse,#192231,transparent 71%)}#visual{position:relative;width:min(100%,84svh);aspect-ratio:1708/1536}img,canvas,#scan{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#scan{background:center/100% 100% no-repeat;opacity:0;transition:opacity .26s;mask-image:radial-gradient(circle at var(--x) var(--y),black 4%,transparent 24%)}.pin{position:absolute;z-index:2;transform:translate(-50%,-50%);width:44px;height:44px;padding:0;border:0;background:transparent!important;display:grid;place-items:center;font:12px monospace}.pin b{display:grid;place-items:center;width:30px;height:30px;background:#071934ef;border:1px solid #83b9ff;border-radius:50%;box-shadow:0 0 0 5px #448aff27,0 0 24px #287eff77}.pin:hover b,.on b{background:#2469fa;box-shadow:0 0 0 6px #498cff55,0 0 30px #398cff}.on.alert b{background:#c23240;border-color:#ffaeb3}.line{padding:11px 0;border-bottom:1px solid #27303c;color:#a6b2c4}.line span:last-child{text-align:right;color:white;font-variant-numeric:tabular-nums}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;font-size:14px}.big{font-size:clamp(32px,3vw,54px);letter-spacing:-.04em;font-variant-numeric:tabular-nums}.bar{height:5px;background:#253040;margin:10px 0 18px}.bar i{display:block;height:100%;background:#518eff;transition:width .6s}.note{font-size:14px;color:#8ab9ff;margin-top:15px;line-height:1.45}.warn{color:#ff858e}.ok{color:#78eabe}svg{width:100%;display:block;max-height:160px}.round{font-family:Arial;padding:0;width:40px;height:40px;font-size:22px}.sos{display:block;margin:32px auto;width:102px;height:102px;border-radius:100%;color:#ff858e;border-color:currentColor;box-shadow:0 0 0 12px #fa555511,0 0 0 24px #fa555508;font:15px Onder}.sos:hover{background:#ac2737}.door{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:210px;margin:auto}.door button{font-size:13px;border-radius:8px;padding:10px}.door button:first-child,.door button:last-child{grid-column:span 2;border-radius:40px 40px 8px 8px}.door button:last-child{border-radius:8px 8px 30px 30px}.open{background:#9e373e}.fade{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(7px)}}footer button{border:0;padding:8px;color:#91bcff}dialog{background:#101721;color:white;border:1px solid #354050;border-radius:16px;width:min(460px,94vw);padding:24px}dialog::backdrop{background:#000b}dialog p{font-size:14px}
+@media(max-width:820px){section{display:flex;flex-direction:column-reverse;justify-content:flex-end;min-height:0}.hero{width:100%}#visual{width:min(100%,48svh);min-width:min(100%,320px)}article{width:100%;padding:12px 0 24px}header,footer{font-size:12px;height:auto;padding:12px 0;flex-wrap:wrap}strong{font-size:11px}header small{font-size:10px}.pin b{width:26px;height:26px}h1{line-height:1.7;margin:12px 0}h2{margin:10px 0 16px}.line{font-size:14px}.actions{margin-top:14px}footer span{max-width:54%}}
+article{padding-right:3%;font-variant-numeric:tabular-nums}
+h2{font-weight:500;letter-spacing:-.04em;margin:12px 0 20px}
+.readout{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:164px;background:radial-gradient(ellipse at 70% 50%,#11244580,transparent 70%);margin-bottom:10px}
+.readout svg{width:45%;overflow:visible}
+.value{font-size:clamp(34px,3.8vw,72px);line-height:1.13;letter-spacing:-.045em;margin:9px 0}
+.unit{font:14px Exo;color:#b8c6da;letter-spacing:0}
+.label{font:12px Exo;color:#9badc5;letter-spacing:.04em}
+.dials{display:flex;justify-content:space-between;margin:30px 0 20px}
+.dial{width:32%;text-align:center}.dial svg{max-height:145px;overflow:visible}
+.dial b{display:block;font:14px Exo;margin-top:8px}
+.dial text,.plot text{fill:#fff;font-family:Exo}
+.plot{margin:20px 0 0;max-height:95px}
+.trace{stroke-dasharray:1;stroke-dashoffset:0;animation:draw .65s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}}
+.line{padding:10px 0;font-size:15px}.line span:last-child{font-family:Exo}
+.primary{padding:14px 22px;background:#326aff;border:none}
+.round{width:34px;height:34px;font-size:18px}
+.pager{border-top:1px solid #253140;padding-top:13px;margin-top:18px;color:#aabed8;flex-wrap:nowrap}
+.pager button{padding:5px;border:0;border-radius:4px;font-size:14px}
+.pager button:hover{background:#15284b}
+.pager .dots{display:flex;gap:4px}.dots i{height:3px;width:9px;background:#344158}.dots .lit{background:#598fff;width:20px}
+.sos{margin:30px auto}.note:empty{display:none}.note{line-height:1.4;margin-top:10px}
+.vehicle{display:flex;align-items:center;gap:6%}.vehicle svg{width:42%;max-height:225px}
+.door{width:52%;display:flex;flex-direction:column;gap:2px}.door button{border:0!important;border-radius:3px!important;text-align:left;display:flex;align-items:center;gap:10px;padding:8px;background:#101721}
+.door button:before{content:'';border-radius:50%;background:#608ac6;width:6px;height:6px}
+.door button.open{color:#ff9797;background:#411f28}.door button.open:before{background:#ff8383}.door button:hover{background:#25395f}
+#clock{font-family:monospace;font-size:clamp(29px,3.4vw,60px);letter-spacing:-.05em}
+.sweep{transform-origin:100px 85px;animation:rotate 4s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(max-width:820px){article{padding-right:0}.dial b,.label{font-size:12px}.pager button{font-size:12px}.dots i{width:5px}.readout{min-height:125px}.line{font-size:14px}.dials{margin:14px 0}.plot{margin-top:8px}.hero{max-height:44svh}#visual{width:min(100%,46svh)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+header{height:80px;justify-content:flex-start;gap:32px}header span{border-left:1px solid #39404a;padding-left:28px}header button{margin-left:auto;border:0;padding:10px 0;border-radius:0;color:#c5ceda}header button:hover,.pager button:hover{background:none;color:#80acff}
+section{min-height:max(650px,calc(100svh - 80px));grid-template-columns:39% 61%}
+article{padding:0 6% 0 0;align-self:center}
+article:has(h2){display:flex;flex-direction:column;min-height:600px}
+h2{font-size:clamp(24px,2.25vw,42px);margin:10px 0 24px;line-height:1.15}
+article .parameters>.row:first-child small{font:14px Exo;color:#8895a7}
+.round{border:none;background:none;color:#aab6c6;border-radius:0;width:32px;height:32px;font-size:26px;margin-right:-7px}
+.round:hover{background:none;color:white}
+.actions{margin-top:20px;align-items:center;gap:12px}
+.actions:empty{display:none}
+.actions button,.primary,dialog button{border-radius:8px;padding:12px 18px;font:500 15px Exo;min-height:46px}
+.primary{background:#356aff}
+.primary:hover{background:#4b7aff}
+.pager{display:grid;grid-template-columns:1fr auto;margin-top:auto;padding-top:16px;gap:8px}
+.pager button{padding:0;font:14px Exo;text-align:left;min-height:32px}
+.pager button:last-child{text-align:right}
+.line{padding:13px 0;gap:8px}
+.line span:last-child{font-weight:500}
+.readout{background:none;min-height:185px;margin:0}
+.readout svg{width:37%;margin-right:4%}
+.value{font-size:clamp(30px,3vw,54px)}
+article p,.note,.label{font-size:14px;letter-spacing:0;line-height:1.45}
+.note{margin:12px 0}
+article p{margin:14px 0 0}
+article:not(:has(h2)) p{font-size:17px;margin:0 0 28px}
+.pin b,.pin:hover b,.on b{box-shadow:0 0 0 4px #07111b44;border:1px solid #d5e6ff99;background:#0a101ee8;font:500 12px Exo}
+.pin:hover b,.on b{background:#356aff;border-color:white}
+.door{gap:0}.door button{background:none;border-bottom:1px solid #232c37!important;border-radius:0!important;padding:10px 0;font-size:14px}.door button:before{display:none}
+.door button:after{content:'';margin-left:auto;width:6px;height:6px;border-radius:6px;background:#546172}
+.door button.open{background:none}.door button.open:after{background:#ff8383}
+.door button:hover{background:none;color:#80acff}
+.sos{box-shadow:0 0 0 8px #fc57570d;margin:32px auto}
+.vehicle{margin-bottom:14px}.dial b{font-weight:400}.dials{margin:10px 0 30px}
+#clock{font-family:Exo;letter-spacing:0;font-size:clamp(40px,4vw,70px)}
+#scale{margin-bottom:30px}
+@media(min-width:821px) and (max-width:1120px){section{grid-template-columns:45% 55%}.actions button{font-size:13px;padding:9px}.pager button{padding:0}.label{font-size:13px}}
+@media(max-width:820px){header{gap:12px;height:58px;min-height:0}header span{padding-left:12px}header button{font-size:12px}section{min-height:0}article,article:has(h2){padding:8px 0 20px;min-height:0}h2{margin:4px 0 14px}.pager{margin-top:18px}.readout{min-height:128px}.dials{margin:4px 0 18px}.actions{gap:8px}.actions button{font-size:14px;padding:10px 12px}.pager button{padding:0;font-size:13px}.line{padding:10px 0}.label{font-size:13px}.hero{max-height:none}#visual{min-width:0;width:min(100%,42svh)}.door button{font-size:13px}.value{font-size:28px}}
+@media(max-width:370px){header span{display:none}.value{font-size:25px}.line{font-size:13px}}
+@media(min-width:821px){.measure{min-height:352px;display:flow-root}article:has(h2){min-height:632px}.note{margin:10px 0}.plot{margin-top:8px}.pager{padding-top:12px}.measure .dials{margin:4px 0 18px}}
+.measure small{font:14px Exo;color:#a6b2c4}
+.pager[hidden]{display:none}.pager{grid-template-columns:1fr 2fr;min-height:60px}.pager button{width:100%;min-height:44px;touch-action:manipulation}.parameters>.actions{margin-top:20px}.parameters>.actions:empty{display:none}.pager button:hover{color:#86b4ff}
+@media(max-width:820px){.parameters .actions{margin-top:14px}.pager{margin-top:12px}}
+.sos{display:grid;place-items:center;padding:0;line-height:1;font-size:12px;letter-spacing:0}.sos:hover{color:white}.sos.reset{font:32px/1 Arial}</style><style>
+main{display:grid;grid-template-columns:100%}section{min-height:max(510px,calc(100svh - 202px))}#visual{width:min(100%,max(53svh,calc(100svh - 218px)))}.fleet{display:flex;overflow:auto;scrollbar-width:none;border-top:1px solid #29313c;gap:8px}.fleet button{position:relative;flex:1 0 84px;border:0;border-radius:0;padding:16px 3px;color:#85909e;font-size:13px;white-space:nowrap;transition:color .25s}.fleet button:hover,.fleet button:focus-visible{background:transparent;color:#87baff;outline-offset:-3px}.fleet button[aria-pressed=true]{color:white}.fleet button:before{content:'';position:absolute;inset:0 12% auto;height:2px;background:#417fff;transform:scaleX(0);transition:transform .3s}.fleet button[aria-pressed=true]:before{transform:scaleX(1)}.fleet svg{height:52px;margin:0 auto 7px;max-width:112px}.wire{opacity:0;transition:opacity .3s;color:#62a8ff}.fleet button:hover .wire,.blue .wire{opacity:.9}.blue{color:#92c6ff;background:radial-gradient(ellipse,#0c294d99,transparent 70%);display:grid;place-items:center;position:absolute;inset:0}.blue svg{max-height:100%;filter:drop-shadow(0 0 9px #327aff77)}.blue[hidden],.other .hero,.other article{display:none}.stage{position:relative;aspect-ratio:1708/1536;width:min(100%,max(53svh,calc(100svh - 218px)));margin:auto}.stage[hidden],#summary[hidden]{display:none}#summary{padding-right:7%}#summary h2{margin-bottom:28px}.switching .pin{opacity:0}.switching #scan{mask-image:none;opacity:1!important}.switching .stage{filter:brightness(1.7)}.switching section{pointer-events:none}
+@media(max-width:980px){.fleet button{min-width:106px}.fleet{padding-inline:calc(50% - 53px);margin-inline:-5vw}}
+@media(max-width:820px){main{grid-template-rows:auto auto auto}header{grid-row:1}.fleet{grid-row:2;border-top:0;border-bottom:1px solid #29313c}.fleet button{padding:9px 0;font-size:12px}.fleet svg{height:38px;margin-bottom:3px}section{min-height:0}#visual,.stage{width:min(100%,41svh)}#summary{padding:0 0 32px;width:100%}header span{display:block;font-size:11px;max-width:45%;white-space:normal}}
+</style><style>
+main{height:100dvh;grid-template-rows:clamp(48px,8dvh,78px) minmax(0,1fr) clamp(82px,13dvh,126px)}
+header{height:100%;min-height:0}section{height:100%;min-height:0;grid-template-rows:100%}
+.fleet button{padding:3px 0}.fleet svg{height:clamp(38px,6dvh,60px);margin-bottom:3px}
+#visual,.stage{width:min(100%,85dvh);max-height:100%}
+article,#summary{transform:scale(var(--fit,1));transform-origin:left center}
+.stage.truck{width:min(100%,111dvh);aspect-ratio:var(--ratio);touch-action:pan-y}
+.truck .slice{mask-image:radial-gradient(circle at var(--tx,50%) var(--ty,50%),black 9%,transparent 31%);opacity:0;transition:opacity .2s}
+.truck.show .slice{opacity:1}.switching .truck .slice{opacity:1;mask:none}
+#summary .row{width:100%;border-radius:0;border-width:0 0 1px;padding:13px 0;text-align:left}
+#summary button:hover,#summary button.chosen{background:none;color:#80afff;border-color:#4278ff}
+#summary .value{font-size:clamp(24px,2.4vw,36px)}#summary h2{margin-bottom:14px}
+@media(min-width:821px) and (max-height:800px){article:has(h2){min-height:560px}.measure{min-height:310px}.measure svg.plot{max-height:70px}h2{margin-bottom:14px}.line{padding:10px 0}}
+@media(max-width:820px) and (orientation:portrait){
+main{grid-template-rows:50px 68px minmax(0,1fr)}section{display:grid;grid-template-columns:100%;grid-template-rows:40% 60%;align-items:center}
+.hero,.stage{grid-row:1;grid-column:1}article,#summary{grid-row:2;grid-column:1;transform-origin:center top;align-self:start;padding:0}
+#visual,.stage{width:min(100%,calc(43dvh - 52px))}.stage.truck{width:min(100%,calc((40dvh - 48px)*var(--ratio)))}
+.fleet svg{height:37px}.measure{min-height:0}.pager{margin-top:5px;padding-top:0;min-height:36px}
+h2{margin:0 0 8px}.line,#summary .row{padding:7px 0}.parameters>.actions{margin-top:8px}.measure p,.note{margin:6px 0}.dials svg{max-height:96px}.plot{max-height:58px}.measure>svg{max-height:125px!important;margin:5px 0!important}
+.vehicle svg{max-height:170px}.door button{padding:6px}.vehicle{margin-bottom:4px}
+}
+@media(max-width:820px) and (orientation:landscape){
+main{grid-template-rows:36px 54px minmax(0,1fr)}section{display:grid;grid-template-columns:44% 56%}.fleet svg{height:28px}.fleet button{font-size:11px;min-width:76px}.fleet{padding:0}.hero{max-height:none}#visual,.stage{width:min(100%,78dvh)}article{padding:0}
+}
+</style><style>
+header{flex-wrap:nowrap}header button,header strong{flex-shrink:0}
+@media(max-width:820px){header{padding:0;gap:7px}header span{padding-left:7px;line-height:1.12}header button{font-size:11px}}
+@media(max-width:375px){header strong{font-size:9px}header span{font-size:10px}}
+@media(orientation:landscape) and (max-height:620px){.hero{height:100%;max-height:100%}#visual{width:min(100%,calc(111dvh - 148px))}.stage.truck{width:min(100%,calc(150dvh - 198px))}}
+#summary .detail{min-height:84px;display:flow-root}
+@media(max-width:820px){#summary .detail{min-height:70px}}
+</style><style>.detail .value{font-size:clamp(20px,2.1vw,34px)!important}#summary button span:first-child{flex-shrink:0}.stage.truck img{object-fit:contain}@media(max-width:820px){#summary .row{font-size:13px}.stage.truck .pin{width:36px;height:36px}}</style><style>
+#summary.tipper{padding-right:5%;display:flex;flex-direction:column;min-height:min(570px,74dvh)}
+#summary.tipper[hidden]{display:none}
+#summary.tipper .row{padding:10px 0}
+#summary.tipper .head{padding:0;color:#93a1b5;font-size:14px}
+#summary.tipper .pager{margin-top:auto;border-bottom:0;padding:7px 0 0}
+#summary.tipper .pager button:hover{border:none}
+.tipper .value{font-size:clamp(28px,3vw,48px)!important;margin:4px 0}
+.tipper .measure{min-height:0}
+.tipper .actions{margin:16px 0 10px}
+.tipper .note{min-height:21px;margin:6px 0 12px}
+.tipper svg{height:clamp(100px,17vh,164px);margin:8px 0}
+.tipper .trucklist{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tipper .trucklist button{border:0;border-bottom:1px solid #29313c;border-radius:0;text-align:left;padding:14px 0;font-size:15px}
+.tipper .trucklist small{margin-right:10px}
+.tipper .trucklist button:hover{background:#121c2d}
+.tipper .line span:first-child{color:#9eafc5}
+.tipper .danger{color:#ff858e}
+@media(max-width:820px){#summary.tipper{min-height:0;padding:0}#summary.tipper .row{padding:5px 0}.tipper svg{height:104px;margin:2px 0}.tipper .value{font-size:25px!important}.tipper .note{font-size:13px;margin:4px 0}.tipper .actions{margin:8px 0}.tipper .actions button{font-size:13px;min-height:38px;padding:8px 10px}.tipper .trucklist button{font-size:13px}}
+</style><style>
+#summary.tipper button.primary:hover{background:#2758cf;color:white}
+#summary.tipper .actions button:disabled{opacity:.42}
+@media(prefers-reduced-motion:no-preference){.tipper svg{animation:in .28s ease-out}.tipper .value{animation:in .22s ease-out}}
+</style><style>.tipper .actions:not(.pager){gap:7px}.tipper .actions:not(.pager) button{padding-inline:12px}@media(max-width:820px){.tipper .actions:not(.pager) button{padding-inline:8px}.tipper .trucklist{gap:0 6px}}</style><style>
+#summary.tipper:has(.landing),#summary.tipper:has(.menu3),article:has(.menu3){min-height:0}
+#summary.tipper:has(.landing),#summary.tipper:has(.menu3){padding-right:6%}
+.landing p,#summary .landing p{font-size:17px;line-height:1.55;max-width:400px;margin:0 0 28px}
+.menu3 h2{margin:0 0 20px}
+.menu3 .choices{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.menu3 .choices button{display:flex;align-items:center;text-align:left;gap:10px;font:15px Exo;border:none;border-bottom:1px solid #29313c;padding:14px 0;border-radius:0}
+.menu3 .choices button:hover,#summary .menu3 .choices button:hover{background:#121c2d;color:white}
+.menu3 .choices small{color:#81afff}
+.menu3 .choices button:only-child{grid-column:span 2}
+@media(max-width:820px){#summary.tipper:has(.landing),#summary.tipper:has(.menu3){padding-right:0}.menu3 .choices{gap:0 9px}.menu3 .choices button{font-size:13px;gap:5px;padding:10px 0;min-height:52px}.menu3 h2{margin-bottom:6px}.landing p,#summary .landing p,article .landing p{font-size:15px!important;margin-bottom:16px!important}}
+</style><style>
+.parameters.fade,.tipper .value,.tipper svg,.trace{animation:none}
+.tipper>div:first-child,.parameters{font-variant-numeric:tabular-nums}
+.tipper>div:first-child:has(>.value),.parameters:has(>.measure){position:relative}
+#summary.tipper .head,.parameters>.row:first-child:has(.round){color:#9eafc5;min-height:36px;font-size:14px;padding:0}
+#summary.tipper h2,.parameters h2{margin:8px 0 18px;font-size:clamp(25px,2.25vw,42px);line-height:1.15;letter-spacing:-.03em}
+#summary.tipper>div>.value{font-size:clamp(34px,3.35vw,62px)!important;letter-spacing:-.035em;margin:0 0 8px;line-height:1.08}
+#summary.tipper>div>.value.textual{font-size:clamp(25px,2.1vw,38px)!important}
+.value .label{margin-bottom:5px}
+.value .units{font-size:.52em;letter-spacing:0;margin-left:.15em;color:#a8bcd5}
+.tipper>div>svg{margin:10px 0 14px;max-height:174px}
+#summary.tipper .line,.parameters .line{font-size:clamp(14px,1.08vw,18px);padding:11px 0;line-height:1.25}
+.line span:last-child{font-weight:500;letter-spacing:.01em}
+#summary.tipper .actions:not(.pager),.parameters .actions{gap:9px;margin:18px 0 0}
+#summary.tipper .actions:not(.pager) button,.parameters .actions button{min-height:44px;padding:10px 16px}
+.actions button,.pin b,.choices button{transition:color .18s,background-color .18s,border-color .18s,transform .18s}
+.actions button:active,.pin:active b{transform:scale(.97)}
+#summary.tipper .pager,.pager{border-top:1px solid #29313c;padding:6px 0 0;min-height:50px}
+#summary.tipper .note:empty{display:none}
+#summary.tipper .note:not(:empty){margin:12px 0}
+.leveltrack{height:3px;background:#1a2939;overflow:hidden;margin-top:-2px}
+.leveltrack i{display:block;height:100%;background:#608ff5;transform-origin:left}
+.choices button:focus-visible{outline-offset:-2px}
+@media(min-width:821px){#summary.tipper:has(.head),article:has(.measure){min-height:min(630px,76dvh)}}
+@media(max-width:1100px){#summary.tipper .actions:not(.pager) button,.parameters .actions button{padding:9px 10px;font-size:14px}}
+@media(max-width:820px){
+#summary.tipper h2,.parameters h2{font-size:23px;margin:0 0 10px}
+#summary.tipper>div>.value{font-size:30px!important;margin-bottom:3px}
+#summary.tipper>div>.value.textual{font-size:21px!important}
+#summary.tipper .line,.parameters .line{padding:7px 0;font-size:14px}
+.tipper>div>svg{height:clamp(88px,14dvh,140px);margin:4px 0}
+#summary.tipper .actions:not(.pager),.parameters .actions{gap:6px;margin-top:10px}
+#summary.tipper .actions:not(.pager) button,.parameters .actions button{min-height:38px;font-size:13px;padding:8px}
+#summary.tipper .pager,.pager{min-height:35px;padding-top:0;margin-top:8px}
+#summary.tipper .note:not(:empty){margin:6px 0}
+}
+</style><style>
+#summary .semi .control{display:flex;gap:8px;align-items:center;margin:14px 0 0;flex-wrap:wrap}
+.semi .control button{font-size:14px;min-height:42px;padding:9px 14px;border-radius:8px}
+.semi .control button[aria-pressed=true]{color:#a7cbff;background:#172942;border-color:#436499}
+.semi .control .primary:hover{color:white!important;background:#2759d1!important}
+.semi .control input{width:100%;accent-color:#588cff;cursor:pointer}
+.semi .control label{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;color:#cad6e6;font-size:14px}
+.semi .control output{font-variant-numeric:tabular-nums;color:white}
+.semi .control label input{grid-column:span 2}
+.semi .control button:disabled{opacity:.42;cursor:default}
+.semi svg [role=button]{cursor:pointer;outline:none}
+.semi svg [role=button]:is(:focus-visible,:hover) .touch{stroke:#bcd8ff;stroke-width:2}
+.semi .roadmark{animation:roll 1.15s linear infinite}
+@keyframes roll{to{stroke-dashoffset:-32}}
+#summary .semi .line{padding:9px 0}
+#summary .semi .value{margin:0}
+#summary .semi svg{margin:8px 0}
+@media(max-width:820px){#summary .semi .control{gap:6px;margin-top:8px}.semi .control button{font-size:13px;min-height:37px;padding:7px 10px}#summary .semi .line{padding:6px 0}#summary .semi svg{margin:3px 0;height:clamp(88px,13dvh,128px)}}
+</style><style>#summary .semi .control .leaf[aria-pressed=true]{background:#632632;color:#ffb1b8;border-color:#ff858e}#summary .semi .control .leaf[aria-pressed=false]{background:transparent;color:#eff4ff;border-color:#364153}#summary .semi .control .leaf:hover{border-color:white}#summary .semi .control button:disabled{background:transparent;border-color:#364153}</style><style>
+#summary .semi .camera{position:relative;width:100%;aspect-ratio:16/9;max-height:clamp(170px,30dvh,320px);border-radius:8px;overflow:hidden;background:#151b24;isolation:isolate;margin:8px 0}
+.camera img{object-fit:cover;position:absolute;inset:0;width:100%;height:100%}
+.camera:after{content:'';position:absolute;inset:0;background:linear-gradient(#0009,transparent 28%,transparent 73%,#0009);pointer-events:none}
+.camera .osd{position:absolute;z-index:1;display:flex;align-items:center;justify-content:space-between;left:4%;right:4%;top:7%;font:12px monospace;color:white;text-shadow:0 1px 3px #000;letter-spacing:.04em}
+.camera .osd.rec{top:auto;bottom:7%}
+.osd i{width:7px;height:7px;border-radius:50%;background:#ff4141;display:inline-block;margin-right:6px;animation:recording 1.5s ease-in-out infinite}
+@keyframes recording{50%{opacity:.42}}
+#summary .semi:has(.camera) .value{display:none}
+#summary .semi:has(.camera) h2{margin-bottom:12px}
+#summary .semi .control .lens{flex:1}
+#summary .semi .control .lens[aria-pressed=false]:hover{color:white;background:#202b3c}
+#summary .semi .control .brake{flex:1 0 100%}
+#summary .semi .control .brake.active{border:1px solid #536682;background:none;color:white}
+@media(max-width:820px){#summary .semi .camera{max-height:21dvh}#summary .semi:has(.camera) h2{margin:0 0 6px}#summary .semi:has(.camera) .control button{min-height:34px;padding:7px}.camera .osd{font-size:11px}}
+</style><style>
+#summary .dplus .camera{max-height:min(28dvh,285px);margin:7px 0}
+#summary .dplus .camera img{width:202%;height:202%;max-width:none;inset:auto;object-fit:fill}
+#summary .dplus .control{margin:12px 0 0;gap:7px}
+#summary .dplus .control button{min-height:40px;padding:8px 13px}
+#summary .dplus .views{display:flex;gap:0;border-bottom:1px solid #253140}
+#summary .dplus .views button{flex:1;background:none;border:0;border-radius:0;color:#9daac0;padding:9px 0;font-size:14px}
+#summary .dplus .views button[aria-pressed=true]{color:white;box-shadow:inset 0 -2px #609aff}
+#summary .dplus button[aria-pressed=true]{color:#a7cbff;background:#172942;border-color:#436499}
+#summary .dplus button.bad{background:#451e27;color:#ff9da7;border-color:#9c4a59}
+#summary .dplus .line{padding:9px 0}
+#summary .dplus .camera+.line span:last-child{color:#8ac6ff}
+#summary .dplus .statusBad span:last-child{color:#ff858e}
+#summary .dplus .control .primary:hover{color:white;background:#2c57cb}
+#summary .dplus .choice{cursor:pointer;outline:none}
+#summary .dplus .choice:is(:hover,:focus-visible) .surface{stroke:white}
+#summary .dplus .control input{accent-color:#679bff;min-width:80px;width:100%}
+#summary .dplus .amount{display:flex;align-items:center;width:100%;gap:16px;white-space:nowrap;color:#c1cada;font-size:14px;margin-bottom:6px}
+@media(max-width:820px){#summary .dplus .camera{max-height:21vh}#summary .dplus .line{padding:5px 0}#summary .dplus .views button{font-size:12px}#summary .dplus .control button{min-height:35px;font-size:13px;padding:6px 9px}#summary .dplus .control{gap:5px;margin-top:8px}}
+</style><style>#visual{aspect-ratio:1.5;width:min(100%,111dvh)}.stage.truck,#visual{overflow:hidden}@media(max-width:820px) and (orientation:portrait){#visual{width:min(100%,calc(60dvh - 72px))}}#visual>img{inset:auto;left:-5.603306%;top:1.206612%;width:110.545455%;height:93.322314%;object-fit:fill;}#visual>#scan{mask-image:radial-gradient(circle at calc((var(--x,50%) - -5.582418%) * 0.9076401370957752) calc((var(--y,50%) - 1.512191%) * 1.0837874447884808),black 4%,transparent 24%);inset:auto;left:-5.582418%;top:1.512191%;width:110.175824%;height:92.269015%;object-fit:fill;}.stage.truck[data-id="1"]>img:first-child{inset:auto;left:-9.025000%;top:-15.531250%;width:114.300000%;height:116.100000%;object-fit:fill;}.stage.truck[data-id="1"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -8.849571%) * 0.8769411618782873) calc((var(--ty,50%) - -15.245898%) * 0.8658360089974908),black 9%,transparent 31%);inset:auto;left:-8.849571%;top:-15.245898%;width:114.032736%;height:115.495312%;object-fit:fill;}.stage.truck[data-id="2"]>img:first-child{inset:auto;left:-1.741307%;top:-2.623088%;width:101.741307%;height:103.343533%;object-fit:fill;}.stage.truck[data-id="2"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -1.529493%) * 0.9849354807671501) calc((var(--ty,50%) - -2.119517%) * 0.9769956697304828),black 9%,transparent 31%);inset:auto;left:-1.529493%;top:-2.119517%;width:101.529493%;height:102.354599%;object-fit:fill;}.stage.truck[data-id="3"]>img:first-child{inset:auto;left:-7.427903%;top:-11.561964%;width:114.032736%;height:115.828527%;object-fit:fill;}.stage.truck[data-id="3"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -7.174825%) * 0.8796751943611554) calc((var(--ty,50%) - -11.107516%) * 0.8713514651639828),black 9%,transparent 31%);inset:auto;left:-7.174825%;top:-11.107516%;width:113.678322%;height:114.764253%;object-fit:fill;}.stage.truck[data-id="4"]>img:first-child{inset:auto;left:1.170764%;top:2.829236%;width:97.977409%;height:97.977409%;object-fit:fill;}.stage.truck[data-id="4"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - 1.236074%) * 1.0226779552450151) calc((var(--ty,50%) - 3.452033%) * 1.0395442529882297),black 9%,transparent 31%);inset:auto;left:1.236074%;top:3.452033%;width:97.782493%;height:96.196001%;object-fit:fill;}.stage.truck[data-id="5"]>img:first-child{inset:auto;left:-2.904283%;top:-3.915084%;width:105.260335%;height:105.260335%;object-fit:fill;}.stage.truck[data-id="5"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.622762%) * 0.9513963658732867) calc((var(--ty,50%) - -3.803571%) * 0.9510869578139768),black 9%,transparent 31%);inset:auto;left:-2.622762%;top:-3.803571%;width:105.108663%;height:105.142857%;object-fit:fill;}.stage.truck[data-id="6"]>img:first-child{inset:auto;left:-2.563578%;top:7.122045%;width:102.563578%;height:86.584026%;object-fit:fill;}.stage.truck[data-id="6"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.502236%) * 0.9755884739919235) calc((var(--ty,50%) - 7.142225%) * 1.1579708728175346),black 9%,transparent 31%);inset:auto;left:-2.502236%;top:7.142225%;width:102.502236%;height:86.357958%;object-fit:fill;}.stage.truck[data-id="7"]>img:first-child{inset:auto;left:-1.700070%;top:-6.913805%;width:103.332866%;height:103.332866%;object-fit:fill;}.stage.truck[data-id="7"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -1.630252%) * 0.9684244810581207) calc((var(--ty,50%) - -7.014716%) * 0.9677463121946119),black 9%,transparent 31%);inset:auto;left:-1.630252%;top:-7.014716%;width:103.260504%;height:103.332866%;object-fit:fill;}.stage.truck[data-id="8"]>img:first-child{inset:auto;left:-1.196653%;top:0.535565%;width:98.543933%;height:98.543933%;object-fit:fill;}.stage.truck[data-id="8"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - 0.725017%) * 1.0444416393062994) calc((var(--ty,50%) - 0.837500%) * 1.0190217425917858),black 9%,transparent 31%);inset:auto;left:0.725017%;top:0.837500%;width:95.744938%;height:98.133333%;object-fit:fill;}</style><style>
+body{overflow-x:clip}
+section{position:relative}
+@media(min-width:821px){
+section>.hero,section>.stage.truck:is([data-id="1"],[data-id="2"],[data-id="6"],[data-id="7"]){
+position:absolute;right:calc(50% - 50vw);top:50%;transform:translateY(-50%);width:60vw;aspect-ratio:1.5;max-height:none;pointer-events:auto}
+section>.hero{width:58vw;top:55%}
+section>.hero #visual{width:100%;height:100%;max-height:none}
+section>.stage.truck[data-id="7"]{width:62vw;top:52%}
+section>.stage.truck[data-id="6"]{width:59vw}
+}
+@media(max-width:820px) and (orientation:portrait){
+section>.stage.truck:is([data-id="2"],[data-id="6"]){margin-left:auto;margin-right:-5vw}
+}
+@media(min-width:821px) and (min-aspect-ratio: 23/10){
+section>.hero,section>.stage.truck:is([data-id="1"],[data-id="2"],[data-id="6"],[data-id="7"]){max-width:134dvh}
+}
+@media(min-width:821px){main{overflow:visible}section{clip-path:inset(0 -50vw)}}
+#visual>img{left:-9.642562%;top:-24.714876%;width:169.272727%;height:142.899793%;}#visual>#scan{left:-9.610577%;top:-24.246957%;width:168.706731%;height:141.286929%;mask-image:radial-gradient(circle at calc((var(--x,50%) - -9.610576923076925%) * 0.5927445783819213) calc((var(--y,50%) - -24.24695679346306%) * 0.7077795573608205),black 5%,transparent 23%);}.stage.truck[data-id="1"]>img:first-child{left:-10.368672%;top:-23.517871%;width:128.230312%;height:130.249688%;}.stage.truck[data-id="1"]>img.slice{left:-10.171863%;top:-23.197742%;width:127.930475%;height:129.571304%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -10.171862821512082%) * 0.7816745748007126) calc((var(--ty,50%) - -23.197742309570312%) * 0.7717758264059105),black 5%,transparent 23%);}.stage.truck[data-id="2"]>img:first-child{left:-4.249652%;top:-7.282424%;width:110.749652%;height:112.493741%;}.stage.truck[data-id="2"]>img.slice{left:-4.019084%;top:-6.734266%;width:110.519084%;height:111.417246%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -4.019083969465649%) * 0.9048211078878299) calc((var(--ty,50%) - -6.734266342141856%) * 0.8975271192999539),black 5%,transparent 23%);}.stage.truck[data-id="6"]>img:first-child{left:-5.076358%;top:3.772204%;width:110.576358%;height:93.348403%;}.stage.truck[data-id="6"]>img.slice{left:-5.010224%;top:3.793961%;width:110.510224%;height:93.104673%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -5.010223642172522%) * 0.9048936533129806) calc((var(--ty,50%) - 3.7939614110895206%) * 1.0740599448893704),black 5%,transparent 23%);}.stage.truck[data-id="7"]>img:first-child{left:-2.124036%;top:-13.435179%;width:115.173090%;height:115.173090%;}.stage.truck[data-id="7"]>img.slice{left:-2.046218%;top:-13.547652%;width:115.092437%;height:115.173090%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.0462184873949583%) * 0.8688668224299064) calc((var(--ty,50%) - -13.547652417659418%) * 0.8682583722741434),black 5%,transparent 23%);}.stage.truck[data-id="8"]>img:first-child{left:1.262470%;top:1.911249%;width:97.221878%;height:97.221878%;}.stage.truck[data-id="8"]>img.slice{left:1.390926%;top:2.593272%;width:96.839867%;height:96.032620%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - 1.3909261771092363%) * 1.0326325632718032) calc((var(--ty,50%) - 2.593272171253815%) * 1.0413128396739129),black 5%,transparent 23%);}</style><main><header><strong>DELTA</strong><span>Легковой автомобиль</span><button onclick="report()">Журнал событий</button></header>
+<section><article></article><div class="hero"><div id="visual"><img src="media/e87b63dbb5c30a47.webp" alt="Легковой автомобиль"><div id="scan"></div></div><canvas id="reveal-canvas"></canvas></div></section>
+</main>
+<dialog><div class=row>Журнал событий<button class=round aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id=log></div><button onclick="location.reload()">Сбросить изменения</button></dialog>
+<script>function createScanner(hero,vehicle,display){
+  const context = display.getContext('2d');
+  if (!context) return;
+  const layer = document.createElement('canvas');
+  const scene = layer.getContext('2d');
+  const mask = document.createElement('canvas');
+  const maskContext = mask.getContext('2d');
+  const image = new Image();
+  let width, height, diameter, cells, next, diffusion, pixels, target, pen;
+  let frame = 0, previous = 0, strength = 0;
+  let active = false, lastPaint = 0;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function noise(x,y) {
+    const hash = (i,j) => {
+      const value = Math.sin(i*12.9898+j*4.1414)*43758.5453;
+      return value-Math.floor(value);
+    };
+    const i=Math.floor(x), j=Math.floor(y);
+    let u=x-i,v=y-j;
+    u=u*u*(3-2*u); v=v*v*(3-2*v);
+    const mix=(a,b,t)=>a+(b-a)*t;
+    return mix(mix(hash(i,j),hash(i+1,j),u),mix(hash(i,j+1),hash(i+1,j+1),u),v);
+  }
+
+  function resetMask() {
+    const scale=Math.min(.5,420/Math.max(width,height));
+    mask.width=Math.max(2,Math.round(width*scale));
+    mask.height=Math.max(2,Math.round(height*scale));
+    cells=new Float32Array(mask.width*mask.height);
+    next=new Float32Array(cells.length);
+    diffusion=new Float32Array(cells.length);
+    pixels=maskContext.createImageData(mask.width,mask.height);
+    for(let y=0;y<mask.height;y++) for(let x=0;x<mask.width;x++){
+      let u=x/mask.width*20,v=y/mask.height*20,amplitude=.5,total=0;
+      for(let octave=0;octave<4;octave++){
+        const n=noise(u,v);
+        total+=n*n*amplitude;
+        [u,v]=[1.755*u-.959*v+100,.959*u+1.755*v+100];
+        amplitude*=.5;
+      }
+      diffusion[y*mask.width+x]=total*Math.min(mask.width,mask.height)*.01;
+    }
+    target=pen=null; strength=0;
+  }
+
+  function drawInstrumentDetails(step) {
+    scene.save();
+    scene.lineWidth = .8;
+    // Four quiet clusters leave space between the instruments.
+    for (const [fx, fy, angle] of [[.12,.14,-.14],[.44,.35,.21],[.25,.84,.08],[.77,.76,-.22]]) {
+      scene.save();
+      scene.translate(width*fx,height*fy);
+      scene.rotate(angle);
+      const r=step*.63;
+      scene.strokeStyle='rgba(137,187,223,.34)';
+      for(const [radius,start,end] of [[r,-2.9,1.35],[r*.89,-1.1,2.65],[r*.58,-2.2,1.9]]){
+        scene.beginPath(); scene.arc(0,0,radius,start,end); scene.stroke();
+      }
+      scene.beginPath();
+      for(let i=0;i<=32;i++){
+        const theta=-2.7+i*.145;
+        const tick=r+(i%4===0?6:2.5);
+        scene.moveTo(r*Math.cos(theta),r*Math.sin(theta));
+        scene.lineTo(tick*Math.cos(theta),tick*Math.sin(theta));
+      }
+      scene.stroke();
+      // Two parallel signal routes terminate in a small connector.
+      for(const offset of [0,5]){
+        scene.beginPath(); scene.moveTo(r*.5,offset);
+        scene.lineTo(r,offset); scene.lineTo(r*1.42,-r*.42+offset);
+        scene.lineTo(r*2.2,-r*.42+offset); scene.stroke();
+      }
+      scene.strokeRect(r*2.2,-r*.42-4,step*.27,13);
+      scene.restore();
+    }
+    scene.strokeStyle='rgba(133,179,217,.21)';
+    for(const y of [height*.065,height*.92]){
+      scene.beginPath();
+      for(let i=0,x=step*.45;x<width-step*.4;i++,x+=step*.18){
+        scene.moveTo(x,y);scene.lineTo(x,y+(i%5===0?8:3));
+      }
+      scene.stroke();
+    }
+    scene.restore();
+  }
+
+  function prepare() {if(!image.complete||!image.naturalWidth||!hero.offsetWidth)return;
+    const box = hero.getBoundingClientRect(), car = vehicle.getBoundingClientRect();
+    const scale = Math.min(window.devicePixelRatio || 1,1.5);
+    width = box.width; height = box.height;
+    display.width = layer.width = Math.round(width*scale);
+    display.height = layer.height = Math.round(height*scale);
+    context.setTransform(scale,0,0,scale,0,0);
+    scene.setTransform(scale,0,0,scale,0,0);
+    diameter = car.height * .092 * 2 * 4;
+    resetMask();
+    scene.fillStyle = '#07090c';
+    scene.fillRect(0,0,width,height);
+    // Segmented calibration lines and circuit traces behind the vehicle.
+    const step = Math.max(54,Math.min(86,width/18));
+    scene.lineWidth = .85;
+    for(let row=0;row*step<height+step;row++){
+      for(let col=0;col*step<width+step;col++){
+        const x=col*step+17,y=row*step+11;
+        scene.strokeStyle='rgba(135,184,220,.42)';
+        scene.beginPath();scene.moveTo(x-3,y);scene.lineTo(x+3,y);
+        scene.moveTo(x,y-3);scene.lineTo(x,y+3);scene.stroke();
+        if((col+row*3)%5!==0) continue;
+        scene.strokeStyle='rgba(115,170,216,.35)';
+        scene.beginPath();scene.moveTo(x+8,y);scene.lineTo(x+step*.36,y);
+        scene.lineTo(x+step*.56,y-step*.2);scene.lineTo(x+step*.85,y-step*.2);scene.stroke();
+        scene.beginPath();scene.arc(x+step*.85+2,y-step*.2,2,0,Math.PI*2);scene.stroke();
+      }
+    }
+    drawInstrumentDetails(step);
+    const [l,t,w,h]=[[-0.09610576923076924, -0.2424695679346306, 1.6870673076923077, 1.4128692890323304], [-0.10171862821512082, -0.23197742309570313, 1.2793047544816836, 1.295713037109375], [-0.04019083969465649, -0.06734266342141856, 1.1051908396946564, 1.1141724617524338], [-0.07174825174825171, -0.11107516241962567, 1.1367832167832166, 1.1476425252357665], [0.01236074270557031, 0.0345203261854425, 0.9778249336870026, 0.9619600120809423], [-0.026227617406984066, -0.03803571428571424, 1.0510866324279942, 1.0514285714285714], [-0.05010223642172522, 0.037939614110895206, 1.1051022364217251, 0.931046730453207], [-0.020462184873949584, -0.13547652417659417, 1.1509243697478992, 1.1517309039943937], [0.013909261771092363, 0.02593272171253815, 0.968398669156423, 0.9603261977573906]][Number(hero.dataset.id||0)];scene.drawImage(image,car.left-box.left+l*car.width,car.top-box.top+t*car.height,w*car.width,h*car.height);
+    requestDraw();
+  }
+
+  // Grow the previous mask into its four neighbours at a noise-dependent rate,
+  // inject a stroke from the moving pen, then let the whole field fade.
+  function simulate(dt,start,end) {
+    const w=mask.width,h=mask.height;
+    const dx=end.x-start.x,dy=end.y-start.y,len2=dx*dx+dy*dy;
+    const radius=diameter*.5, fade=dt/(60*4);
+    let peak=0;
+    for(let y=0,k=0;y<h;y++) for(let x=0;x<w;x++,k++){
+      const current=cells[k];
+      const adjacent=Math.max(x?cells[k-1]:0,x+1<w?cells[k+1]:0,
+                              y?cells[k-w]:0,y+1<h?cells[k+w]:0);
+      let value=current+Math.max(0,adjacent-current)*Math.min(1,diffusion[k]*dt*.55);
+      if(strength>0){
+        const px=(x+.5)*width/w-start.x,py=(y+.5)*height/h-start.y;
+        const t=len2?Math.max(0,Math.min(1,(px*dx+py*dy)/len2)):0;
+        const ex=px-t*dx,ey=py-t*dy;
+        const edge=Math.max(0,Math.min(1,(radius-Math.sqrt(ex*ex+ey*ey))/(radius*.045)));
+        value=Math.max(value,strength*edge);
+      }
+      value=Math.max(0,value-fade);
+      next[k]=value;
+      pixels.data[k*4+3]=Math.round(value*255);
+      peak=Math.max(peak,value);
+    }
+    [cells,next]=[next,cells];
+    return peak;
+  }
+
+  function draw(time) {
+    frame=0;
+    if (!active || document.hidden) return;
+    // The mask simulation is CPU-bound. Keep the interaction fluid without
+    // recomputing the large field at the monitor refresh rate.
+    if (time-lastPaint < 30) { requestDraw(); return; }
+    lastPaint=time;
+    context.clearRect(0,0,width,height);
+    if(!pen) return;
+    const dt=Math.max(.1,Math.min(2.5,(time-previous)/16.667));
+    previous=time;
+    const start={...pen};
+    if(target){
+      const follow=reduced.matches?1:1-Math.pow(.925,dt);
+      pen.x+=(target.x-pen.x)*follow; pen.y+=(target.y-pen.y)*follow;
+    }
+    const moving=Math.hypot(pen.x-start.x,pen.y-start.y)>.5*dt;
+    strength=Math.max(0,Math.min(1,strength+(moving ? .1 : -.1)*dt));
+    const peak=simulate(dt,start,pen);
+    if(peak>0){
+      maskContext.putImageData(pixels,0,0);
+      context.drawImage(mask,0,0,width,height);
+      context.globalCompositeOperation='source-in';
+      context.drawImage(layer,0,0,width,height);
+      context.globalCompositeOperation='source-over';
+    }
+    if(peak>0 || moving) requestDraw();
+  }
+  function requestDraw(){if(active&&!document.hidden&&!frame) frame=requestAnimationFrame(draw);}
+  function move(event){
+    if(!active||!width||!image.complete) return;
+    const box=hero.getBoundingClientRect();
+    const wasInside=Boolean(target);
+    target={x:event.clientX-box.left,y:event.clientY-box.top};
+    if(!pen || !wasInside){pen={...target};strength=.2;}
+    if(!frame) previous=performance.now()-16.667;
+    requestDraw();
+  }
+  function leave(){target=null;strength=0;}
+  image.onload=prepare;
+    const watch = new IntersectionObserver(([entry])=>{
+      active=entry.isIntersecting && !document.hidden;
+      if (!active) { cancelAnimationFrame(frame); frame=0; target=null; pen=null; strength=0; context.clearRect(0,0,width||0,height||0); }
+    },{threshold:0});
+    watch.observe(hero);
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){cancelAnimationFrame(frame);frame=0;}
+      else if(active && pen) requestDraw();
+    });
+    new ResizeObserver(prepare).observe(hero);
+
+    hero.addEventListener('pointermove',move);
+    hero.addEventListener('pointerdown',move);
+    hero.addEventListener('pointerleave',leave);
+    hero.addEventListener('pointercancel',leave);
+    hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') leave();});
+  return src=>{active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
+}
+const carRay='media/0b098f34a9689cd0.webp';document.getElementById('scan').style.backgroundImage='url('+carRay+')';
+createScanner(document.querySelector('.hero'),document.querySelector('#visual'),document.querySelector('#reveal-canvas'))(carRay);
+</script>
+<script>
+const names=['GPS-трекер','Реле блокировки','CAN-шина','Датчики открытия','Тревожная кнопка','Противоугонный маяк','Моточасы','Идентификация водителя'],coords=[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], panel=document.querySelector('article'),pins=[],events=[],doors=['Капот','Левая передняя','Правая передняя','Левая задняя','Правая задняя','Багажник'],opened=new Set()
+let id=-1,locked=false,blocked=false,fuel=76,sos=false,lost=false,driver=0,run=false,seconds=0,route=0,timer,msg='',alarm=false,lastDoor='Нет событий',swap='',historyMode=false
+const time=()=>new Date().toLocaleTimeString('ru-RU'),num=n=>String(n).padStart(2,'0'),row=(a,b)=>'<div class="row line"><span>'+a+'</span><span>'+b+'</span></div>',btn=(label,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>',bar=n=>'<div class=bar><i style="width:'+n+'%"></i></div>'
+function record(t,a=false){msg=t;alarm=a;events.unshift(time()+' · Легковой автомобиль · '+t)}
+function report(){document.querySelector('#log').innerHTML=events.map(e=>'<p>'+e+'</p>').join('')||'<p>В журнале пока нет событий.</p>';document.querySelector('dialog').showModal()}
+function select(i,p=true){if(i!==id){clearInterval(timer);historyMode=false;msg='';alarm=false;route=0}id=i;locked=p;render();fitPanels()}
+coords.forEach(([x,y],i)=>{let b=document.createElement('button');b.className='pin';b.style.cssText='left:'+x+'%;top:'+y+'%';b.innerHTML='<b>'+num(i+1)+'</b>';b.setAttribute('aria-label',names[i]);b.onclick=()=>select(i);visual.append(b);pins.push(b)})
+function pageStep(step){
+ const y=nav.getBoundingClientRect().top
+ select((id+step+8)%8)
+ if(matchMedia('(max-width:820px)').matches)window.scrollBy({top:nav.getBoundingClientRect().top-y,behavior:'instant'})
+}
+const nav=document.createElement('div')
+nav.className='row actions pager'
+nav.innerHTML='<button type="button" aria-label="Предыдущий параметр">← Назад</button><button type="button"></button>'
+nav.firstElementChild.onclick=()=>pageStep(-1)
+nav.lastElementChild.onclick=()=>pageStep(1)
+const bodyPanel=document.createElement('div')
+bodyPanel.className='parameters'
+panel.append(bodyPanel,nav)
+panel.addEventListener('pointerenter',()=>{if(id>=0)locked=true})
+document.onkeydown=e=>{if(e.key==='Escape'&&!document.querySelector('dialog').open){if(pageBox().querySelector('.menu3'))welcome();else showMenu()}}
+function map(beacon=false){return `<svg viewBox="0 0 400 150"><defs><pattern id="grid" width="49" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="49" height="32" stroke="#2b384a" stroke-width="3" fill="#101825"/></pattern></defs><rect width="400" height="150" fill="url(#grid)"/><path d="M0 25L155 85 400 13M255 0L295 150" fill="none" stroke="#354254" stroke-width="6"/><rect x="28" y="16" width="270" height="118" fill="#347aff13" stroke="#548bd5" stroke-dasharray="5 6"/><path id="path" d="M48 113L130 89 119 53 214 26 232 92 353 57" fill="none" stroke="#629eff" stroke-width="3"/><g id="dot" transform="translate(${beacon?232:48} ${beacon?92:113})"><circle r="16" fill="#468eff55"><animate attributeName="r" values="8;21;8" dur="2s" repeatCount="indefinite"/></circle><circle r="6" fill="#70adff" stroke="white"/></g></svg>`}
+function play(){clearInterval(timer);historyMode=true;route=0;msg='';render();const path=document.querySelector('#path'),dot=document.querySelector('#dot');timer=setInterval(()=>{let pt=path.getPointAtLength(path.getTotalLength()*++route/100);dot.setAttribute('transform','translate('+pt.x+' '+pt.y+')');let speed=route>42&&route<65?78:48;document.querySelector('#speed').textContent=speed+' км/ч';if(route===43||pt.x>298&&!alarmZone){if(route!==43)alarmZone=true;record(route===43?'Превышение скорости · 78 км/ч при лимите 60':'Выезд за границу геозоны',true);document.querySelector('#notice').textContent=msg;document.querySelector('#notice').classList.add('warn')}if(route>=100){clearInterval(timer);document.querySelector('#speed').textContent='0 км/ч'}},55);let alarmZone=false}
+function clock(){return (1248+Math.floor((1920+seconds)/3600)).toLocaleString('ru-RU') + ':' + num((32+Math.floor(seconds/60))%60) + ':' + num(seconds%60)}
+setInterval(()=>{if(run){seconds++;if(id===6){document.querySelector('#clock').textContent=clock();document.querySelectorAll('#scale path').forEach((e,i)=>e.style.opacity=i<=seconds%60?1:.3)}}},1000)
+function act(n){
+if(id===1){blocked=!blocked;record(blocked?'Следующий запуск запрещён':'Запуск разрешён',blocked)}
+if(id===2){fuel=fuel===76?51:76;record(fuel===51?'Уровень топлива снизился с 76 до 51 %':'Уровень восстановлен',fuel===51)}
+if(id===3){let o=!opened.has(n);if(o)opened.add(n);else opened.delete(n);lastDoor=time()+' · '+doors[n];record(doors[n]+(n>0&&n<5?' дверь':'')+' · '+(o?'открытие':'закрытие'))}
+if(id===4){sos=!sos;record(sos?'SOS · Алматы · 43,2389° · 76,8897°':'Тревога снята',sos)}
+if(id===5){lost=!lost;record(lost?'Питание трекера отключено · координаты получены от маяка':'Связь с трекером восстановлена',lost)}
+if(id===6){if(blocked&&!run)record('Запуск запрещён. Снимите блокировку в разделе 02.',true);else{run=!run;record(run?'Двигатель запущен':'Двигатель остановлен')}}
+if(id===7){driver=1-driver;swap=time();record('За рулём · '+drivers[driver])}
+render()}
+const drivers=['Александр К.','Дана М.']
+const svg=(body,v='0 0 200 170')=>'<svg aria-hidden="true" viewBox="'+v+'">'+body+'</svg>'
+const ticks=(count,r,wide,start,range,percent)=>Array.from({length:count},(_,i)=>`<path transform="rotate(${start+i*range/(count-1)})" d="M0 -${r}v${i%5?wide:wide+5}" stroke="${i/(count-1)<=percent&&percent>0?'#679fff':'#29394e'}" stroke-width="2.3"/>`).join('')
+function dial(name,n,unit,max){return `<div class=dial>${svg(`<g transform="translate(80 80)">${ticks(51,74,8,-130,260,n/max)}<circle r="55" fill="#121e31" fill-opacity=".4" stroke="#203655"/><text y="6" text-anchor="middle" font-size="35">${n}</text><text text-anchor="middle" y="28" font-size="13" style="fill:#a5bddf">${unit}</text></g>`,'0 0 160 145')}<b>${name}</b></div>`}
+function plot(){let color=fuel===51?'#ff808c':'#559aff',d='M0 25L35 25 43 26 80 25 99 27 170 27 190 28 222 28 247 29 280 29 301 30 '+(fuel===51?'307 68 400 68':'307 30 400 30');return '<div class="row label"><span>Уровень топлива</span><span>Последние 30 мин</span></div>'+svg(`<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><path d="M0 12H400M0 42H400M0 72H400" stroke="#273448" stroke-dasharray="3 4"/><path d="${d}V86H0Z" fill="url(#fill)"/><path class="trace" pathLength="1" d="${d}" stroke="${color}" stroke-width="2" fill="none"/><circle cx="397" cy="${fuel===51?68:30}" r="3" fill="${color}"/>`,'0 0 400 88').replace('<svg','<svg class="plot"')}
+function metric(label,value,sub,pic){return '<div class=readout><div><div class=label>'+label+'</div><div class=value>'+value+'</div><div class=label>'+sub+'</div></div>'+svg(pic)+'</div>'}
+function ring(icon,c='#65a2ff'){return `<g transform="translate(100 85)" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"><circle r="62" opacity=".14" stroke-width="16"/><circle r="62" opacity=".7" stroke-width="1"/>${ticks(61,82,4,0,360,1)}${icon}</g>`}
+function chassis(){return svg(`<g stroke="#6587b0" stroke-width="1.3"><rect x="34" y="4" width="92" height="222" rx="34" fill="#142439"/><path fill="#06101f" d="M42 59Q80 41 118 59L107 88H53ZM52 159H108L118 186Q80 197 42 186Z"/>${['M43 47V30Q47 11 80 11T117 30V47Q80 37 43 47','M37 67L50 93V119H37Z','M123 67L110 93V119H123Z','M37 125H50V155L37 180Z','M123 125H110V155L123 180Z','M44 195Q80 204 116 195Q112 219 80 219T44 195'].map((d,i)=>`<path style="cursor:pointer" onclick="act(${i})" d="${d}" fill="${opened.has(i)?'#ff656e':'#254a78'}"/>`).join('')}<path stroke="#bce6ff" stroke-width="4" d="M41 24L54 13M119 24L106 13"/></g>`,'0 0 160 230')}
+function enhance(s){
+if(id===1)return metric('Запуск двигателя',blocked?'Запрещён':'Разрешён','',ring(`<rect x="-22" y="-7" width="44" height="36" rx="6"/><path d="M-14 -7V-19a14 14 0 0 1 28 0v${blocked?12:2}M0 7v9"/>`,blocked?'#ff818b':'#67debc'))+row('Зажигание',run?'Включено':'Выключено')+'<p>Блокировка действует при следующем запуске двигателя.</p>'
+if(id===2)return '<div class=dials>'+dial('Топливо',fuel,'%',100)+dial('Обороты',run?850:0,'об/мин',6500)+dial('Двигатель',89,'°C',130)+'</div>'+plot()+'<div class=label>Набор данных зависит от модели автомобиля.</div>'
+if(id===3)return '<div class=vehicle>'+chassis()+s.replace('</div>','</div></div>')
+if(id===4)return s
+if(id===5)return s.replace('</svg>','<circle cx="232" cy="92" r="44" fill="none" stroke="#78afff" opacity=".6"/><path d="M232 92l-20 -39a44 44 0 0 1 20 -5Z" fill="#6ba2fc55"><animateTransform attributeName="transform" type="rotate" from="0 232 92" to="360 232 92" dur="4s" repeatCount="indefinite"/></path></svg>')
+if(id===6)return s.replace('</div>', '</div>'+svg('<g stroke="#5d97f7">'+Array.from({length:61},(_,i)=>'<path d="M'+(2+i*6.6)+' 8v'+(i%5?10:21)+'" opacity="'+(i<=seconds%60?1:.3)+'"/>').join('')+'</g>','0 0 400 40').replace('<svg','<svg id="scale"'))
+if(id===7)return metric('Сейчас за рулём',drivers[driver],'ID  /  '+(driver?'00196':'00482'),ring('<circle cy="-14" r="15"/><path d="M-29 28Q-29 5 0 5T29 28"/><path stroke="#66e5c4" d="M18 7l7 7 15 -17"/>'))+s.slice(s.indexOf('<div class="row',s.indexOf('Идентификатор')))
+return '<div class="row"><span class="label">Алматы · '+(historyMode?'История поездки':'Стоянка')+'</span><span style="font-size:30px" id=speed>0 км/ч</span></div>'+map().replace('<svg','<svg style="margin:12px 0;max-height:185px"')+row('Пробег','128 450 км')+row('Маршрут за день','124 км')
+}
+
+function render(){nav.hidden=id<0;nav.lastElementChild.textContent=names[(id+1)%8]+" →";
+pins.forEach((b,i)=>{b.className='pin'+(id===i?' on':'')+([false,blocked,fuel<76,opened.size,sos,lost][i]?' alert':'');b.setAttribute('aria-pressed',id===i&&locked)})
+scan.style.opacity=id<0?0:1
+if(id<0){bodyPanel.innerHTML='';return}
+scan.style.setProperty('--x',coords[id][0]+'%');scan.style.setProperty('--y',coords[id][1]+'%')
+let s='',a='';switch(id){
+case 0:s=map()+row('Алматы · '+(historyMode?'история':'стоянка'),'<span id=speed>0 км/ч</span>')+row('Пробег','128 450 км')+row('Маршрут за день','124 км');a=lost?btn('К трекеру','select(5)'):btn('История маршрута','play()','primary');break
+case 1:s='<div class="big '+(blocked?'warn':'ok')+'">'+(blocked?'Запуск запрещён':'Запуск разрешён')+'</div>'+row('Зажигание',run?'Включено':'Выключено')+row('Реле',blocked?'Блокировка активна':'Без блокировки')+'<p>Команда действует на следующий запуск. Работающий двигатель продолжит работу.</p>';a=btn(blocked?'Разрешить запуск':'Заблокировать запуск','act()','primary')+btn('Двигатель','select(6)');break
+case 2:s='<div class=big>'+fuel+' %</div><p>Уровень топлива</p>'+bar(fuel)+row('Обороты',(run?'850':'0')+' об/мин')+row('Температура двигателя','89 °C')+'<p>Набор параметров зависит от модели автомобиля.</p>';a=btn(fuel===76?'Показать слив топлива':'Восстановить уровень','act()','primary');break
+case 3:s='<div class=door>'+doors.map((d,i)=>btn(d,'act('+i+')',opened.has(i)?'open':'')).join('')+'</div>'+row('Открыто',opened.size+' из 6')+row('Последнее событие',lastDoor);a='';break
+case 4:s=btn(sos?'×':'SOS','act()',sos?'sos reset':'sos')+row('Сигнал водителя',sos?'Тревога':'Ожидание')+row('Координаты',sos?'43,2389° · 76,8897°':'—');break
+case 5:s=map(true)+row('Трекер',lost?'Нет питания':'Подключён')+row('Маяк',lost?'43,2389° · 76,8897°':'В резерве');a=btn(lost?'Восстановить питание':'Отключить питание трекера','act()','primary');break
+case 6:s='<small>Время работы двигателя</small><div class=big id=clock>'+clock()+'</div>'+row('Двигатель',run?'Работает':'Остановлен') +row('Холостой ход','Входит в общее время');a=btn(run?'Остановить двигатель':'Запустить двигатель','act()','primary')+(blocked?btn('Реле','select(1)'):'');break
+case 7:s='<div class=big>'+drivers[driver]+'</div>'+row('Идентификатор',driver?'00196':'00482')+row('Начало смены',swap||'08:15')+row('Предыдущий водитель',drivers[1-driver]);a=''}
+drawPanel(bodyPanel,'<div class=row><small>'+num(id+1)+' / 08</small>'+'<button class=round aria-label="Закрыть" onclick="showMenu()">×</button>'+'</div><h2>'+names[id]+'</h2><div class=measure>'+enhance(s)+'</div><div class=actions>'+a+'</div><div role=status id=notice class="note '+(alarm?'warn':'')+'">'+([1,2,4,5].includes(id)?'':msg)+'</div>')
+}
+render()
+</script>
+<script>
+const fleet=['Легковой автомобиль','Самосвал','Седельный тягач с прицепом','Рефрижератор','Гусеничный экскаватор','Топливная ёмкость','Тепловоз','Вагон','Животное']
+const labels=['Легковая','Самосвал','Тягач','Рефрижератор','Экскаватор','Ёмкость','Тепловоз','Вагон','Животное']
+const data=[[],
+['Кузов|Угол наклона','Топливо|Заправки и сливы','Шины|Давление','Нагрузка на ось|Перегруз','Кабина|Ремень и фары','Камеры|Усталость водителя'],
+['Топливо|Остаток по бакам','Камеры|Дорога и кабина','Нагрузка на оси|Распределение веса','Двери|Вскрытие кузова','Маяк|Местоположение груза'],
+['Кузов|Температура и влажность','Освещение|Уровень света','Двери|Вскрытие фургона','Маяк|Местоположение груза','Топливо|Заправки и сливы'],
+['Ковш|Угол наклона','Расходомер|Расход топлива','Бак|Заправки и сливы','Камеры|Обзор вокруг машины'],
+['Уровень|Остаток топлива','Поток|Приём и выдача','Топливо|Температура и плотность','Люки|Открытие и закрытие','Насосы|Время работы'],
+['CAN-шина S7|Параметры систем','Топливо|Остаток по бакам','Расходомер|Расход топлива','Дисплей|Предупреждения','Камеры|Действия бригады'],
+['GPS-трекер|Местоположение','Буксы|Температура','Тормоза|Исправность','Вес|Масса груза'],
+['Трекер|Ошейник или ушная пломба','Связь|Спутниковая','Контроль|Местоположение']]
+const shapes=[
+['M7 51L9 39 36 33 55 18H93L119 32 139 35 143 50 129 52H12ZM42 33L59 22H72V33ZM77 22H91L111 33H77ZM73 34V51M116 36L113 47M10 43H21M134 39H141',[32,116]],
+['M9 49V32L19 15H45V45H138V51H10ZM15 32L23 19H37V32ZM43 12H145L133 41H62ZM40 8H55L65 12M69 17L80 36M87 17L96 36M106 17L111 36M128 17L126 36M39 37H44',[27,96,120]],
+['M4 50V32L14 17H37V46H144V51H5ZM10 32L17 21H29V32ZM42 10H146V43H42ZM48 15H140V38H48ZM36 17L28 10H16V17M65 46V53H91V46',[19,47,114,135]],
+['M10 50V33L28 21H49V46H140V51H10ZM19 33L31 24H43V33ZM54 11H141V43H54ZM54 13H37V19H54M99 16V38M89 22L109 32M89 32L109 22M50 39H46',[30,117]],
+['M45 45H122A9 9 0 0 1 122 63H45A9 9 0 0 1 45 45ZM59 44V20L70 10H87V26H129L135 42H63ZM65 25L73 15H82V32H65ZM94 32H124M94 37H124M61 37L43 9 24 42 17 41 36 4H46L65 21M25 42L30 58H11L5 49 19 51 18 42ZM48 50H119A4 4 0 0 1 119 58H48A4 4 0 0 1 48 50Z',[]],
+['M30 15H120A19 19 0 0 1 120 53H30A19 19 0 0 1 30 15ZM31 15Q17 34 31 53M119 15Q133 34 119 53M43 15V53M107 15V53M38 53V62H54V53M96 53V62H112V53M66 15V8H84V15M62 8H88M139 34H146V48H142M11 33H5V24',[]],
+['M6 49L9 24 19 12H131L141 24 144 49ZM12 25L21 16H34V28H12ZM116 16H129L138 28H116ZM40 17H110V35H40ZM52 18V34M64 18V34M76 18V34M88 18V34M100 18V34M8 40H142M45 12V8H105V12M4 63H146',[23,43,107,127]],
+['M10 14H140V48H10ZM8 10H142V14H8ZM12 44H138M21 15V44M35 15V44M49 15V44M63 15V44M77 15V44M91 15V44M105 15V44M119 15V44M133 15V44M4 63H146M4 45H10M140 45H146',[25,45,105,125]],
+['M24 24L33 13 32 5 39 10 44 5 45 12Q56 11 63 23L95 20Q112 19 115 30Q126 43 135 49Q120 49 112 39L108 45 113 61H106L99 45 96 37 88 47 85 61H79L81 44 85 38Q69 43 59 38L62 60H55L50 40 42 60H35L44 36Q43 30 49 24L42 18 31 29 24 28ZM35 16L42 22M50 14L43 26M52 34L70 25 96 34 103 25M36 15H37',[]]]
+function vehicleIcon(i){
+const [d,w]=shapes[i]
+return svg(`<g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/><g class="wire" stroke-width=".65"><path d="${w.length?w.map(x=>'M'+x+' 53V41L75 46').join(''):['','','','','M43 9L63 37 116 30 122 54','M27 33H126M33 26H117M33 41H117','', '', 'M38 14L53 30 104 26 109 45M51 31L38 57M91 31L83 57'][i]}"/></g>${w.map(x=>`<circle cx="${x}" cy="53" r="9" fill="#07090c"/><circle cx="${x}" cy="53" r="4"/>`).join('')}</g>`,'0 0 150 70')}
+const section=document.querySelector('section'),strip=document.createElement('div'),summary=document.createElement('div'),stage=document.createElement('div')
+strip.className='fleet';strip.setAttribute('role','group');strip.setAttribute('aria-label','Объекты мониторинга')
+summary.id='summary';stage.className='stage';summary.hidden=stage.hidden=true
+section.prepend(summary);section.append(stage);section.after(strip)
+let current=0,seq=0
+const instant=matchMedia('(prefers-reduced-motion: reduce)').matches
+function centerChoice(i){let el=strip.children[i];strip.scrollTo({left:el.offsetLeft-strip.offsetLeft+(el.offsetWidth-strip.clientWidth)/2,behavior:instant?'instant':'smooth'})}
+async function choose(i){
+const ticket=++seq
+centerChoice(i)
+Array.from(strip.children).forEach((el,k)=>el.setAttribute('aria-pressed',k===i))
+section.getAnimations().forEach(a=>a.cancel())
+if(seq!==ticket)return
+current=i;select(-1,false)
+section.classList.toggle('other',!!i)
+stage.hidden=summary.hidden=!i;if(!i)stage.replaceChildren()
+document.querySelector('header span').textContent=fleet[i]
+stage.dataset.id=i;stage.classList.toggle('truck',i>0);stage.classList.remove('show');stage.style.setProperty('--ratio','1.5')
+summary.classList.remove('tipper');summary.onpointerenter=null
+if(i){loadTruck();if(i===1)mountTip();else mount3();welcome()}
+else {welcome();window.dispatchEvent(new Event('resize'))}
+}
+fleet.forEach((label,i)=>{const b=document.createElement('button');b.innerHTML=vehicleIcon(i)+labels[i];b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',!i);b.onclick=()=>choose(i);strip.append(b)})
+strip.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const n=(Array.from(strip.children).indexOf(e.target)+(e.key==='ArrowRight'?1:8))%9;strip.children[n].focus({preventScroll:true});choose(n)}}
+window.addEventListener('resize',()=>centerChoice(current))
+</script>
+
+<script>
+function fitPanels(){
+ for(const el of [panel,summary]){
+ if(!el.offsetHeight)continue
+ const mobile=matchMedia('(max-width:820px) and (orientation:portrait)').matches
+ const max=section.clientHeight*(mobile?.60:1)-8
+ el.style.setProperty('--fit',Math.min(1,max/el.offsetHeight))
+ }
+}
+const sizing=new ResizeObserver(fitPanels);[panel,section,summary].forEach(e=>sizing.observe(e))
+const truckData=[
+['Кузов','Угол наклона','0°','Кузов опущен'],
+['Топливо','Остаток в баке','218 л','Последняя заправка · 120 л'],
+['Шины','Давление','8,2 бар','Передняя ось · левая шина'],
+['Нагрузка на оси','Масса груза','18,6 т','Перегруз не зафиксирован'],
+['Кабина','Ремень безопасности','Пристёгнут','Ближний свет включён'],
+['Камеры','Контроль водителя','Внимание на дороге','Признаков усталости нет']]
+const readings=[
+null,truckData,
+[['Топливо','Остаток по бакам','342 л + 218 л','Заправлено 180 л · сливов за сутки нет'],
+['Видеокамеры','Дорога и кабина','2 камеры','Запись с дороги и из кабины ведётся'],
+['Нагрузка на оси','Распределение веса','6,4 / 8,2 / 18,6 т','Передняя и ведущая оси, оси прицепа · без перегруза'],
+['Двери прицепа','Открытие','Закрыты','Последнее открытие в 09:42'],
+['Маяк груза','Местоположение','Алматы','43,2389° с. ш. · 76,8897° в. д.']],
+[['Топливо','Остаток в баке','64 л','Заправлено 38 л · сливов за сутки нет'],
+['Температура','Грузовой отсек','+3,4 °C','Заданный диапазон от +2 до +6 °C'],
+['Влажность','Грузовой отсек','74 %','Относительная влажность воздуха'],
+['Освещение','Грузовой отсек','2 лк','Внутреннее освещение выключено'],
+['Двери фургона','Открытие','Закрыты','Последнее открытие в 10:18'],
+['Маяк груза','Местоположение','Алматы','43,2520° с. ш. · 76,9430° в. д.']],
+[['Топливо','Остаток в баке','236 л','Заправлено 95 л · сливов за сутки нет'],
+['Видеокамеры','Круговой обзор','4 камеры','Запись ведётся по периметру машины'],
+['Ковш','Угол наклона','38°','За смену выполнено 142 рабочих цикла'],
+['Расходомер','Расход топлива','17,8 л/ч','С начала смены израсходовано 89 л']],
+[['Уровень','Остаток топлива','16 240 л','Заполнено 81,2 % ёмкости объёмом 20 000 л'],
+['Приём и выдача','Объём за сутки','+4 200 / −1 860 л','Принято 4 200 л · выдано 1 860 л'],
+['Топливо','Температура и плотность','+18,6 °C','Плотность 833 кг/м³'],
+['Люк','Состояние','Закрыт','Последнее открытие в 07:54'],
+['Насос','Время работы','2 ч 14 мин','Насос включён · время работы за сутки']],
+[['CAN-шина S7','Системы тепловоза','740 об/мин','Температура охлаждающей жидкости 78 °C'],
+['Топливо','Остаток по бакам','2 840 / 2 710 л','Заправлено 1 200 л · сливов за сутки нет'],
+['Расходомеры','Расход топлива','126 л/ч','С начала смены израсходовано 640 л'],
+['Дисплей','Предупреждения','Нет предупреждений','Данные поступают в кабину машиниста'],
+['Видеокамеры','Работа бригады','Запись включена','Обзор пути и кабины машиниста']],
+[['GPS-трекер','Местоположение','Алматы-1','Вагон находится на станции'],
+['Буксы','Температура','42 °C','Максимальная температура среди восьми букс'],
+['Тормоза','Состояние','Исправны','Датчики не зафиксировали неисправностей'],
+['Вес груза','Загрузка','54,2 т','Грузоподъёмность 68 т']],
+[['GPS-ошейник','Местоположение','43,31° с. ш. · 77,12° в. д.','Координаты получены по спутниковой связи']]
+]
+
+const markers=[[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], [[70.93, 36.62], [49.93, 66.99], [21.39, 74.81], [81.27, 74.81], [17.08, 35.54], [9.0, 25.41]], [[34.39, 72.34], [14.54, 41.2], [55.29, 75.72], [95.74, 42.55], [69.92, 38.49]], [[44.24, 69.61], [33.68, 21.68], [56.72, 52.9], [69.2, 27.49], [94.16, 42.01], [76.88, 55.08]], [[84.56, 61.63], [59.6, 53.1], [8.72, 47.67], [69.2, 68.6]], [[33.85, 51.84], [85.14, 37.12], [49.05, 11.36], [32.9, 12.28], [79.44, 65.64]], [[45.47, 43.18], [88.94, 75.01], [65.14, 60.61], [15.46, 31.81], [25.8, 24.23]], [[20.19, 38.2], [29.82, 74.21], [60.85, 64.9], [70.48, 43.17]], [[36.33, 32.15]]]
+const layers=[null,['media/bcdbec64c33276b5.webp','media/3524599c2c13712c.webp'],['media/4d31bf2f73effb37.webp','media/c1859de46529a871.webp'],['media/e82db64dea343e74.webp','media/c5a5a55d53dd22b9.webp'],['media/9520598fd418ff9f.webp','media/b4f60dabd9feb387.webp'],['media/24b0203c442bf0d3.webp','media/dc8b3d3311ead99c.webp'],['media/1e2f69293a03bd88.webp','media/16b7c094701b6b19.webp'],['media/41f0a43e661dcdc8.webp','media/4b40bb4d769f0086.webp'],['media/f973f6be1d6dbb28.webp','media/b0c1a45a9868a3b8.webp']]
+const readyImages=layers.map((pair,i)=>pair&&pair.map((url,k)=>{
+ const el=new Image()
+ el.alt=k?'':fleet[i]
+ if(k)el.className='slice'
+ el.src=url
+ el.decode().catch(()=>{})
+ return el
+}))
+function loadTruck(){
+const index=current,points=markers[index],truckData=readings[index]
+stage.replaceChildren(...readyImages[index])
+points.forEach(([x,y],j)=>{
+ const pin=document.createElement('button')
+ pin.className='pin';pin.style.cssText='left:'+x+'%;top:'+y+'%';pin.innerHTML='<b>'+num(j+1)+'</b>';stage.append(pin)
+})
+stage.append(otherCanvas)
+loadScan(layers[index][1])
+
+}
+</script>
+
+
+<script>
+const tipNames=['Подъём кузова','Уровень топлива','Давление в шинах','Нагрузка на оси','Кабина водителя','Видеоконтроль']
+const tip={lift:false,litres:218,flat:false,heavy:false,belt:true,light:false,view:0,stamp:'',volume:0}
+let tipID=-1,tipLock=false,tipPins=[],sound
+function chime(){
+ try{sound??=new AudioContext();sound.resume();for(let i=0;i<2;i++){let osc=sound.createOscillator(),gain=sound.createGain(),t=sound.currentTime+i*.22;osc.frequency.value=740;osc.connect(gain);gain.connect(sound.destination);gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(.06,t+.015);gain.gain.exponentialRampToValueAtTime(.001,t+.16);osc.start(t);osc.stop(t+.17)}}catch{}
+}
+function tipSelect(n,lock=true){
+ tipID=n;tipLock=lock;tipRender();fitPanels()
+}
+function tipRender(message='',warn=false){
+ const n=tipID,t=tip,red='#ff8089',blue='#6da6ff',muted='#354965'
+ const alerts=[false,t.volume<0,t.press.some(p=>p<70),t.load.some((p,j)=>p>t.limit[j]),!t.belt,dumpAlert()]
+ tipPins.forEach((b,j)=>{b.className='pin'+(j===n?' on':'')+(alerts[j]?' alert':'');b.setAttribute('aria-pressed',j===n)})
+ stage.classList.toggle('show',n>=0)
+ const box=summary.firstElementChild,foot=summary.lastElementChild
+ foot.hidden=n<0
+ if(n<0){box.innerHTML='<h2>Самосвал</h2><p>Выберите точку на изображении или параметр в списке.</p><div class=trucklist>'+tipNames.map((x,j)=>btn('<small>'+num(j+1)+'</small>'+x,'tipSelect('+j+')')).join('')+'</div>';return}
+ stage.style.setProperty('--tx',markers[1][n][0]+'%');stage.style.setProperty('--ty',markers[1][n][1]+'%')
+ box.classList.add('semi','dplus')
+ dumpPanel(n,box,foot)
+}
+function mountTip(){
+ summary.classList.add('tipper')
+ summary.innerHTML='<div></div><div class="row actions pager">'+btn('← Назад','tipSelect((tipID+5)%6)')+btn('Далее','tipSelect((tipID+1)%6)')+'</div>'
+ tipPins=[...stage.querySelectorAll('button')]
+ tipPins.forEach((b,j)=>{b.setAttribute('aria-label',tipNames[j]);b.onclick=()=>tipSelect(j)})
+ summary.onpointerenter=()=>{if(tipID>=0)tipLock=true}
+
+
+
+ tipSelect(-1,false)
+}
+</script>
+
+<script>
+const rigs={
+2:['Топливные баки','Видеокамеры','Нагрузка на оси','Двери прицепа','Маяк груза'],
+3:['Уровень топлива','Температура','Влажность','Освещение','Двери фургона','Маяк груза'],
+4:['Уровень топлива','Видеокамеры','Наклон ковша','Расход топлива']}
+const machines=[,,[342,218],[64],[236]].map(f=>({f,base:[...f],tank:0,delta:0,cam:0,weight:false,door:false,when:'09:42',away:false,hot:false,wet:false,light:false,angle:0,cycles:142,power:1}))
+let rigIndex=-1,hold=false,buttons3=[]
+function go3(i,p=true){
+ rigIndex=i;hold=p;paint3();fitPanels()
+}
+function mount3(){
+ summary.classList.add('tipper')
+ summary.innerHTML='<div></div><div class="row actions pager">'+btn('← Назад','go3((rigIndex+rigs[current].length-1)%rigs[current].length)')+btn('Далее','go3((rigIndex+1)%rigs[current].length)')+'</div>'
+ buttons3=[...stage.querySelectorAll('button')]
+ buttons3.forEach((b,j)=>{b.setAttribute('aria-label',rigs[current][j]);b.onclick=()=>go3(j)})
+ summary.onpointerenter=()=>{if(rigIndex>=0)hold=true}
+
+
+
+ go3(-1,false)
+}
+const views=['Спереди','Справа','Сзади','Слева'],modes=['Холостой ход','Рабочий режим','Под нагрузкой']
+Object.assign(rigs,{
+5:['Уровень топлива','Приём и выдача','Температура и плотность','Люк','Насос'],
+6:['CAN-шина S7','Топливные баки','Расход топлива','Дисплей машиниста','Видеоконтроль'],
+7:['GPS-трекер','Температура букс','Тормозная система','Загрузка вагона'],
+8:['GPS-ошейник']})
+machines.push({litres:16240,in:4200,out:1860,warm:false,lid:false,on:false,start:0,total:8040,stamp:'07:54'},
+{high:false,tanks:[2840,2710],tank:0,loss:false,cam:0},
+{station:0,hot:false,brake:false,weight:54.2},
+{point:0,stamp:'08:15'})
+const stops=['Алматы-1','Жетыген','Конаев'],locations=['43,31° · 77,12°','43,32° · 77,13°','43,33° · 77,15°','43,32° · 77,16°']
+function elapsed(m){const s=m.total+(m.on?Math.floor((Date.now()-m.start)/1000):0);return Math.floor(s/3600)+' ч '+num(Math.floor(s/60)%60)+' мин '+num(s%60)+' с'}
+setInterval(()=>{const e=summary.querySelector('.pumpclock');if(e)e.textContent=elapsed(machines[5])},1000)
+function moreAction(k){
+ const m=machines[current];let msg=''
+ switch(k){
+ case 'plus':case 'minus':{let add=k==='plus';m.litres+=add?500:-500;m[add?'in':'out']+=500;msg=add?'Принято 500 л':'Выдано 500 л';break}
+ case 'warm':m.warm=!m.warm;msg=m.warm?'Топливо нагрето до +28,6 °C':'Топливо охлаждено до +18,6 °C';break
+ case 'lid':m.lid=!m.lid;m.stamp=time();msg=m.lid?'Люк открыт':'Люк закрыт';break
+ case 'pump':if(m.on)m.total+=Math.floor((Date.now()-m.start)/1000);m.start=Date.now();m.on=!m.on;msg=m.on?'Насос включён':'Насос остановлен';break
+ case 'mode':m.high=!m.high;msg=m.high?'Тяга увеличена':'Обычный режим';break
+ case 'tank':m.tank=1-m.tank;m.loss=m.losses?.[m.tank]||false;paint3();return
+ case 'refuel':case 'loss':m.loss=k==='loss';(m.losses??=[false,false])[m.tank]=m.loss;m.tanks[m.tank]+=m.loss?-150:150;msg='Бак '+(1+m.tank)+(m.loss?' · слив 150 л':' · заправка 150 л');break
+ case 'warning':m.warning=!m.warning;msg=m.warning?'Перегрев охлаждающей жидкости':'Температура в норме';break
+ case 'lens':m.cam=1-m.cam;msg=m.cam?'Камера в кабине':'Камера обзора пути';break
+ case 'station':m.station=(m.station+1)%3;msg='Прибытие · '+stops[m.station];break
+ case 'axle':m.hot=!m.hot;msg=m.hot?'Обнаружен перегрев буксы № 6':'Температура букс в норме';break
+ case 'brake':m.brake=!m.brake;msg=m.brake?'Падение давления в магистрали':'Давление восстановлено';break
+ case 'load':case 'unload':m.weight=Math.round((m.weight+(k==='load'?15:-15))*10)/10;msg=m.weight>68?'Перегруз вагона':k==='load'?'Загружено 15 т':'Выгружено 15 т';break
+ case 'locate':m.point=(m.point+1)%4;m.stamp=time();msg='Координаты обновлены · '+locations[m.point];break
+ }
+ events.unshift(time()+' · '+fleet[current]+' · '+msg);paint3(msg)
+}
+
+function change3(k){if(current>=5)return moreAction(k);
+ const m=machines[current];let message=''
+ switch(k){
+ case 'tank':m.tank=1-m.tank;m.delta=m.changes?.[m.tank]||0;paint3();return
+ case 'drain':case 'fill':m.delta=(k==='fill'?1:-1)*(current===3?10:40);m.f[m.tank]+=m.delta;(m.changes??=[0,0])[m.tank]=m.delta;message=(current===2?'Бак '+(m.tank+1)+' · ':'')+(m.delta<0?'Слив ':'Заправка ')+Math.abs(m.delta)+' л';break
+ case 'cam':m.cam=(m.cam+1)%(current===2?2:4);message='Камера · '+(current===2?['Дорога','Кабина']:views)[m.cam];break
+ case 'weight':m.weight=!m.weight;message=m.weight?'Перегруз оси прицепа на 1,2 т':'Нагрузка в норме';break
+ case 'door':m.door=!m.door;m.when=time();message=m.door?'Двери открыты':'Двери закрыты';break
+ case 'away':m.away=!m.away;message=m.away?'Груз покинул геозону':'Груз вернулся в геозону';break
+ case 'hot':m.hot=!m.hot;message=m.hot?'Температура выше нормы':'Температура восстановлена';break
+ case 'wet':m.wet=!m.wet;message=m.wet?'Влажность выше нормы':'Влажность восстановлена';break
+ case 'light':m.light=!m.light;message=m.light?'Освещение включено':'Освещение выключено';break
+ case 'angle':m.angle=(m.angle+1)%3;if(!m.angle)m.cycles++;message=['Цикл завершён','Ковш поднят','Разгрузка'][m.angle];break
+ case 'power':m.power=(m.power+1)%3;message=modes[m.power];break
+ }
+ events.unshift(time()+' · '+fleet[current]+' · '+message);paint3(message)
+}
+function paint3(message=''){
+ const i=current,n=rigIndex,m=machines[i],titles=rigs[i],box=summary.firstElementChild,foot=summary.lastElementChild
+ box.classList.toggle('semi',i===2)
+ const alerts=i===5?[false,false,false,m.lid,false]:i===6?[m.warning,m.loss,false,m.warning,false]:i===7?[false,m.hot,m.brake,m.weight>68]:i===8?[false]:i===2?[tractor.loss.some(Boolean),tractor.incident,tractor.loads.some((x,k)=>x>tractor.limits[k]),tractor.doors.some(Boolean),tractor.away]:i===3?[m.delta<0,m.hot,m.wet,false,m.door,m.away]:[m.delta<0,false,false,false]
+ buttons3.forEach((b,j)=>{b.className='pin'+(j===n?' on':'')+(alerts[j]?' alert':'');b.setAttribute('aria-pressed',j===n)})
+ stage.classList.toggle('show',n>=0);foot.hidden=n<0||titles.length===1
+ if(n<0){box.innerHTML='<h2>'+fleet[i]+'</h2><p>Выберите точку на изображении или параметр в списке.</p><div class=trucklist>'+titles.map((x,j)=>btn('<small>'+num(j+1)+'</small>'+x,'go3('+j+')')).join('')+'</div>';return}
+ const [x,y]=markers[i][n];stage.style.setProperty('--tx',x+'%');stage.style.setProperty('--ty',y+'%')
+ if(i===2)return semiPanel(n,box,foot)
+ let value='',g='',rows='',actions=''
+ const blue='#74afff',grey='#425571',color=alerts[n]?'#ff8089':blue
+ const path=(d,c=blue,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" fill="none"/>`
+ const label=(x,y,v,c='#bfcee6')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="Exo" font-size="15">${v}</text>`
+ const action=(name,key,disabled=false)=>{actions+=btn(name,"change3('"+key+"')",actions?'':'primary').replace('<button',disabled?'<button disabled':'<button')}
+ const chart=(numbers,max)=>trend(numbers,max,color)
+ if(i>=5){
+ const fmt=v=>v.toLocaleString('ru-RU')
+ const bar3=(y,p,title,v)=>label(54,y+6,title)+path('M108 '+y+'H284',grey,10)+path('M108 '+y+'h'+176*Math.min(1,p),color,10)+label(343,y+6,v)
+ const wheel=(x,y,r,c=blue)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#101825" stroke="${c}" stroke-width="2"/>`
+ if(i===5){
+ if(n<=1){
+ value=n===0?fmt(m.litres)+' л':'<div class=label>Баланс за сутки</div>'+fmt(m.in-m.out)+' л'
+ g=n===0?'<defs><clipPath id="cistern"><rect x="61" y="12" rx="45" width="278" height="115"/></clipPath></defs><rect x="61" y="12" rx="45" width="278" height="115" stroke="#698ab7" fill="#121c2f"/><rect x="61" y="'+(127-115*m.litres/20000)+'" width="278" height="115" clip-path="url(#cistern)" fill="#255cb4"/>'+label(200,76,fmt(m.litres/200)+' %','white')+path('M119 128V139H149V128M251 128V139H281V128',grey):bar3(48,m.in/Math.max(m.in,m.out),'Приём',fmt(m.in)+' л')+bar3(103,m.out/Math.max(m.in,m.out),'Выдача',fmt(m.out)+' л')
+ rows=n===0?row('Объём ёмкости','20 000 л')+row('Свободно',fmt(20000-m.litres)+' л'):row('Остаток на начало суток',fmt(m.litres-m.in+m.out)+' л')+row('Остаток',fmt(m.litres)+' л')
+ action('Принять 500 л','plus',m.litres>19500);action('Выдать 500 л','minus',m.litres<500)
+ }else if(n===2){
+ const baseline=18.6,now=m.warm?28.6:baseline,degree=x=>'+'+fmt(x)+' °C'
+ value='<div class="label">Текущая температура</div>'+degree(now)
+ g=chart([baseline,baseline,baseline,baseline,...(m.warm?[23,27,now]:[baseline,baseline,now])],35)
+ message=''
+ rows=row('Начальная температура',degree(baseline))+row('Плотность топлива',m.warm?'826 кг/м³':'833 кг/м³')
+ action(m.warm?'Охладить топливо':'Повысить температуру','warm')
+ }else if(n===3){
+ value=m.lid?'Открыт':'Закрыт';g=path('M42 130Q60 90 146 86V66H254V86Q340 90 358 130M146 86H254',grey,3)+path(m.lid?'M138 62L247 6':'M138 62H262',color,7)+wheel(138,62,6)
+ rows=row('Последнее изменение',m.stamp)+row('Датчик люка',m.lid?'Разомкнут':'Замкнут');action(m.lid?'Закрыть люк':'Открыть люк','lid')
+ }else{
+ value=m.on?'Работает':'Остановлен'
+ g=path('M34 59H145V89H34M255 59H365M255 89H365',grey,4)+wheel(200,74,57)+ '<g>'+ (m.on?'<animateTransform attributeName="transform" type="rotate" from="0 200 74" to="360 200 74" dur="2s" repeatCount="indefinite"/>':'')+Array.from({length:6},(_,j)=>'<g transform="rotate('+60*j+' 200 74)">'+path('M200 74Q235 52 204 29',blue,7)+'</g>').join('')+'</g>'
+ rows=row('Время работы за сутки','<b class=pumpclock>'+elapsed(m)+'</b>')+row('Питание',m.on?'Включено':'Выключено');action(m.on?'Остановить насос':'Включить насос','pump')
+ }
+ }else if(i===6){
+ const rpm=m.high?980:740,rate=m.high?198:126,temp=m.warning?106:m.high?86:78
+ if(n===0||n===2){
+ value=n===0?rpm+' об/мин':rate+' л/ч'
+ g=n===0?bar3(48,rpm/1200,'Обороты',rpm+' об/мин')+bar3(103,temp/120,'Охлаждение',temp+' °C'):chart([92,108,124,126,126,rate,rate],235)
+ rows=row('Режим',m.high?'Повышенная тяга':'Обычный')+row(n===0?'Расход топлива':'Остаток в баках',n===0?rate+' л/ч':fmt(m.tanks[0]+m.tanks[1])+' л')
+ action(m.high?'Снизить тягу':'Увеличить тягу','mode')
+ }else if(n===1){
+ const v=m.tanks[m.tank];value=fmt(v)+' л'
+ g=m.tanks.map((v,j)=>bar3(46+58*j,v/3500,'Бак '+(j+1),fmt(v)+' л')).join('')
+ rows=row('Выбран бак № '+(m.tank+1),Math.round(v/35)+' %')+row('Всего',fmt(m.tanks[0]+m.tanks[1])+' л')
+ action('Показать слив','loss',v<150);action('Заправить','refuel',v>3350);action('Бак '+(2-m.tank),'tank')
+ }else if(n===3){
+ value=m.warning?'Перегрев':'Нет предупреждений'
+ g=path('M76 12H324V120H76ZM200 120V139M153 139H247',grey,3)+path(m.warning?'M165 92L200 29L235 92ZM200 52V72M200 78V83':'M170 63L192 85L234 41',color,4)
+ rows=row('Охлаждающая жидкость',temp+' °C')+row('Обороты двигателя',rpm+' об/мин')
+ action(m.warning?'Восстановить режим':'Показать перегрев','warning')
+ }else{
+ value=m.cam?'Кабина':'Обзор пути'
+ g=path('M24 43V12H62M338 12H376V43M24 107V138H62M338 138H376V107',grey)+(m.cam?[128,272].map(x=>wheel(x,54,19)+path('M'+(x-37)+' 116v-15q37 -40 74 0v15')).join(''):path('M105 140L189 20M295 140L211 20')+Array.from({length:7},(_,j)=>path('M'+(180-j*13)+' '+(29+j*17)+'H'+(220+j*13),grey,3)).join(''))
+ rows=row('Видеозапись','Включена')+row('Камера',m.cam?'02 / 02':'01 / 02');action(m.cam?'Обзор пути':'В кабину','lens')
+ }
+ }else if(i===7&&n!==0){
+ if(n===1){
+ value='<div class=label>Максимальная температура</div>'+(m.hot?'96 °C':'42 °C')
+ g=path('M52 56H348V94H52Z',grey)+[90,155,245,310].map((x,j)=>path('M'+x+' 33V117',grey)+[0,1].map(k=>{const b=j*2+k;return wheel(x,34+k*82,15,b===5?color:blue)+label(x,39+k*82,(b===5&&m.hot?96:[38,39,37,41,38,42,39,40][b])+'°')}).join('')).join('')
+ rows=row('Контроль букс','8 датчиков')+row('Букса № 6',m.hot?'Перегрев':'В норме');action(m.hot?'Охладить буксу':'Показать перегрев','axle')
+ }else if(n===2){
+ value=m.brake?'Падение давления':'Исправна';g=chart([5,5,5,5,...(m.brake?[4.2,3.8,3.1]:[5,5,5])],6)
+ rows=row('Тормозная магистраль',m.brake?'3,1 бар':'5 бар')+row('Состояние',m.brake?'Требуется проверка':'В норме');action(m.brake?'Восстановить давление':'Показать неисправность','brake')
+ }else{
+ value=fmt(m.weight)+' т';g=bar3(50,m.weight/85,'Загрузка',Math.round(m.weight/68*100)+' %')+bar3(98,68/85,'Предел','68 т')
+ rows=row('Статус',m.weight>68?'Перегруз':'В пределах нормы')+row(m.weight>68?'Перегруз':'Можно загрузить',fmt(Math.round(Math.abs(68-m.weight)*10)/10)+' т')
+ action('Загрузить 15 т','load',m.weight>68);action('Выгрузить 15 т','unload',m.weight<15)
+ }
+ }else{
+ const horse=i===8,j=horse?m.point:m.station,pts=horse?[[55,110],[147,55],[246,82],[341,29]]:[[65,107],[196,61],[332,45]]
+ value=horse?locations[j]:stops[j]
+ g=map().replace('M48 113L130 89 119 53 214 26 232 92 353 57','M'+pts.map(p=>p.join(' ')).join('L')).replace('translate(48 113)','translate('+pts[j].join(' ')+')').replace(/<rect x="28".*?\/>/,'')
+ rows=horse?row('Связь','Спутниковая')+row('Координаты получены',m.stamp):row('Остановка',(j+1)+' из 3')+row('Координаты',['43,34° · 76,95°','43,68° · 77,12°','43,86° · 77,06°'][j])
+ action(horse?'Обновить координаты':j===2?'К началу маршрута':'Следующая станция',horse?'locate':'station')
+ }
+ }else if(n===0){
+
+ const cap=[0,0,400,90,320][i],v=m.f[m.tank]
+ value=v+' л'
+ if(i===2){
+ g=m.f.map((a,j)=>`<rect x="${18+j*193}" y="20" width="170" height="88" rx="14" stroke="${j===m.tank?color:grey}" fill="#101825" stroke-width="2"/><rect x="${25+j*193}" y="${101-a*.18}" width="156" height="${a*.18}" fill="#3468bb" rx="6"/>`+label(103+j*193,138,'Бак '+(j+1)+' · '+a+' л')).join('')
+ rows=row('Выбран бак № '+(m.tank+1),Math.round(v/cap*100)+' %')+row('Общий остаток',m.f[0]+m.f[1]+' л')
+ }else{g=chart([Math.min(cap,v-m.delta+2),Math.min(cap,v-m.delta+1),v-m.delta,v-m.delta,v,v],cap+2);rows=row('Объём бака',cap+' л')+row('Заполнено',Math.round(v/cap*100)+' %')}
+ const step=i===3?10:40
+ action('Показать слив','drain',v<step);action('Заправить','fill',v+step>cap);if(i===2)action('Бак '+(2-m.tank),'tank')
+ }else if(n===1&&i!==3){
+ const title=(i===2?['Дорога','Кабина']:views)[m.cam];value=title
+ g=path('M24 43V12H62M338 12H376V43M24 107V138H62M338 138H376V107',grey)
+ if(i===4)g+='<circle cx="200" cy="75" r="66" fill="none" stroke="#30455b"/><path d="M200 75L154 29A65 65 0 0 1 246 29Z" fill="#235bc6" transform="rotate('+m.cam*90+' 200 75)"/>'+path('M175 49H225V101H175ZM185 40V111M215 40V111')+label(200,81,'360°')
+ else g+=m.cam?'<circle cx="200" cy="47" r="21" stroke="#76afff" stroke-width="2" fill="none"/>'+path('M142 123V94Q150 68 200 76Q250 68 258 94V123M120 32L232 126'):path('M85 130L180 36H220L315 130M200 40V56M200 66V87M200 100V131')+path('M48 36H352',grey)
+ rows=row('Камера',num(m.cam+1)+' / '+(i===2?'02':'04'))+row('Видеозапись','Включена')
+ action(i===2?(m.cam?'К дороге':'В кабину'):'Следующая камера','cam')
+ }else if(i===2&&n===2){
+ const loads=m.weight?[6.4,8.2,6.2,6.2,10.2]:[6.4,8.2,6.2,6.2,6.2]
+ value=m.weight?'Перегруз':'В норме'
+ loads.forEach((v,j)=>{let x=22+75*j;g+=`<rect x="${x}" y="${119-v*9}" width="50" height="${v*9}" rx="4" fill="${v>9?color:blue}"/>`+label(x+25,112-v*9,String(v).replace('.',','))+label(x+25,142,'Ось '+(j+1))})
+ rows=row('Масса автопоезда',m.weight?'37,2 т':'33,2 т')+row('Пятая ось',m.weight?'10,2 т':'6,2 т')
+ action(m.weight?'Снять 4 т':'Добавить 4 т','weight')
+ }else if((i===2&&n===3)||(i===3&&n===4)){
+ value=m.door?'Открыты':'Закрыты'
+ g=path('M110 128V12H290V128ZM99 133H301M131 134V146M269 134V146',grey,3)+[0,1].map(j=>{const x=j?289:111,dx=(j?-1:1)*(m.door?-62:88);return path('M'+x+' 16h'+dx+'v106h'+(-dx)+'Z M'+(x+dx*.75)+' 24v90',color,3)}).join('')
+ rows=row('Последнее '+(m.door?'открытие':'закрытие'),m.when)+row('Датчик дверей',m.door?'Разомкнут':'Замкнут')
+ action(m.door?'Закрыть двери':'Открыть двери','door')
+ }else if(i<4&&n===titles.length-1){
+ value=m.away?'За пределами зоны':'В геозоне'
+ g=map().replace('translate(48 113)',m.away?'translate(353 57)':'translate(232 92)').replace('id="dot"','id="cargoDot"').replace('id="path"','id="cargoPath"')
+ rows=row('Груз','Алматы')+row('Координаты',m.away?'43,2641° · 77,0421°':'43,2389° · 76,8897°')
+ action(m.away?'Вернуться в зону':'Выехать из зоны','away')
+ }else if(i===3&&n<=2){
+ const temp=n===1,bad=temp?m.hot:m.wet
+ value=temp?(bad?'+8,2 °C':'+3,4 °C'):(bad?'92 %':'74 %')
+ g=chart(temp?[3,3.2,3.1,3.5,3.4,bad?6:3.3,bad?8.2:3.4]:[71,72,74,73,74,bad?84:72,bad?92:74],temp?10:100)
+ rows=row('Заданный диапазон',temp?'+2…+6 °C':'65–80 %')+row('Грузовой отсек',bad?'Превышение':'В норме')
+ action(bad?'Восстановить режим':temp?'Повысить температуру':'Повысить влажность',temp?'hot':'wet')
+ }else if(i===3){
+ value=m.light?'320 лк':'2 лк'
+ g=path('M92 124V16H308V124ZM92 16L137 44H263L308 16M137 44V102H263V44M92 124L137 102M263 102L308 124',grey)+path('M173 31H227',m.light?'#fff':grey,6)+(m.light?'<path d="M173 34H227L291 118H109Z" fill="#87bcff44"/>':'')
+ rows=row('Освещение',m.light?'Включено':'Выключено')+row('Двери',m.door?'Открыты':'Закрыты')
+ action(m.light?'Выключить свет':'Включить свет','light')
+ }else if(n===2){
+ value=[38,75,125][m.angle]+'°'
+ g=path('M45 134H355M286 119L232 24L181 63M302 119L235 7L166 49L181 63',grey,4)+'<g transform="rotate('+[0,37,87][m.angle]+' 171 60)">'+path('M171 60Q199 111 143 119H92L127 99L151 54ZM127 99L175 108',blue,4)+'</g>'
+ rows=row('Ковш',['Набор грунта','Подъём','Разгрузка'][m.angle])+row('Циклов за смену',m.cycles)
+ action(['Поднять ковш','Разгрузить','Вернуть ковш'][m.angle],'angle')
+ }else{
+ const rate=[4.2,17.8,24.6][m.power];value=String(rate).replace('.',',')+' л/ч'
+ g=chart([12,18,16,19,18,rate,rate],28)
+ rows=row('Режим',modes[m.power])+row('Остаток топлива',m.f[0]+' л')
+ action(modes[(m.power+1)%3],'power')
+ }
+ if(i===8||i===7&&n===0||i===5&&n>=2||i===6&&n!==1||i===3&&[1,2,3].includes(n)||i===4&&n>0||i===2&&n===1)message=''
+ drawPanel(box,'<div class="row head"><span>'+num(n+1)+' / '+num(titles.length)+'</span><button aria-label="Закрыть" class=round onclick="showMenu()">×</button></div><h2>'+titles[n]+'</h2><div class="value '+(alerts[n]?'danger':'')+'">'+value+'</div>'+(g.startsWith('<svg')?g:svg(g,'0 0 400 150'))+rows+'<div class=actions>'+actions+'</div><div role=status class="note '+(alerts[n]?'warn':'')+'">'+message+'</div>')
+ foot.lastElementChild.textContent=titles[(n+1)%titles.length]+' →'
+}
+</script>
+
+
+<script>
+const otherCanvas=document.createElement('canvas'),loadScan=createScanner(stage,stage,otherCanvas)
+const objects=['на легковом автомобиле','на самосвале','на тягаче или прицепе','на рефрижераторе','на экскаваторе','на топливной ёмкости','на тепловозе','на вагоне','на GPS-ошейнике животного']
+function pageBox(){return current?summary.firstElementChild:bodyPanel}
+function resetChoice(){if(current===0)select(-1,false);else if(current===1)tipSelect(-1,false);else go3(-1,false)}
+function welcome(){
+ resetChoice()
+ pageBox().innerHTML='<div class="landing"><h1>КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1><p>Выберите точку '+objects[current]+', чтобы увидеть показания датчиков.</p>'+'<div class="entry-actions">'+btn('Контролировать объект','showMenu()','primary')+btn('Каталог ↗','openDeltaCatalog()','catalog-link')+'</div></div>' 
+ fitPanels()
+}
+function showMenu(){
+ resetChoice()
+ const items=current===0?names:current===1?tipNames:rigs[current]
+ pageBox().innerHTML='<div class="menu3"><div class=row><h2>'+fleet[current]+'</h2><button class=round aria-label="Закрыть список" onclick="welcome()">×</button></div><div class=choices>'+items.map((title,j)=>btn('<small>'+num(j+1)+'</small>'+title,(current===0?'select':current===1?'tipSelect':'go3')+'('+j+')')).join('')+'</div></div>'
+ if(!instant)pageBox().querySelectorAll('.choices button').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:225,delay:j*24,fill:'backwards'}))
+ fitPanels()
+}
+welcome()
+</script>
+<script>
+function trend(values,max,color){
+ const coords=values.map((v,k)=>[16+368*k/(values.length-1),112-93*v/max])
+ const d=coords.map(([x,y],k)=>(k?'L':'M')+x+' '+y).join(' ')
+ let y=coords.at(-1)[1]
+ return `<defs><linearGradient id="tint" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+ <path d="M16 19H384 M16 65H384 M16 112H384" stroke="#304156" stroke-dasharray="3 5"/>
+ <path d="${d} V113H16Z" fill="url(#tint)"/>
+ <path class="spark" d="${d}" stroke="${color}" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+ <circle cx="384" cy="${y}" r="9" fill="${color}" opacity=".18"/><circle cx="384" cy="${y}" r="4" fill="${color}"/>
+ <g font-family="Exo" font-size="14" fill="#9eafc5"><text x="16" y="139">−30 мин</text><text x="200" y="139" text-anchor="middle">−15 мин</text><text x="384" y="139" text-anchor="end">Сейчас</text></g>`
+}
+const easing='cubic-bezier(.22,.7,.25,1)'
+function drawPanel(el,html){
+ const prev=el.cloneNode(true)
+ const focusIndex=[...el.querySelectorAll('button')].indexOf(document.activeElement)
+ el.innerHTML=html
+ const same=prev.querySelector('h2')?.textContent===el.querySelector('h2')?.textContent
+ const head=el.querySelector('.head,.row:has(.round)')
+ if(head&&head.firstElementChild)head.firstElementChild.setAttribute('aria-label','Номер параметра')
+ const value=el.querySelector(':scope > .value')
+ if(value){
+ const t=value.lastChild
+ if(t?.nodeType===3){
+ const m=t.data.match(/^([+−-]?[\d\s,]+)\s(л за сутки|°C|л|л\/ч|об\/мин|т|бар|лк|%)$/)
+ if(m){t.data=m[1];const unit=document.createElement('span');unit.className='units';unit.textContent=' '+m[2];value.append(unit)}
+ else if(t.data.length>12)value.classList.add('textual')
+ }
+ }
+ if(same&&focusIndex>=0)el.querySelectorAll('button')[focusIndex]?.focus({preventScroll:true})
+ if(instant)return
+ const animate=(item,frames,duration=330,delay=0)=>item.animate(frames,{duration,easing,delay,fill:'backwards'})
+ if(!same){
+ el.querySelectorAll(':scope>h2,:scope>.value,:scope>svg,:scope>.line,:scope>.measure,:scope>.actions').forEach((item,j)=>animate(item,[{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],280,j*24))
+ el.querySelectorAll('.spark,.trace').forEach(curve=>{const len=curve.getTotalLength();curve.removeAttribute('pathLength');animate(curve,[{strokeDasharray:len,strokeDashoffset:len},{strokeDasharray:len,strokeDashoffset:0}],610,70)})
+ el.querySelectorAll('.dial').forEach((d,j)=>animate(d,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],370,55*j))
+ return
+ }
+ const tasks=[]
+ const rx=/[-+]?(?:\d+[.]?\d*|\.\d+)/g
+ const findNums=(s)=>s.match(rx)?.map(Number)||[]
+ const pair=(a,b,set)=>{
+ if(!a||!b||a===b||a.replace(rx,'#')!==b.replace(rx,'#'))return
+ const x=findNums(a),y=findNums(b)
+ if(x.length!==y.length||!x.length)return
+ tasks.push(p=>{let i=0;set(p===1?b:b.replace(rx,()=>{let j=i++;return (x[j]+(y[j]-x[j])*p).toFixed(3)}))})
+ }
+ const shapes='svg path,svg rect,svg circle,svg g[transform]'
+ const old=prev.querySelectorAll(shapes)
+ el.querySelectorAll(shapes).forEach((shape,j)=>{
+ const prior=old[j]
+ if(!prior||prior.tagName!==shape.tagName)return
+ for(const a of ['d','x','y','width','height','cx','cy','transform'])pair(prior.getAttribute(a),shape.getAttribute(a),v=>shape.setAttribute(a,v))
+ for(const a of ['fill','stroke']){const before=prior.getAttribute(a),after=shape.getAttribute(a);if(before&&after&&before!==after&&before.startsWith('#')&&after.startsWith('#'))animate(shape,[{[a]:before},{[a]:after}],380)}
+ })
+ const sel='.value,.line>span:last-child,.dial text:first-of-type,svg>text'
+ const oldNumbers=prev.querySelectorAll(sel)
+ el.querySelectorAll(sel).forEach((e,j)=>{
+ const node=x=>x?.lastChild?.classList?.contains('units')?x.lastChild.previousSibling:x?.lastChild;const a=node(oldNumbers[j]),b=node(e)
+ if(!a||a.nodeType!==3||b?.nodeType!==3||a.data===b.data)return
+ const parse=s=>s.match(/^([+−-]?)(\d[\d\u00a0\u202f ]*(?:,\d+)?)([^0-9]*)$/)
+ const first=parse(a.data),last=parse(b.data),target=b.data
+ if(!first||!last||first[1]!==last[1]||first[3]!==last[3]||target.includes(':')){
+ if(e.classList.contains('value'))animate(e,[{opacity:.35},{opacity:1}],220);return}
+ const numOf=v=>Number(v[2].replace(/\s/g,'').replace(',','.'))
+ const from=numOf(first),to=numOf(last),digits=last[2].split(',')[1]?.length||0
+ if(from===to)return
+ const format=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:digits})
+ tasks.push(p=>{b.data=p===1?target:last[1]+format.format(from+(to-from)*p)+last[3]})
+ })
+ const notice=el.querySelector('.note:not(:empty)')
+ if(notice)animate(notice,[{opacity:0},{opacity:1}],200,180)
+ if(tasks.length){
+ const anchor=el.firstElementChild,start=performance.now()
+ function frame(now){if(!anchor.isConnected)return;const t=Math.min(1,Math.max(0,(now-start)/460)),p=1-(1-t)**3;tasks.forEach(fn=>fn(p));if(t<1)requestAnimationFrame(frame)}
+ frame(start)
+ }
+}
+</script>
+
+<script>
+const tractor={tank:0,levels:[342,218],loss:[false,false],qty:40,axis:0,loads:[64,82,62,62,62],limits:[80,100,90,90,90],cam:0,incident:false,doors:[false,false],stamp:'09:42',away:false,distance:0,trip:0}
+function tractorLog(msg){events.unshift(time()+' · Тягач · '+msg)}
+function handleTractorAction(k,j){
+ const m=tractor,t=m.tank
+ let msg=''
+ if(k==='tank')m.tank=j
+ if(k==='fuel'){
+ const d=m.qty*j
+ if(m.levels[t]+d<0||m.levels[t]+d>400)return
+ m.levels[t]+=d;m.loss[t]=d<0;(m.last??=[])[t]=(d<0?'Слив ':'Заправка ')+Math.abs(d)+' л';msg='Бак '+(t+1)+(d<0?' · слив ':' · заправка ')+Math.abs(d)+' л'
+ }
+ if(k==='ax')m.axis=j
+ if(k==='add'){
+ const axis=m.axis,next=m.loads[axis]+j*10
+ if(next<10||next>150)return
+ const above=m.loads[axis]>m.limits[axis]
+ m.loads[axis]=next
+ msg='Ось '+(axis+1)+' · '+decimal(next/10)+' т'+(next>m.limits[axis]?' · перегруз '+decimal((next-m.limits[axis])/10)+' т':above?' · перегруз устранён':'')
+ }
+ if(k==='cam')m.cam=j
+ if(k==='event'){m.incident=!m.incident;if(m.incident)m.capture=clockFeed();msg=m.incident?'Резкое торможение · 64 → 18 км/ч':'Поездка продолжена'}
+ if(k==='door'){m.doors[j]=!m.doors[j];m.stamp=time();msg=(j?'Правая':'Левая')+' створка '+(m.doors[j]?'открыта':'закрыта')}
+ if(k==='shut'){m.doors=[false,false];m.stamp=time();msg='Обе створки закрыты'}
+ if(k==='trip'){drive();return}
+ if(msg)tractorLog(msg)
+ paint3(k==='fuel'?msg:'')
+ fitPanels()
+}
+function decimal(n){return Number(n.toFixed(1)).toLocaleString('ru-RU')}
+function qOutside(f){return document.getElementById('haulPath')?.getPointAtLength(document.getElementById('haulPath').getTotalLength()*f).x>264||(!document.getElementById('haulPath')&&f>.74)}
+function drive(){
+ const m=tractor
+ if(m.trip)return
+ const start=performance.now(),from=m.distance,track=document.getElementById('haulPath').cloneNode(true)
+ function tick(now){
+ const f=instant?1:Math.min(1,(now-start)/4300)
+ m.distance=from+(1-2*from)*f
+ const out=qOutside(m.distance)
+ if(m.away!==out){m.away=out;tractorLog(out?'Груз покинул геозону':'Груз вернулся в геозону')}
+ m.trip=f<1?requestAnimationFrame(tick):0
+ if(current!==2)return
+ buttons3[4].classList.toggle('alert',out)
+ if(rigIndex!==4)return
+ if(!m.trip){paint3();return}
+ moveCargo()
+ }
+ m.trip=requestAnimationFrame(tick)
+ paint3()
+}
+function moveCargo(){
+ const p=document.getElementById('haulPath')
+ if(!p)return
+ const m=tractor,q=p.getPointAtLength(p.getTotalLength()*m.distance)
+ document.getElementById('cargo').setAttribute('transform','translate('+q.x+' '+q.y+')')
+ const s=summary.querySelector('.value')
+ s.textContent=m.away?'Вне геозоны':'В геозоне';s.classList.toggle('danger',m.away)
+ document.getElementById('coords3').textContent=(43.2389+m.distance*.0252).toFixed(4).replace('.',',')+'° · '+(76.8897+m.distance*.1524).toFixed(4).replace('.',',')+'°'
+ document.getElementById('dist3').textContent=decimal(12.7*m.distance)+' км'
+}
+function semiPanel(n,box,foot){
+ const m=tractor,blue='#75acff',red='#ff818c',dim='#435875'
+ let g='',rows='',a='',v='',caption='',warn=false
+ const path=(d,c=blue,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linejoin="round"/>`
+ const text=(x,y,s,c='#c0d0e5',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="Exo" font-size="${size}">${s}</text>`
+ const hit=(k,j,x,y,w,h,body,name)=>`<g role="button" aria-label="${name}" tabindex="0" onclick="window.handleTractorAction('${k}',${j})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}">${body}<rect class="touch" x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="transparent"/></g>`
+ const button=(title,k,j,cls='',attrs='')=>`<button class="${cls}" ${attrs} onclick="window.handleTractorAction('${k}',${j})">${title}</button>`
+ if(n===0){
+ const t=m.tank,l=m.levels[t];v=l+' л';caption='Остаток в баке № '+(t+1);warn=m.loss[t]
+ m.levels.forEach((vol,j)=>{
+ const x=10+j*196,c=m.loss[j]?red:j===t?blue:dim
+ g+=hit('tank',j,x-4,2,192,145,`<rect x="${x}" y="22" width="184" height="87" rx="15" stroke="${c}" stroke-width="2" fill="#101723"/><rect x="${x+12}" y="${99-vol*.168}" width="160" height="${vol*.168}" rx="5" fill="${c}" opacity=".57"/>`+path('M'+(x+26)+' 21v-9h30v9',c,3)+text(x+92,73,vol+' л','white',20)+text(x+92,136,'Бак '+(j+1)+' · '+Math.round(vol/4)+' %',c===dim?'#9eacbf':c),'Бак '+(j+1))
+ })
+ rows=row('В двух баках',(m.levels[0]+m.levels[1])+' из 800 л')+row('Последняя операция',m.last?.[t]||'—')
+ a=`<label>Объём операции<output>${m.qty} л</output><input type="range" min="2" max="100" step="2" value="${m.qty}" oninput="tractor.qty=+this.value;this.previousElementSibling.textContent=this.value+' л';document.getElementById('pour').disabled=tractor.qty+${l}>400;document.getElementById('drain').disabled=tractor.qty>${l}"></label>`+button('Заправить','fuel',1,'primary','id="pour" '+(l+m.qty>400?'disabled':''))+button('Слив','fuel',-1,'','id="drain" '+(l<m.qty?'disabled':''))
+ }else if(n===1){
+ warn=m.incident
+ g=viewFeed(m)
+ rows=row('Камера',m.cam?'Кабина водителя':'Дорога')+row('Событие',warn?'<span class="danger">Резкое торможение</span>':'Нет нарушений')
+ a=button('Дорога','cam',0,'lens','aria-pressed="'+(!m.cam)+'"')+button('Кабина','cam',1,'lens','aria-pressed="'+!!m.cam+'"')+button(warn?'Вернуться к поездке':'Резкое торможение','event',0,warn?'brake active':'brake primary')
+ }else if(n===2){
+ const loads=m.loads.map(x=>x/10),limits=m.limits.map(x=>x/10),j=m.axis
+ warn=loads[j]>limits[j];caption='Ось '+(j+1)+' · '+(j<2?'тягач':'прицеп');v=decimal(loads[j])+' т'
+ loads.forEach((x,k)=>{
+ const cx=44+78*k,y=116-6*x,c=x>limits[k]?red:k===j?blue:dim
+ g+=hit('ax',k,cx-35,2,70,146,`<rect x="${cx-23}" y="${y}" width="46" height="${116-y}" rx="3" fill="${c}"/>`+text(cx,17,decimal(x)+' т',k===j?'#fff':x>limits[k]?red:'#c0d0e5')+text(cx,138,'Ось '+(k+1),k===j?blue:'#b3c5df',14)+path('M'+(cx-26)+' '+(116-6*limits[k])+'h52','#c3d6ed',1.5)+path('M'+(cx-20)+' 146h40',k===j?blue:'transparent',2),'Ось '+(k+1)+', нагрузка '+decimal(x)+' т')
+ })
+ rows=row('Масса автопоезда',decimal(m.loads.reduce((a,b)=>a+b,0)/10)+' т')+row('Предел оси № '+(j+1),limits[j]+' т')+row(warn?'Перегруз':'Запас по оси',decimal(Math.abs(limits[j]-loads[j]))+' т')
+ a=button('Добавить 1 т','add',1,'primary',m.loads[j]>140?'disabled':'')+button('Снять 1 т','add',-1,'',m.loads[j]<20?'disabled':'')
+ }else if(n===3){
+ warn=m.doors.some(Boolean);v=m.doors.every(Boolean)?'Обе открыты':warn?(m.doors[0]?'Открыта левая':'Открыта правая'):'Обе закрыты'
+ g=path('M113 126V12H287V126ZM98 132H302M126 136V145H159V136M241 136V145H274V136',dim,4)
+ ;[0,1].forEach(j=>{const x=j?286:114,d=(j?-1:1)*(m.doors[j]?-68:85)
+ g+=hit('door',j,j?202:39,12,159,115,path('M'+x+' 16h'+d+'v105h'+(-d)+'Z M'+(x+d*.75)+' 23v91',m.doors[j]?red:blue,3),j?'Правая створка':'Левая створка')})
+ rows=row('Левая створка',m.doors[0]?'Открыта':'Закрыта')+row('Правая створка',m.doors[1]?'Открыта':'Закрыта')+row('Последнее событие',m.stamp)
+ a=['Левая','Правая'].map((name,k)=>button(name,'door',k,'leaf','aria-pressed="'+m.doors[k]+'"')).join('')+button('Закрыть обе','shut',0,'',warn?'':'disabled')
+ }else{
+ warn=m.away;v=warn?'Вне геозоны':'В геозоне'
+ g='<defs><pattern id="grid3" width="36" height="25" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><rect width="36" height="25" fill="#0e1929" stroke="#22344b" stroke-width="2"/></pattern></defs><rect width="400" height="150" rx="8" fill="url(#grid3)"/><rect x="19" y="13" width="245" height="124" fill="#3576fa20" stroke="#619cff" stroke-dasharray="6 5"/><path id="haulPath" d="M41 113L133 82 125 52 207 25 230 96 365 51" fill="none" stroke="#76afff" stroke-width="3"/><g id="cargo"><circle r="15" fill="#5696ff66"/><circle r="6" fill="#7fb2ff" stroke="white"/></g>'
+ rows=row('Координаты','<span id="coords3"></span>')+row('От склада','<span id="dist3"></span>')
+ a=button(m.trip?'Груз в пути':m.distance?'Вернуть на склад':'Начать перевозку','trip',0,'primary',m.trip?'disabled':'')
+ }
+ drawPanel(box,'<div class="row head"><span>'+num(n+1)+' / 05</span><button aria-label="Закрыть" class=round onclick="showMenu()">×</button></div><h2>'+rigs[2][n]+'</h2><div class="value '+(warn?'danger':'')+'">'+(caption?'<div class=label>'+caption+'</div>':'')+v+'</div>'+(n===1?g:svg(g,'0 0 400 150'))+rows+'<div class=control>'+a+'</div>')
+ if(n===4)moveCargo()
+ foot.lastElementChild.textContent=rigs[2][(n+1)%5]+' →'
+}
+</script>
+
+<script>
+const frames=['media/1a3aff0cc8e237b3.webp','media/f720b56ba8d56014.webp','media/1b30be715a11f3a3.webp','media/99c8d04c8ba456c8.webp']
+const clockFeed=()=>new Date().toLocaleTimeString('ru-RU',{hour12:false})
+function viewFeed(m){
+const index=m.cam?0:1
+return `<div class="camera"><img alt="${m.cam?'Водитель за рулём тягача':'Дорога перед тягачом'}" src="${frames[index+(m.incident?2:0)]}"><div class="osd"><span>CAM 0${m.cam+1}</span><span id="feedClock">${m.incident?m.capture:clockFeed()}</span></div><div class="osd rec"><span>${m.incident?'СОБЫТИЕ':'<i></i>REC'}</span><span>${m.incident?'18':'64'} км/ч</span></div></div>`
+}
+setInterval(()=>{let target=document.querySelector('#feedClock');if(target&&!tractor.incident)target.textContent=clockFeed()},1000)
+</script>
+
+<script>
+const quarryFrames=['media/19479b3eb4baa428.webp','media/9cc86e8b36390980.webp']
+const dumpViews=['Спереди','Слева','Справа','Сзади','Кабина']
+Object.assign(tip,{angle:0,qty:30,tyre:0,press:[82,82,82,82,85,85,85,85],ax:0,load:[64,66,80,80],limit:[80,80,100,100],cam:3,obstacle:false,fatigue:false,distraction:false,sound:false})
+function dumpAlert(){return tip.obstacle||tip.fatigue||tip.distraction}
+function dumpLog(s){events.unshift(time()+' · Самосвал · '+s)}
+function setBed(v,done=false){
+ const t=tip;t.angle=+v;t.lift=t.angle>0
+ if(done){t.stamp=time();dumpLog('Наклон кузова · '+v+'°');tipRender();return}
+ document.querySelector('.dplus .value').textContent=v+'°'
+ document.querySelector('#tilt').setAttribute('transform','rotate('+v+' 338 92)')
+ document.querySelector('#ram').setAttribute('transform','rotate('+v+' 338 92)')
+ document.querySelector('#position').textContent=v==0?'Опущен':v==42?'Поднят':'Промежуточное'
+}
+function dumpChange(key,k){
+ const t=tip
+ let event=''
+ if(key==='bed'){setBed(k,true);return}
+ if(key==='fuel'){
+ const d=t.qty*k
+ if(t.litres+d>350||t.litres+d<0)return
+ t.litres+=d;t.volume=d;event=(k<0?'Слив ':'Заправка ')+t.qty+' л'
+ }
+ if(key==='tyre')t.tyre=k
+ if(key==='pressure'){
+ const low=t.press[t.tyre]<70;t.press[t.tyre]=low?(t.tyre<4?82:85):56
+ event='Ось '+(1+(t.tyre>>1))+(t.tyre%2?' справа':' слева')+' · '+decimal(t.press[t.tyre]/10)+' бар'
+ }
+ if(key==='axis')t.ax=k
+ if(key==='cargo'){
+ const v=t.load[t.ax]+k*10
+ if(t.angle||v<[34,36,17,17][t.ax]||v>140)return
+ t.load[t.ax]=v
+ event='Ось '+(t.ax+1)+' · '+decimal(v/10)+' т'+(v>t.limit[t.ax]?' · перегруз':'')
+ }
+ if(key==='belt'||key==='light'){t[key]=!t[key];event=key==='belt'?(t.belt?'Ремень пристёгнут':'Ремень отстёгнут'):(t.light?'Фары включены':'Фары выключены')}
+ if(key==='cam')t.cam=k
+ if(key==='alert'){
+ t.obstacle=false;t.fatigue=false;t.distraction=false
+ if(k===1){t.cam=3;t.obstacle=true}
+ if(k===2){t.cam=4;t.fatigue=true}
+ if(k===3){t.cam=4;t.distraction=true}
+ event=['Тревога снята','Препятствие позади','Усталость водителя','Водитель отвлёкся'][k]
+ if(k&&t.sound)chime()
+ }
+ if(key==='sound'){t.sound=!t.sound;if(t.sound)chime();event=t.sound?'Звуковые предупреждения включены':'Звуковые предупреждения отключены'}
+ if(event)dumpLog(event)
+ tipRender();fitPanels()
+}
+function dumpPanel(n,box,foot){
+ const t=tip,blue='#77b0ff',red='#ff808c',grey='#425571'
+ let v='',caption='',g='',rows='',a='',bad=false,custom=''
+ const path=(d,c=blue,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" fill="none"/>`
+ const txt=(x,y,s,c='white',size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="Exo" font-size="${size}">${s}</text>`
+ const pick=(key,k,label,body)=>`<g class="choice" role="button" aria-label="${label}" tabindex="0" onclick="dumpChange('${key}',${k})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();dumpChange('${key}',${k})}">${body}</g>`
+ const b=(title,key,k=0,cls='',attrs='')=>`<button class="${cls}" ${attrs} onclick="dumpChange('${key}',${k})">${title}</button>`
+ const toggle=(title,key,k,on)=>b(title,key,k,'','aria-pressed="'+on+'"')
+ if(n===0){
+ v=t.angle+'°'
+ g=path('M28 134H375M58 107V74L82 45H148V108ZM67 76L87 53H128V76ZM147 102H348',grey,3)+[93,150,259,314].map(x=>`<circle cx="${x}" cy="116" r="15" fill="#121e31" stroke="#7993b9" stroke-width="2"/><circle cx="${x}" cy="116" r="5" fill="#7993b9"/>`).join('')+`<g id="ram" transform="rotate(${t.angle} 338 92)">${path('M244 92H336',grey,4)}</g><g id="tilt" transform="rotate(${t.angle} 338 92)">${path('M181 92L163 52H354L338 92ZM214 52L224 92M261 52L268 92M310 52L308 92',blue,3)}</g>`
+ rows=row('Положение','<span id="position">'+(t.angle===0?'Опущен':t.angle===42?'Поднят':'Промежуточное')+'</span>')+row('Последнее изменение',t.stamp||'—')
+ a=`<label class="amount">0°<input aria-label="Наклон кузова" type="range" min="0" max="42" value="${t.angle}" oninput="setBed(this.value)" onchange="setBed(this.value,true)">42°</label>`+b('Поднять','bed',42,'primary',t.angle===42?'disabled':'')+b('Опустить','bed',0,'',t.angle===0?'disabled':'')
+ }else if(n===1){
+ v=t.litres+' л';bad=t.volume<0
+ const prev=t.litres-t.volume
+ g=trend([prev,prev,prev,prev,t.litres,t.litres],350,bad?red:blue)
+ rows=row('Бак 350 л',Math.round(t.litres/3.5)+' %')+row('Последняя операция',t.volume?(bad?'Слив ':'Заправка ')+Math.abs(t.volume)+' л':'—')
+ a=`<label class="amount">Объём<input type="range" aria-label="Объём операции" min="1" max="150" value="${t.qty}" oninput="tip.qty=+this.value;this.nextElementSibling.textContent=this.value+' л';document.querySelector('#topup').disabled=tip.litres+tip.qty>350;document.querySelector('#removeFuel').disabled=tip.qty>tip.litres"><output>${t.qty} л</output></label>`+b('Заправить','fuel',1,'primary','id="topup" '+(t.litres+t.qty>350?'disabled':''))+b('Слив','fuel',-1,'','id="removeFuel" '+(t.qty>t.litres?'disabled':''))
+ }else if(n===2){
+ const j=t.tyre;v=decimal(t.press[j]/10)+' бар';bad=t.press[j]<70
+ caption='Ось '+(1+(j>>1))+(j%2?' · справа':' · слева')
+ g=path('M60 66H341V84H60ZM42 43V107H118V43ZM163 75H361',grey)
+ t.press.forEach((p,k)=>{const x=[79,151,257,327][k>>1],y=k%2?109:41,c=p<70?red:k===j?blue:grey
+ g+=pick('tyre',k,'Ось '+(1+(k>>1))+(k%2?' справа':' слева'),`<rect x="${x-32}" y="${y-29}" width="64" height="58" fill="transparent"/><rect class="surface" x="${x-24}" y="${y-12}" width="48" height="24" rx="6" stroke="${c}" stroke-width="2" fill="${j===k?'#234984':'#101b2c'}"/>`+txt(x,y+5,decimal(p/10),p<70?red:'white'))})
+ rows=row('Давление',bad?'Падение давления':'В норме')+row('Отклонение',bad?(j<4?'−2,6 бар':'−2,9 бар'):'0 бар')
+ a=b(bad?'Восстановить давление':'Снизить давление','pressure',0,'primary')
+ }else if(n===3){
+ const j=t.ax,total=t.load.reduce((x,y)=>x+y,0);caption='Ось '+(j+1)+' · предел '+t.limit[j]/10+' т';bad=t.load[j]>t.limit[j];v=decimal(t.load[j]/10)+' т'
+ t.load.forEach((p,k)=>{const x=50+100*k,c=p>t.limit[k]?red:j===k?blue:grey
+ g+=pick('axis',k,'Ось '+(k+1),`<rect class="surface" x="${x-41}" y="2" width="82" height="145" rx="5" fill="transparent"/><rect x="${x-28}" y="${116-p*.62}" width="56" height="${p*.62}" rx="4" fill="${c}"/>`+txt(x,18,decimal(p/10)+' т')+path('M'+(x-32)+' '+(116-t.limit[k]*.62)+'h64','#c4d8ec',1.5)+txt(x,139,'Ось '+(k+1),j===k?blue:'white'))})
+ rows=row('Масса груза / с машиной',decimal((total-104)/10)+' / '+decimal(total/10)+' т')+row(bad?'Перегруз':'Запас по оси',decimal(Math.abs(t.load[j]-t.limit[j])/10)+' т')
+ a=t.angle?btn('Сначала опустите кузов →','tipSelect(0)'):b('Добавить 1 т','cargo',1,'primary',t.load[j]>130?'disabled':'')+b('Снять 1 т','cargo',-1,'',t.load[j]-10<[34,36,17,17][j]?'disabled':'')
+ }else if(n===4){
+ v=t.belt?'Пристёгнут':'Не пристёгнут';bad=!t.belt;caption='Ремень водителя'
+ g=pick('belt',0,'Ремень','<rect class="surface" x="30" y="6" width="153" height="136" rx="12" fill="#101825"/><circle cx="106" cy="45" r="17" stroke="#a8bdd9" fill="none" stroke-width="3"/>'+path('M71 119V90Q71 68 106 68T141 90V119M79 115H133',grey,4)+path(t.belt?'M63 56L148 119':'M63 56L77 68',bad?red:blue,6))+pick('light',0,'Фары','<rect class="surface" x="214" y="6" width="153" height="136" rx="12" fill="#101825"/>'+path('M300 45Q362 75 300 105H283V45Z',t.light?blue:grey,4)+[52,67,82,97].map(y=>path('M235 '+(y+8)+'L274 '+y,t.light?blue:grey,3)).join(''))
+ rows=row('Ближний свет',t.light?'Включён':'Выключен')
+ a=b(t.belt?'Отстегнуть ремень':'Пристегнуться','belt',0,bad?'bad':'primary')+toggle(t.light?'Выключить фары':'Включить фары','light',0,t.light)
+ }else{
+ const source=t.cam<3?1:0,part=t.cam<3?t.cam:t.cam===3?+t.obstacle:t.fatigue?3:2
+ bad=dumpAlert()
+ custom='<div class="views">'+dumpViews.map((x,j)=>toggle(x,'cam',j,j===t.cam)).join('')+'</div>'+ `<div class="camera"><img style="left:${part%2?-101.5:-.5}%;top:${part>1?-101.5:-.5}%" alt="${dumpViews[t.cam]}" src="${quarryFrames[source]}"><div class="osd"><span>CAM 0${t.cam+1}</span><span id="dumpTime">${clockFeed()}</span></div><div class="osd rec"><span><i></i>REC</span></div></div>`
+ rows=row('Обстановка',t.obstacle?'Препятствие позади':'Путь свободен').replace('row line',t.obstacle?'row line statusBad':'row line')+row('Водитель',t.fatigue?'Усталость':t.distraction?'Отвлечение':'Внимателен').replace('row line',t.fatigue||t.distraction?'row line statusBad':'row line')
+ a=b(['Препятствие','Отвлечение','Усталость','Снять тревогу'][t.obstacle?1:t.distraction?2:t.fatigue?3:0],'alert',t.obstacle?3:t.distraction?2:t.fatigue?0:1,'primary')+toggle(t.sound?'Звук включён':'Включить звук','sound',0,t.sound)
+ }
+ drawPanel(box,'<div class="row head"><span>'+num(n+1)+' / 06</span><button aria-label="Закрыть" class=round onclick="showMenu()">×</button></div><h2>'+tipNames[n]+'</h2>'+(custom||'<div class="value '+(bad?'danger':'')+'">'+(caption?'<div class=label>'+caption+'</div>':'')+v+'</div>'+svg(g,n===0?'0 -63 400 210':'0 0 400 150'))+rows+'<div class=control>'+a+'</div>')
+ foot.lastElementChild.textContent=tipNames[(n+1)%6]+' →'
+}
+setInterval(()=>{const e=document.getElementById('dumpTime');if(e)e.textContent=clockFeed()},1000)
+</script>
+</html>
+
+<script>
+function openDeltaCatalog(){if(parent!==window)parent.postMessage({type:'delta-open-catalog-from-hero'},location.origin);}
+(function(){
+ if(parent===window)return;
+ function forward(dy){if(dy&&Number.isFinite(dy))parent.postMessage({type:'delta-hero-scroll',dy},location.origin);}
+ function localScroll(e){return document.querySelector('dialog[open]') || e.target.closest?.('.fleet')&&Math.abs(e.deltaX)>Math.abs(e.deltaY);}
+ addEventListener('wheel',e=>{
+   if(e.ctrlKey||localScroll(e))return;
+   e.preventDefault();forward(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1));
+ },{passive:false});
+ let touch=null;
+ addEventListener('touchstart',e=>{touch=!localScroll(e)&&e.touches.length===1?e.touches[0]:null;},{passive:true});
+ addEventListener('touchmove',e=>{
+   if(!touch||e.touches.length!==1)return;
+   const t=e.touches[0],dy=touch.clientY-t.clientY,dx=t.clientX-touch.clientX;
+   touch=t;if(Math.abs(dx)>=Math.abs(dy))return;
+   if(e.cancelable)e.preventDefault();forward(dy);
+ },{passive:false});
+ addEventListener('keydown',e=>{
+   if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;
+   const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];
+   if(dy){e.preventDefault();forward(dy);}
+ });
+})();
+</script>
