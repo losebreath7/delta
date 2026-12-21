@@ -12,6 +12,8 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
  const stick=document.querySelector('.home-service-new-truck-stick');
  const [cab,container]=stick.querySelectorAll('.home-service-new-truck-inner');
  const roadExit=document.querySelector('.home-service-road-bot');
+ const roadWorld=document.querySelector('.home-service-road-main');
+ let activePose=null;
  const truck=document.querySelector('.home-service-truck');
  const clamp=x=>Math.max(0,Math.min(1,x));
  const at=(p,a,b)=>clamp((p-a)/(b-a));
@@ -34,23 +36,25 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   seek(angle,.988);
   const a=truck.querySelector('.home-service-truck-sq').getBoundingClientRect();
   truck.style.setProperty('--source-truck-x',old);
-  return {x:a.x+a.width/2,y:a.y+a.height/2,w:innerWidth,h:innerHeight};
+  return {x:a.x+a.width/2,y:a.y+a.height/2,w:innerWidth,h:innerHeight,length:a.width};
  }
  function steerWithTravel(){
-  for(const [piece,skin] of skins){
+  return skins.map(([piece,skin])=>{
    const matrix=new DOMMatrix(getComputedStyle(piece).transform);
    const yaw=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
    // The author originally drove the other way around this bend. Reverse
    // just the hinge angles so the cab leads into the left turn, not outward.
    skin.style.rotate=`${-2*yaw}deg`;
    skin.dataset.steering=(-yaw).toFixed(2);
-  }
+   return -yaw*Math.PI/180;
+  });
  }
  function flipJunction(phase){
   html.classList.remove('source-junction');
   scene.style.removeProperty('--junction-pivot');
   stick.style.removeProperty('--truck-pivot');
   scene.style.removeProperty('--junction-scale');
+  roadWorld.style.removeProperty('translate');
   stick.style.removeProperty('--junction-stick-x');
   const rawRoad=roadExit.getBoundingClientRect();
   const box=stick.getBoundingClientRect(),a=cab.getBoundingClientRect(),b=container.getBoundingClientRect(),base=scene.getBoundingClientRect();
@@ -68,7 +72,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   const initialScale=entry?Math.min(1.45,Math.max(.5,entry.width/Math.max(1,rawRoad.width))):1;
   const scale=mix(initialScale,1,widening);
   const goalX=mix(entryX,Math.max(entryX,flatAnchor.x),lead);
-  const goalY=mix(entryY+(entry?.width??0)*.035,flatAnchor.y,move)+innerHeight*.10*Math.sin(Math.PI*move);
+  const goalY=mix(entryY,flatAnchor.y,move)+innerHeight*.10*Math.sin(Math.PI*move);
   const rawRoadX=rawRoad.left+rawRoad.width/2;
   const pivotX=mix(((entry?.center??innerWidth*.5)+scale*rawRoadX)/(1+scale),(goalX+scale*x)/(1+scale),widening);
   const pivotY=(goalY+scale*y)/(1+scale);
@@ -79,11 +83,21 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   stick.style.setProperty('--junction-stick-x',`${(currentTruckX-goalX)/scale}px`);
   stick.style.setProperty('--truck-pivot',`${x-box.x}px ${y-box.y}px`);
   html.classList.add('source-junction');
-  steerWithTravel();
+  const [cabYaw,trailerYaw]=steerWithTravel();
+  const headingMatrix=new DOMMatrix(getComputedStyle(cab.closest('.home-service-new-truck-rot')).transform);
+  const heading=mix(Math.PI/2,Math.atan2(headingMatrix.b,headingMatrix.a),smooth(at(phase,.155,.19)));
+  // Move the entire road world by the same camera displacement as the
+  // landscape cutout; its bend starts below the viewport, not frozen under it.
+  roadWorld.style.translate=entry?`0 ${-entry.lift/scale}px`:'none';
+  const baseLength=entry?.length??rawRoad.width*1.13;
+  const length=mix(baseLength,flatAnchor.length,smooth(at(phase,.12,.435)));
+  activePose={x:goalX,y:goalY,length,heading,cabYaw,trailerYaw};
  }
  function play(p){
   if(Math.abs(p-previous)<.00001)return;
   previous=p;
+  activePose=null;
+  roadWorld.style.removeProperty('translate');
   const turn=p<.435,perspective=p>=.505&&p<.65,straight=!turn&&!perspective&&p<.505;
   const mode=turn||straight?'junction':perspective?'perspective':p<.885?'benefits':'exit';
   if(mode!==previousMode){
@@ -124,10 +138,12 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   html.dataset.sourceTime=String(y);
  }
  play.setEntryLayout=layout=>{entry=layout};
+ play.truckPose=()=>activePose;
  play.entryRoad=()=>{
   if(!narrow||!html.classList.contains('source-junction'))return null;
   const r=roadExit.getBoundingClientRect();
-  return r.top<=0&&r.bottom>0?{left:r.left,width:r.width,bottom:r.bottom,viewport:innerWidth,match:entryMatch}:null;
+  return {left:r.left,width:r.width,top:r.top,bottom:r.bottom,viewport:innerWidth,match:entryMatch};
+
  };
  return play;
 }

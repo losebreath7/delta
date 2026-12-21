@@ -68,3 +68,6 @@ html,.body-inner{scrollbar-width:none}
  background:linear-gradient(90deg,transparent 1%,#59696e 1% 1.65%,transparent 1.65% 6.5%,#59625f 6.5% 7.3%,transparent 7.3% 92.7%,#59625f 92.7% 93.5%,transparent 93.5% 98.35%,#59696e 98.35% 99%,transparent 99%),
  repeating-linear-gradient(0deg,#121618 0 53%,#858e87 53% 86%,#121618 86% 100%) center/1% 19.2rem repeat-y,#131719;
 }
+
+.source-single-truck .home-service-new-truck-stick{opacity:0!important}
+.source-single-truck.source-junction .home-service-road-bot{height:310vh}

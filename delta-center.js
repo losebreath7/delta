@@ -1,4 +1,4 @@
-import {continuousTruck} from './delta-continuous-truck.js?v=20';
+import {continuousTruck} from './delta-continuous-truck.js?v=20.4';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
@@ -25,10 +25,12 @@ if(section){
   nativeOutro.hidden=false;
   const url=new URL(nativeOutro.dataset.src,location.href);
   if(stage.clientWidth<768)url.searchParams.set('narrow','1');
+  url.searchParams.set('singletruck','1');
   nativeOutro.src=url.href;
  }
  const matte=stage.querySelector('.delta-native-matte');
  const roadExtension=matte.querySelector('.delta-native-road-extension');
+ const bottomExtension=matte.querySelector('.delta-native-road-extension--bottom');
  let outroArt=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
@@ -59,6 +61,7 @@ if(section){
   const distance=span01(progress,split,1)*1797;
   if(p>0&&outroArt)docRoot.classList.add('delta-road-live');
   const cover=nativeReady?ramp(p,.008,.113):0;
+  let truckPose=null;
   if(nativeReady){
    sizeNative();
    // Stack the next scene below the opaque industry image. The latter
@@ -74,26 +77,42 @@ if(section){
     const ppm=Math.min(w*(w<h?.28:.17),h*.255)/16*.79;
     // Feed the exact upstream projection, in the source renderer's pixels.
     // The white scene starts with the same road width, axis and truck anchor.
+    const roadWidth=16*ppm;
+    stage.style.setProperty('--delta-entry-left',`${(w-roadWidth)/2}px`);
+    stage.style.setProperty('--delta-entry-right',`${(w+roadWidth)/2}px`);
     play.setEntryLayout({
      center:w*.5/frameScale,width:16*ppm/frameScale,
      x:(w*.5-3.65*ppm)/frameScale,y:(h*.5+6*ppm-frameTop)/frameScale,
+     length:17.2*ppm/.952/frameScale,lift:(1-cover)*h/frameScale,
     });
     play(p);
+    const pose=play.truckPose?.();
+    if(pose)truckPose={...pose,x:pose.x*frameScale,y:frameTop+pose.y*frameScale,length:pose.length*frameScale};
+
    }
    const edge=p>0&&stage.clientWidth<768?play?.entryRoad():null;
-   roadExtension.hidden=!edge;
+   roadExtension.hidden=!(edge&&edge.top<=0&&edge.bottom>0);
+   bottomExtension.hidden=true;
    if(edge){
     const scale=stage.clientWidth/edge.viewport,top=parseFloat(nativeOutro.style.top);
-    roadExtension.style.left=`${edge.left*scale}px`;
-    roadExtension.style.width=`${edge.width*scale}px`;
+    const frameHeight=nativeOutro.contentWindow.innerHeight,frameEnd=top+frameHeight*scale;
+    const sourceCrossesBottom=edge.top<frameHeight&&edge.bottom>=frameHeight;
+    if(sourceCrossesBottom&&p<.113){
+     bottomExtension.hidden=false;
+     bottomExtension.style.top=`${frameEnd-1}px`;
+     bottomExtension.style.height=`${stage.clientHeight-frameEnd+1}px`;
+    }
+    for(const extension of [roadExtension,bottomExtension]){
+     extension.style.left=`${edge.left*scale}px`;
+     extension.style.width=`${edge.width*scale}px`;
+     extension.style.backgroundPosition=`50% ${top+edge.bottom*scale}px`;
+     extension.style.setProperty('--entry-stripe',String(edge.match));
+    }
     roadExtension.style.height=`${top+1}px`;
-    roadExtension.style.backgroundPosition=`50% ${top+edge.bottom*scale}px`;
-    roadExtension.style.setProperty('--entry-stripe',String(edge.match));
    }
   }
-  unified.paint(distance);
-  stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>=.113?'0':'1');
-
+  unified.paint(distance,truckPose);
+  stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>0&&!truckPose?'0':'1');
  }
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;

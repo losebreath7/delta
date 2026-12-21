@@ -11,6 +11,7 @@ const flags=new URLSearchParams(location.search);
 const reordered=flags.has('reordered');
 let framesReady=Promise.resolve(),sequence;
 if(reordered)document.documentElement.classList.add('source-reordered');
+if(reordered&&flags.has('singletruck'))document.documentElement.classList.add('source-single-truck');
 if(reordered&&flags.has('narrow'))document.documentElement.classList.add('source-narrow');
 service.el=document.querySelector(desktop?'.home-service-wrap':'.home-service-mb');
 gsap.set('.home-service-stick.second-screen',{top:0});
@@ -51,7 +52,7 @@ window.deltaSource={
 };
 await framesReady;
 if(desktop&&reordered){
- const {bindSourceOutro}=await import('./delta-source-outro.js?v=20.3');
+ const {bindSourceOutro}=await import('./delta-source-outro.js?v=20.4');
  sequence._st?.disable(false);
  // The source junction already wears the white DELTA roof mark. Keep
  // that same decal on the nearly overhead frames until the roof tilts away.

@@ -22,3 +22,9 @@
 .delta-center-stage.is-source-joining .delta-route-caption{transform:translateY(var(--delta-outgoing-y,0px))}
 
 .delta-native-road-extension::after{content:"";position:absolute;inset:0;opacity:var(--entry-stripe,0);background:repeating-linear-gradient(0deg,#121618 0 24px,#858e87 24px 36px,#121618 36px 42px) center/2% 100% no-repeat,#131719}
+
+/* Only the landscape moves out. Its old road is cut out of that layer:
+   the original junction underneath supplies one uninterrupted road. */
+.delta-center-stage.is-source-joining .delta-center-frame{
+ mask-image:linear-gradient(to right,#000 0 var(--delta-entry-left),transparent var(--delta-entry-left) var(--delta-entry-right),#000 var(--delta-entry-right) 100%);
+}
