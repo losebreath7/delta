@@ -19,8 +19,33 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
  const mix=(a,b,t)=>a+(b-a)*t;
  const range=k=>service[k].scrollTrigger;
  const junction=range('tlRoadTransition'),angle=range('tlTruckRot'),cards=range('tlMoveTruckIn');
- let previous=-1,previousMode;
+ const skins=[cab,container].map(piece=>{
+  const skin=document.createElement('div');
+  skin.className='source-steering-art';
+  skin.append(...piece.childNodes);
+  piece.append(skin);
+  return [piece,skin];
+ });
+ let previous=-1,previousMode,flatAnchor=null;
  const seek=(r,t)=>go(mix(r.start,r.end,clamp(t)));
+ function measureFlatAnchor(){
+  const old=truck.style.getPropertyValue('--source-truck-x');
+  truck.style.setProperty('--source-truck-x','24.5vw');
+  seek(angle,.988);
+  const a=truck.querySelector('.home-service-truck-sq').getBoundingClientRect();
+  truck.style.setProperty('--source-truck-x',old);
+  return {x:a.x+a.width/2,y:a.y+a.height/2,w:innerWidth,h:innerHeight};
+ }
+ function steerWithTravel(){
+  for(const [piece,skin] of skins){
+   const matrix=new DOMMatrix(getComputedStyle(piece).transform);
+   const yaw=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
+   // The author originally drove the other way around this bend. Reverse
+   // just the hinge angles so the cab leads into the left turn, not outward.
+   skin.style.rotate=`${-2*yaw}deg`;
+   skin.dataset.steering=(-yaw).toFixed(2);
+  }
+ }
  function flipJunction(phase){
   html.classList.remove('source-junction');
   scene.style.removeProperty('--junction-pivot');
@@ -30,15 +55,20 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   // approach starts above and the outgoing lane is to the right. Counter-
   // rotate the original articulated vehicle about its center to face forward.
   const x=(a.x+a.width/2+b.x+b.width/2)/2,y=(a.y+a.height/2+b.y+b.height/2)/2;
-  const align=1-smooth(at(phase,.105,.235));
-  const targetX=innerWidth*.5-Math.min(innerWidth*(innerWidth<innerHeight?.28:.17),innerHeight*.255)/16*3.65*.79;
-  const targetY=innerHeight*.5+Math.min(innerWidth*(innerWidth<innerHeight?.28:.17),innerHeight*.255)/16*6*.79;
-  const reflectedX=innerWidth-x;
-  const tracking=Math.max(0,innerWidth*mix(.56,.64,at(phase,.343,.505))-reflectedX)*smooth(at(phase,.33,.41));
-  const shiftX=(targetX-reflectedX)*align+tracking,shiftY=(targetY-(innerHeight-y))*align;
+  const ppm=Math.min(innerWidth*(innerWidth<innerHeight?.28:.17),innerHeight*.255)/16;
+  const entryX=innerWidth*.5-ppm*3.65*.79,entryY=innerHeight*.5+ppm*6*.79;
+  const move=smooth(at(phase,.112,.435));
+  const lead=.64*smooth(at(phase,.112,.325))+.36*at(phase,.21,.435);
+  // Original scene pans left toward the junction in its forward playback.
+  // Undo the reversed pan and align the truck AND road with the next
+  // overhead frame; this prevents the right-facing truck sliding left.
+  const goalX=mix(entryX,Math.max(entryX,flatAnchor.x),lead);
+  const goalY=mix(entryY,flatAnchor.y,move)+innerHeight*.10*Math.sin(Math.PI*move);
+  const shiftX=goalX-(innerWidth-x),shiftY=goalY-(innerHeight-y);
   scene.style.setProperty('--junction-pivot',`${(innerWidth/2-base.x)+shiftX/2}px ${(innerHeight/2-base.y)+shiftY/2}px`);
   stick.style.setProperty('--truck-pivot',`${x-box.x}px ${y-box.y}px`);
   html.classList.add('source-junction');
+  steerWithTravel();
  }
  function play(p){
   if(Math.abs(p-previous)<.00001)return;
@@ -58,6 +88,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   let y=0;
   if(turn){
    html.classList.remove('source-junction');
+   flatAnchor=flatAnchor?.w===innerWidth&&flatAnchor?.h===innerHeight?flatAnchor:measureFlatAnchor();
    // The end of the source is vertical. The first interval is a straight
    // approach; the source steering happens entirely inside this range.
    const q=p<.16?mix(.999,.949,at(p,0,.16)):mix(.949,.25,at(p,.16,.435));

@@ -2,7 +2,8 @@ import {continuousTruck} from './delta-continuous-truck.js?v=20';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
- const nativeOutro=stage.querySelector('.delta-native-outro-frame');
+ const underlay=stage.querySelector('.delta-native-underlay');
+ const nativeOutro=underlay.querySelector('.delta-native-outro-frame');
  const unified=continuousTruck(stage);
  stage.addEventListener('delta-unified-ready',()=>send(true));
  let nativeReady=false,nativeStarted=false,nativeW=0,nativeH=0;
@@ -60,8 +61,11 @@ if(section){
   const cover=nativeReady?ramp(p,.008,.113):0;
   if(nativeReady){
    sizeNative();
-   nativeOutro.style.setProperty('--native-outro-opacity',String(cover));
-   matte.style.opacity=String(cover);
+   // Stack the next scene below the opaque industry image. The latter
+   // travels out through the top edge; the backgrounds are never blended.
+   underlay.hidden=p<=0;
+   stage.classList.toggle('is-source-joining',p>0);
+   stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
    const play=nativeOutro.contentWindow?.deltaSource?.play;
    if(p>0)play?.(p);
@@ -77,7 +81,7 @@ if(section){
   }
   unified.paint(distance);
   stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>=.113?'0':'1');
-  panel.style.opacity=String(1-cover);
+
  }
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
