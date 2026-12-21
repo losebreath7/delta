@@ -1,8 +1,11 @@
+import {continuousTruck} from './delta-continuous-truck.js?v=19';
 import {originalTruckTurn} from './delta-original-turn.js?v=17';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const nativeOutro=stage.querySelector('.delta-native-outro-frame');
+ const unified=continuousTruck(stage);
+ stage.addEventListener('delta-unified-ready',()=>send(true));
  let nativeReady=false,nativeStarted=false,nativeW=0,nativeH=0;
  function sizeNative(){
   const w=stage.clientWidth,h=stage.clientHeight;
@@ -59,14 +62,22 @@ if(section){
   }).catch(()=>{});
  }
  function paintOutro(progress){
-  if(nativeReady){
-   const p=span01(progress,roadEnd(),1);
-   sizeNative();
-   const show=ready&&enhanced&&stage.classList.contains('has-space-planet');
-   const alpha=show?ramp(p,.115,.18):0;
-   nativeOutro.style.setProperty('--native-outro-opacity',String(alpha));
-   if(alpha>0){docRoot.classList.add('delta-road-live');nativeOutro.contentWindow?.deltaSource?.play(p);}
-   if(alpha>=1){outroLayer.hidden=true;return;}
+  if(unified?.ready&&ready&&enhanced&&stage.classList.contains('has-space-planet')){
+   const p=span01(progress,roadEnd(),1), split=storySplit();
+   const distance=span01(progress,split,1)*1797;
+   if(p>0)docRoot.classList.add('delta-road-live');
+   if(outroLayer)outroLayer.hidden=true;
+   // Reuse the native heading and rail untouched. Timeline stays paused until
+   // the one vehicle finishes its overhead turn and its separate camera move.
+   const showNative=nativeReady?ramp(p,.632,.663):0;
+   if(nativeReady){
+    sizeNative();
+    nativeOutro.style.setProperty('--native-outro-opacity',String(showNative));
+    nativeOutro.contentWindow?.deltaSource?.playBenefits(span01(p,.638,.858));
+   }
+   unified.paint(distance,p,showNative);
+   if(p>.17)unified.prepare();
+   return;
   }
   if(!outroLayer)return;
   const p=span01(progress,roadEnd(),1);
@@ -182,7 +193,7 @@ if(section){
   if(!loaded||failed)return;
   const precision=outroArt&&current>=roadEnd()-.001?.00002:.00025;
   if(force||Math.abs(lastProgress-current)>precision||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
-   frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt},location.origin);
+   frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt,unifiedArt:unified?.ready===true},location.origin);
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
   }
  }
@@ -199,7 +210,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  if(current>roadEnd()-.18){loadNative();if(!nativeReady)sourceTurn?.prepare();}
+  if(current>roadEnd()-.18){loadNative();unified?.prepare();if(!unified?.ready&&!nativeReady)sourceTurn?.prepare();}
   paintOutro(progress);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
@@ -217,7 +228,7 @@ if(section){
   addEventListener('message',e=>{
    if(e.source===nativeOutro?.contentWindow&&e.origin===location.origin&&e.data?.type==='delta-native-benefits-ready'){
     nativeReady=true;
-    nativeOutro.contentWindow?.deltaSource?.play(.125);
+    nativeOutro.contentWindow?.deltaSource?.playBenefits(0);
     send(true);
     return;
    }
@@ -238,7 +249,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=18',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=19',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

@@ -27,3 +27,7 @@ html,.body-inner{scrollbar-width:none}
  .home-service-item-desc,.home-service-item-title{width:100%;max-width:none}
  .home-service-item-desc .txt{width:auto;max-width:26ch}
 }
+
+.source-copy-only .home-service-truck,.source-copy-only .home-service-speed,.source-copy-only .home-service-new-truck-wrap{visibility:hidden!important}
+
+.source-copy-only .home-service-truck{opacity:0!important}

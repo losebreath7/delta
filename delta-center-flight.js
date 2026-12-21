@@ -613,7 +613,8 @@
  const exitOrigin={value:new T.Vector3()},exitRight={value:new T.Vector3()},
   exitUp={value:new T.Vector3()},exitForward={value:new T.Vector3()};
  const exitFov=42,exitTan=Math.tan(exitFov*Math.PI/360);
- let exitRig,outroArt=false;
+ let exitRig,outroArt=false,unifiedArt=false;
+ const externalTruck={value:0};
  function makeExitRig(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(exitFov,1,.08,1200);
   const matched=outroArt;
@@ -792,7 +793,7 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
+  uniform float externalTruck,bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
   uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld;
   uniform vec3 truckPath,exitOrigin,exitRight,exitForward,exitUp;
    uniform sampler2D exitPass;
@@ -918,7 +919,7 @@
      dst=mix(dst,air,haze);
      dst=mix(dst,air,skyMix);
     }
-   if(bridgeAssets>.99&&ppm>.16&&exitBody<.999){
+   if(bridgeAssets>.99&&ppm>.16&&exitBody<.999&&!(externalTruck>.5&&routeOn>.5)){
     float truckY=mix(43.,-6.,smoothstep(.17,1.,s));
     vec3 pose=routeOn>.5?truckPath:vec3(-3.65,truckY,0.);
     float c=cos(pose.z),r=sin(pose.z);
@@ -941,7 +942,7 @@
      dst=mix(dst,lit,over.a*exitBody);
     }
     gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
+  }`,{bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,externalTruck,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
  function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
@@ -958,9 +959,11 @@
   satelliteRatio.value=ppm0/bridgePPM.value;
   const camera=Math.min(driveLength,distance);
    const exit=segment(distance,driveLength,driveLength+finalRun);
-   exitProgress.value=exit;exitBody.value=0;
+   externalTruck.value=unifiedArt?1:0;
+   exitProgress.value=unifiedArt?0:exit;exitBody.value=0;
+   if(unifiedArt&&exit>.14)return;
    if(outroArt&&exit>.174)return;
-   if(exit>0){
+   if(exit>0&&!unifiedArt){
     if(outroArt)renderOriginalRoad(exit,w,h,bridgePPM.value);
     else renderExit(exit,w,h,bridgePPM.value);
    }else if(!outroArt&&distance>driveLength-45&&!exitRig)exitRig=makeExitRig();
@@ -979,7 +982,7 @@
  let manualX=0,manualY=0,viewX=0,viewY=0;
  addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='delta-center-progress')return;
-  outroArt=e.data.outroArt===true;
+  outroArt=e.data.outroArt===true;unifiedArt=e.data.unifiedArt===true;
   manualX=Number.isFinite(e.data.lookX)?Math.max(-1.05,Math.min(1.05,e.data.lookX)):0;
   manualY=Number.isFinite(e.data.lookY)?Math.max(-.34,Math.min(.34,e.data.lookY)):0;
  });
