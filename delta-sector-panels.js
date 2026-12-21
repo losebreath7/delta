@@ -117,9 +117,10 @@ export function createSectorPanels(stage,labels){
    const p=plates.get(i)??create(i);
    if(!p)continue;
    p.root.classList.toggle('is-current',i===current);
+   if(liveWorld.has(p.key))p.copy.hidden=i!==current;
    const y=h/2+(origin+i*step-d)*ppm;
    if(liveWorld.has(p.key)){
-    const captionTop=mobile?`${Math.min(h*.70,h-155)-y}px`:'';
+    const captionTop=i===current?(mobile?`${Math.min(h*.70,h-155)-y}px`:`${h*.52-y}px`):'';
     if(p.copy.style.top!==captionTop)p.copy.style.top=captionTop;
    }
    const height=core+(i===order.length-1?h*.55:0)+1;

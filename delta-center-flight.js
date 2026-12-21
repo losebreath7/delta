@@ -371,15 +371,19 @@
  const finalRun=102;
  const propMap={value:null},routeDistance={value:0},routeOn={value:0};
  const truckPath={value:new T.Vector3(-3.65,-6,0)};
- const photoWorld={value:null},photoReady={value:0},waterDetail={value:null},waterReady={value:0};
+ const photoWorld={value:null},photoReady={value:0},waterDetail={value:null},waterReady={value:0},leasePhoto={value:null},leaseReady={value:0};
  let landscapeLoad=false;
  function prepareLandscape(){
   if(landscapeLoad)return;
   landscapeLoad=true;
-  const source=new URL('assets/delta-route/caspian-quay-v22.webp',location.href);
+  const source=new URL('assets/delta-route/shore-landing-v23.webp',location.href);
   new T.TextureLoader().load(source.href,tex=>{
    tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
    photoWorld.value=tex;photoReady.value=1;
+  });
+  new T.TextureLoader().load(new URL('assets/delta-route/caspian-quay-v22.webp',location.href).href,tex=>{
+   tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.anisotropy=Math.min(4,R.capabilities.getMaxAnisotropy());
+   leasePhoto.value=tex;leaseReady.value=1;
   });
   new T.TextureLoader().load(new URL('assets/delta-route/caspian-water-v22.webp',location.href).href,tex=>{
    tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;
@@ -798,8 +802,8 @@
  screen(bridgeScene,`
   varying vec2 coord;
   uniform vec2 resolution;
-  uniform float waterReady,seaTime,externalTruck,bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
-  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld,waterDetail;
+  uniform float leaseReady,waterReady,seaTime,externalTruck,bridgeProgress,bridgePPM,bridgeAssets,satelliteRatio,routeDistance,routeOn,photoReady,exitProgress,exitBody;
+  uniform sampler2D bridgeCab,bridgeTrailer,bridgeSea,propMap,photoWorld,waterDetail,leasePhoto;
   uniform vec3 truckPath,exitOrigin,exitRight,exitForward,exitUp;
    uniform sampler2D exitPass;
   float hash(vec2 p){return fract(sin(dot(p,vec2(123.4,456.7)))*43758.5453);}
@@ -810,14 +814,9 @@
   float cover(float distance,float width,float aa){
    return 1.-smoothstep(max(0.,width-aa),width+aa,abs(distance));
   }
-  // Photo is projected in world metres. Its water pixels are not composited.
-  float quayEdge(float x){
-   if(x<.184)return .622;
-   if(x<.386)return .319+.007*sin((x-.184)*20.);
-   if(x<.420)return mix(.327,.480,smoothstep(.386,.420,x));
-   if(x<.510)return mix(.480,.550,(x-.420)/.090);
-   if(x<.690)return mix(.550,.632,(x-.510)/.180);
-   return mix(.632,.693,smoothstep(.690,1.,x));
+  // The headwall, road and coast use the same metre coordinate.
+  float apronHash(vec2 q){
+   return .55*grain(q*.56)+.30*grain(q*3.1)+.15*grain(q*9.3);
   }
   void main(){
    vec2 P=(coord-.5)*resolution;
@@ -863,50 +862,82 @@
     deep+=swellShade*vec3(.41,.70,.79);
     water=mix(offshore,deep,near);
    }
-   float land=0.,abutment=0.;
+   float along=-worldQ.y;
+   float land=0.;
+   const float headwall=71.;
+   float abutment=smoothstep(headwall-.60,headwall+.62,along);
+   float routeLook=1.-smoothstep(222.,251.,along);
    if(s>.66||routeOn>.5){
-    float along=-worldQ.y;
     bool portrait=resolution.x<resolution.y;
     float routePPM=min(resolution.x*(portrait?.28:.17),resolution.y*.255)/16.*.79;
-    float portWidth=max(portrait?82.:165.,resolution.x/routePPM);
-    float u=clamp(.5+worldQ.x/portWidth,0.,1.);
-    float v=(along+58.)/224.;
-    float edge=quayEdge(u);
-    float shore=(v-edge)*224.;
-    land=smoothstep(-.78,.85,shore);
-    abutment=smoothstep(70.,80.,along);
-    float soil=grain(worldQ*.044)*.57+grain(worldQ*.103)*.43;
-    vec3 terra=mix(vec3(.217,.249,.229),vec3(.397,.382,.313),soil);
-    terra+=(grain(worldQ*.57)-.5)*.045;
-    float surf=exp(-abs(shore+1.3)*.65)*smoothstep(.50,.81,grain(worldQ*.64));
-    water+=vec3(.10,.19,.19)*surf*(1.-land);
+    float portWidth=max(portrait?185.:189.,resolution.x/routePPM);
+    float u=.500+worldQ.x/portWidth;
+    // Preserve the full port on narrow screens while keeping the 16 m bridge
+    // opening metrically exact at its edges.
+    float offset=max(0.,abs(worldQ.x)-8.6);
+    if(portrait)u+=sign(worldQ.x)*.285*smoothstep(0.,26.,offset);
+    else if(worldQ.x<0.)u-=.081*smoothstep(0.,58.,offset);
+    float v=.519+(along-headwall)/99.;
+    float gravel=apronHash(worldQ);
+    vec3 fill=vec3(.385,.375,.354)+(gravel-.5)*vec3(.085,.088,.084);
+    fill+=.027*(grain(worldQ*.14)-.5);
+    float dry=1.;
+    if(v<.62&&photoReady>.5){
+     vec3 key=texture2D(photoWorld,vec2(clamp(u,.001,.999),1.-clamp(v,0.,1.))).rgb;
+     float chroma=min(key.g-key.r,key.b-key.r);
+     float edge=1.-smoothstep(.013,.083,chroma);
+     float x=smoothstep(0.,.04,u)*(1.-smoothstep(.96,1.,u));
+     float dock=(1.-smoothstep(.070,.089,u))*smoothstep(.342,.365,v);
+     float vessel=(1.-smoothstep(.106,.111,u))*smoothstep(.146,.168,v)*(1.-smoothstep(.327,.352,v));
+     float strip=smoothstep(.316,.462,v);
+     // Keep the irregular stone edge, not the rectangular source-water crop.
+     dry=max(smoothstep(.497,.578,v),edge*max(strip,max(dock,vessel)));
+     if(v<.109)dry=0.;
+     dry=mix(smoothstep(.445,.566,v),dry,mix(.92,1.,x));
+    }else if(v<.62){
+     dry=smoothstep(.473,.593,v);
+    }
+    land=dry;
+    vec3 terra=fill;
+    if(photoReady>.5&&v>.105&&v<1.65){
+     // The empty gravel at the right of the bank is reusable as ground
+     // material. Keep parking objects out of this sampling path.
+     float stoneUV=.87+.13*(1.-abs(mod((v-.87)/.13,2.)-1.));
+     float extend=smoothstep(.55,.65,u);
+     float sampleY=mix(min(v,.999),v<.87?v:stoneUV,extend);
+     vec3 terrain=texture2D(photoWorld,vec2(clamp(u,.001,.999),1.-sampleY)).rgb;
+     float edge=mix(1.-smoothstep(.91,1.,v),1.-smoothstep(1.40,1.65,v),extend);
+     vec3 grade=terrain*mix(vec3(.99,.99,.985),vec3(.93,.945,.95),smoothstep(.65,.97,u));
+     terra=mix(fill,grade,edge);
+    }
+    if(leaseReady>.5&&along>123.&&along<251.&&u<.445){
+     float lx=clamp(.015+u*1.55,.006,.985);
+     float ly=.659+(along-123.)/244.;
+     vec3 yard=texture2D(leasePhoto,vec2(lx,1.-clamp(ly,.660,.991))).rgb*vec3(.93,.925,.89);
+     float item=smoothstep(123.,137.,along)*(1.-smoothstep(203.,207.,along));
+     float rightLip=1.-smoothstep(.320,.430,u);
+     terra=mix(terra,yard,item*rightLip);
+    }
+    if(along>225.){
+     float soil=grain(worldQ*.044)*.57+grain(worldQ*.103)*.43;
+     vec3 old=mix(vec3(.217,.249,.229),vec3(.397,.382,.313),soil);
+     old+=(grain(worldQ*.57)-.5)*.045;
+     vec2 sceneryUV=.5+q*ppm/resolution;
+     vec4 scenery=texture2D(propMap,clamp(sceneryUV,0.,1.));
+     if(exitProgress>0.){
+      vec2 edgeFade=1.-smoothstep(vec2(.46),vec2(.5),abs(sceneryUV-.5));
+      float field=grain(worldQ*.38)*.7+grain(worldQ*1.7)*.30;
+      old=mix(old,mix(vec3(.244,.242,.195),vec3(.397,.367,.284),field),.93*smoothstep(0.,.26,exitProgress));
+      scenery.a*=mix(1.,edgeFade.x*edgeFade.y,smoothstep(0.,.26,exitProgress));
+     }
+     terra=mix(terra,mix(old,scenery.rgb,scenery.a),smoothstep(227.,251.,along));
+    }
+    // Real bank shoulders widen beside the road at the headwall, then sink
+    // into the dry gravel. They never paint over open water.
+    float taper=smoothstep(headwall-1.6,headwall+1.,along)*(1.-smoothstep(headwall+3.,headwall+19.,along));
+    float shoulders=(1.-smoothstep(8.35,8.85+taper*1.4,abs(q.x)))*smoothstep(7.7,8.04,abs(q.x));
+    terra=mix(terra,vec3(.367,.356,.323)+(gravel-.5)*.23,shoulders*taper*.53);
     water=mix(water,terra,land);
-    vec2 sceneryUV=.5+q*ppm/resolution;
-    vec4 scenery=texture2D(propMap,clamp(sceneryUV,0.,1.));
-    if(exitProgress>0.){
-     vec2 edgeFade=1.-smoothstep(vec2(.46),vec2(.5),abs(sceneryUV-.5));
-     float field=grain(worldQ*.38)*.7+grain(worldQ*1.7)*.30;
-     vec3 sod=mix(vec3(.244,.242,.195),vec3(.397,.367,.284),field);
-     water=mix(water,sod,land*.93*smoothstep(0.,.26,exitProgress));
-     scenery.a*=mix(1.,edgeFade.x*edgeFade.y,smoothstep(0.,.26,exitProgress));
-    }
-    water=mix(water,scenery.rgb,scenery.a*smoothstep(224.,251.,along)*land);
-    if(photoReady>.5 && along<252. && v>.28){
-     // Reflect within the paved apron below the source frame, never
-     // extrapolate its last row or reintroduce the coastline.
-     float sampleV=v<=.72?v:.72+.28*(1.-abs(mod((v-.72)/.28,2.)-1.));
-     vec3 photo=texture2D(photoWorld,vec2(u,1.-clamp(sampleV,0.,1.))).rgb;
-     // Water in the reference serves only as a key. The precisely delimited
-     // vessel and harbour stay opaque; the WebGL water remains underneath.
-     float belowPier=smoothstep(.287,.302,v)*(1.-smoothstep(.350,.383,v));
-     float pierWindow=smoothstep(.176,.193,u)*(1.-smoothstep(.579,.595,u))*belowPier;
-     float shipWindow=smoothstep(.062,.076,u)*(1.-smoothstep(.181,.197,u))*smoothstep(.292,.321,v)*(1.-smoothstep(.596,.611,v));
-     float photoSolid=1.-smoothstep(.026,.085,min(photo.g,photo.b)-photo.r);
-     float opaque=max(land,max(pierWindow,shipWindow)*photoSolid);
-     // Keep the eye on the vessel/vehicles, not on the caption background.
-     photo*=mix(.96,.80,smoothstep(.64,.94,u));
-     water=mix(water,photo,opaque*(1.-smoothstep(228.,251.,along)));
-    }
    }
    // The deck stays 16 m wide, even when it is below a single pixel.
    float side=abs(q.x),roadAlong=worldQ.y, signedEdge=q.x;
@@ -919,14 +950,19 @@
    float shadow=cover(signedEdge-3.1,9.3,3.2+aa);
    float piers=1.-smoothstep(.11,.23,abs(fract((roadAlong+17.)/34.)-.5));
    water*=1.-shadow*(.18+.13*piers*smoothstep(.36,1.4,ppm))*near*(1.-land*.84);
-   float asphalt=grain(worldQ*.85)*.019+(hash(floor(gl_FragCoord.xy))-.5)*.021;
-   vec3 road=mix(vec3(.067,.080,.086),vec3(.122,.133,.139),abutment)+asphalt;
+   float asphalt=(apronHash(worldQ*1.6)-.5)*.088+(hash(floor(gl_FragCoord.xy))-.5)*.009;
+   vec3 road=mix(vec3(.067,.080,.086),vec3(.365,.374,.380),routeLook)+asphalt;
    float detail=smoothstep(.22,1.8,ppm);
-   float rails=cover(side-7.77,.16,aa)*detail*(1.-abutment);
-   float seam=cover(side-mix(6.75,7.23,abutment),mix(.074,.10,abutment),aa)*detail;
+   float rails=cover(side-7.62,.24,aa)*detail*(1.-abutment);
+   float railFoot=cover(side-7.48,.46,aa)*detail*(1.-abutment);
+   float seam=cover(side-6.92,.080,aa)*detail;
+   float headJoint=cover(along-headwall,.12,aa)*detail*routeLook;
    float dash=smoothstep(.15,.21,fract((roadAlong+.3)/12.6))*(1.-smoothstep(.47,.53,fract((roadAlong+.3)/12.6)));
-   road+=rails*vec3(.31,.36,.35)+seam*vec3(.38,.39,.33);
-   road+=cover(signedEdge,.082,aa)*dash*vec3(.56,.59,.56)*detail;
+   road-=railFoot*.091*routeLook;
+   road+=rails*mix(vec3(.31,.36,.35),vec3(.208,.193,.165),routeLook);
+   road+=seam*mix(vec3(.38,.39,.33),vec3(.155,.152,.137),routeLook);
+   road-=headJoint*.10;
+   road+=cover(signedEdge,.082,aa)*dash*mix(vec3(.56,.59,.56),vec3(.340,.338,.318),routeLook)*detail;
    if(exitProgress>0.){
     float shoulder=(1.-smoothstep(8.,9.35,abs(q.x)))*smoothstep(7.7,8.35,abs(q.x));
     vec3 gravel=vec3(.30,.30,.264)+(grain(worldQ*2.)-.5)*.084;
@@ -960,7 +996,7 @@
      dst=mix(dst,lit,over.a*exitBody);
     }
     gl_FragColor=vec4(clamp(dst,0.,1.),1.);
-  }`,{waterReady,waterDetail,seaTime,bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,externalTruck,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
+  }`,{leaseReady,leasePhoto,waterReady,waterDetail,seaTime,bridgeProgress,bridgePPM,bridgeAssets,bridgeCab,bridgeTrailer,bridgeSea,satelliteRatio,routeDistance,routeOn,propMap,photoWorld,photoReady,truckPath,externalTruck,exitProgress,exitBody,exitPass,exitOrigin,exitRight,exitForward,exitUp});
  function bridgeAt(x,now,distance=0){
   R.getDrawingBufferSize(satelliteSize);
   const {x:w,y:h}=satelliteSize;
