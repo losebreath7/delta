@@ -1,4 +1,4 @@
-import {continuousTruck} from './delta-continuous-truck.js?v=20.4';
+import {continuousTruck} from './delta-continuous-truck.js?v=20.4.1';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');

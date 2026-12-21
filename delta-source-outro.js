@@ -41,7 +41,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
  function steerWithTravel(){
   return skins.map(([piece,skin])=>{
    const matrix=new DOMMatrix(getComputedStyle(piece).transform);
-   const yaw=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
+   const yaw=parseFloat(piece._gsap?.rotation) || Math.atan2(matrix.b,matrix.a)*180/Math.PI;
    // The author originally drove the other way around this bend. Reverse
    // just the hinge angles so the cab leads into the left turn, not outward.
    skin.style.rotate=`${-2*yaw}deg`;
@@ -84,13 +84,17 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
   stick.style.setProperty('--truck-pivot',`${x-box.x}px ${y-box.y}px`);
   html.classList.add('source-junction');
   const [cabYaw,trailerYaw]=steerWithTravel();
-  const headingMatrix=new DOMMatrix(getComputedStyle(cab.closest('.home-service-new-truck-rot')).transform);
-  const heading=mix(Math.PI/2,Math.atan2(headingMatrix.b,headingMatrix.a),smooth(at(phase,.155,.19)));
+  const root=cab.closest('.home-service-new-truck-rot');
+  const headingMatrix=new DOMMatrix(getComputedStyle(root).transform);
+  const nativeHeading=Number.isFinite(parseFloat(root._gsap?.rotation))?parseFloat(root._gsap.rotation)*Math.PI/180:Math.atan2(headingMatrix.b,headingMatrix.a);
+  const heading=mix(Math.PI/2,nativeHeading,smooth(at(phase,.155,.19)));
   // Move the entire road world by the same camera displacement as the
   // landscape cutout; its bend starts below the viewport, not frozen under it.
   roadWorld.style.translate=entry?`0 ${-entry.lift/scale}px`:'none';
   const baseLength=entry?.length??rawRoad.width*1.13;
-  const length=mix(baseLength,flatAnchor.length,smooth(at(phase,.12,.435)));
+  const cornerLength=Math.max(baseLength,flatAnchor.length*.448);
+  const approachLength=mix(baseLength,cornerLength,smooth(at(phase,.122,.229)));
+  const length=mix(approachLength,flatAnchor.length,smooth(at(phase,.327,.435)));
   activePose={x:goalX,y:goalY,length,heading,cabYaw,trailerYaw};
  }
  function play(p){
@@ -118,6 +122,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
    // approach; the source steering happens entirely inside this range.
    const q=p<.16?mix(.999,.949,at(p,0,.16)):mix(.949,.25,at(p,.16,.435));
    y=mix(junction.start,junction.end,q);seek(junction,q);
+   service.tlRoadTransition.progress(q);
    flipJunction(p);
    truck.style.removeProperty('--source-truck-x');
   }else if(straight||perspective){
@@ -136,6 +141,7 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
    truck.style.setProperty('--source-truck-x',`${align+leave}vw`);
   }
   html.dataset.sourceTime=String(y);
+  html.dataset.sourceInput=String(p);
  }
  play.setEntryLayout=layout=>{entry=layout};
  play.truckPose=()=>activePose;
