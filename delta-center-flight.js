@@ -613,7 +613,7 @@
  const exitOrigin={value:new T.Vector3()},exitRight={value:new T.Vector3()},
   exitUp={value:new T.Vector3()},exitForward={value:new T.Vector3()};
  const exitFov=42,exitTan=Math.tan(exitFov*Math.PI/360);
- let exitRig;
+ let exitRig,outroArt=false;
  function makeExitRig(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(exitFov,1,.08,1200);
   const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true});
@@ -716,29 +716,40 @@
   const quality=Math.min(1,1250/Math.sqrt(w*h));
   const tw=Math.max(2,Math.round(w*quality)),th=Math.max(2,Math.round(h*quality));
   if(target.width!==tw||target.height!==th)target.setSize(tw,th);
-  const tilt=smooth(segment(p,0,.67)),yaw=Math.PI*.5*smooth(segment(p,0,.63));
-  const angle=(Math.PI*.5-.155)*tilt;
+  const tilt=smooth(segment(p,0,outroArt?.245:.67));
+  const yaw=Math.PI*.5*smooth(segment(p,0,outroArt?.239:.63));
+  const angle=(Math.PI*.5-(outroArt?.085:.155))*tilt;
   const right=new T.Vector3(Math.cos(yaw),0,Math.sin(yaw));
   const north=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
   const toward=new T.Vector3(0,-Math.cos(angle),0).addScaledVector(north,Math.sin(angle));
-  const zoom=1+(w<h?.36:1.04)*tilt;
+  const mobile=innerWidth<=767;
+  const dartWidth=Math.min(w*(mobile?.84:.55),1.36*h);
+  const sideZoom=dartWidth/(17.18*ppm);
+  const zoom=outroArt?1+(sideZoom-1)*tilt:1+(w<h?.36:1.04)*tilt;
   const halfWidth=w/(2*ppm*zoom);
-  const aim=new T.Vector3(-3.65*tilt,0,(9.1+halfWidth*.38)*tilt);
+  const ramp=smooth(segment(p,.47,.94)),travel=halfWidth*1.38*ramp+12.2*ramp;
+  const trackedDistance=6+3.1*tilt+segment(p,0,.29)*12;
+  const z=outroArt?trackedDistance:6+3.1*tilt+travel;
+  // Match the projected side pose to the photo layer: same vehicle scale,
+  // tire baseline and framing. A matching shot hides the renderer change.
+  const aimZ=outroArt?tilt*(z+(mobile?0:halfWidth*.16)):(9.1+halfWidth*.38)*tilt;
+  const aim=new T.Vector3(-3.65*tilt,0,aimZ);
   const radius=h/(2*exitTan*ppm*zoom);
   camera.position.copy(aim).addScaledVector(toward,-radius);
   camera.up.set(0,Math.sin(angle),0).addScaledVector(north,Math.cos(angle));
   camera.lookAt(aim);
-  camera.aspect=w/h;camera.updateProjectionMatrix();camera.updateMatrixWorld();
-  const exitSpace=halfWidth*1.38+12.2;
-  const ramp=smooth(segment(p,.47,.94)),travel=exitSpace*ramp;
-  const z=6+3.1*tilt+travel;
+  camera.aspect=w/h;
+  if(outroArt)camera.setViewOffset(w,h,0,.07*h*tilt,w,h);
+  else if(camera.view?.enabled)camera.clearViewOffset();
+  else camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
   // Lower the truck in the side composition without changing where it contacts the road.
   truck.position.set(-3.65,0,z);
   wheels.forEach(wheel=>{wheel.rotation.x=(z-6)/.54;});
   exitOrigin.value.copy(camera.position);
   exitRight.value.copy(right).multiplyScalar(exitTan*camera.aspect);
   exitUp.value.copy(camera.up).multiplyScalar(exitTan);
-  exitForward.value.copy(toward);
+  exitForward.value.copy(toward).addScaledVector(camera.up,outroArt?-.14*exitTan*tilt:0);
   exitBody.value=smooth(segment(p,0,.15));
   const oldColor=R.getClearColor(new T.Color()),oldAlpha=R.getClearAlpha();
   R.setClearColor(0,0);
@@ -931,6 +942,7 @@
   const camera=Math.min(driveLength,distance);
    const exit=segment(distance,driveLength,driveLength+finalRun);
    exitProgress.value=exit;exitBody.value=0;
+   if(outroArt&&exit>.302)return;
    if(exit>0)renderExit(exit,w,h,bridgePPM.value);
    else if(distance>driveLength-45&&!exitRig)exitRig=makeExitRig();
   routeDistance.value=camera;routeOn.value=distance>0?1:0;
@@ -948,6 +960,7 @@
  let manualX=0,manualY=0,viewX=0,viewY=0;
  addEventListener('message',e=>{
   if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='delta-center-progress')return;
+  outroArt=e.data.outroArt===true;
   manualX=Number.isFinite(e.data.lookX)?Math.max(-1.05,Math.min(1.05,e.data.lookX)):0;
   manualY=Number.isFinite(e.data.lookY)?Math.max(-.34,Math.min(.34,e.data.lookY)):0;
  });
@@ -967,7 +980,7 @@
   scrollWasActive=scrollActive;
   const x=Math.min(1,renderedScroll/routeSplit());
   const distance=(driveLength+finalRun)*segment(renderedScroll,routeSplit(),1);
-  routeLabel(distance,distance>0&&distance<driveLength+finalRun*.42&&!!worldBody?.loaded.surface);
+  routeLabel(distance,distance>0&&distance<driveLength+finalRun*(outroArt?.152:.42)&&!!worldBody?.loaded.surface);
   const manualFade=smooth((x-.015)/.078)*smooth((faceEnd-x)/.070);
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;

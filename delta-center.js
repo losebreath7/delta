@@ -1,6 +1,10 @@
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
+ const outroLayer=stage.querySelector('.delta-outro'),outroTruck=outroLayer?.querySelector('.delta-outro-truck');
+ const outroCards=outroLayer?.querySelector('.delta-outro-cards'),outroWindow=outroLayer?.querySelector('.delta-outro-card-window');
+ let outroArt=false,outroPrevious=-1,outroWidth=0,outroOffset=0,outroTruckWidth=0;
+
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
  const panel=stage.querySelector('.delta-route-caption'),counter=panel.querySelector('.delta-route-label span');
@@ -21,6 +25,53 @@ if(section){
  }
  const scrollRoot=innerWidth<=767?document.querySelector('.body-inner'):null;
  const clamp=x=>Math.min(1,Math.max(0,x));
+ const span01=(x,a,b)=>clamp((x-a)/(b-a));
+ const smooth=x=>x*x*(3-2*x);
+ const ramp=(x,a,b)=>smooth(span01(x,a,b));
+ if(!reduced&&outroLayer){
+  // If the original art cannot load, leave the original static advantages in place.
+  const art=[...outroLayer.querySelectorAll('img')];
+  Promise.all(art.map(i=>i.decode())).then(()=>{
+   outroArt=art.every(i=>i.naturalWidth>0);
+   docRoot.classList.toggle('delta-outro-enabled',outroArt);
+   if(outroArt)send(true);
+  }).catch(()=>{});
+ }
+ function paintOutro(progress){
+  if(!outroLayer)return;
+  const p=span01(progress,roadEnd(),1);
+  const visible=outroArt&&ready&&enhanced&&stage.classList.contains('has-space-planet')&&p>.151;
+  if(visible)docRoot.classList.add('delta-road-live');
+  if(outroLayer.hidden===visible){outroLayer.hidden=!visible;outroPrevious=-1;}
+  if(!visible)return;
+  const w=outroWindow.clientWidth;
+  if(w!==outroWidth||outroTruck.offsetWidth!==outroTruckWidth||outroPrevious<0){
+   outroWidth=w;outroOffset=Math.max(0,outroCards.scrollWidth-w);
+   outroTruckWidth=outroTruck.offsetWidth;outroPrevious=-1;
+  }
+  if(Math.abs(p-outroPrevious)<.00015)return;
+  outroPrevious=p;
+  const peel=ramp(p,.16,.29),follow=span01(p,.24,.805),leave=span01(p,.845,.978);
+  const trail=leave*leave*(2-leave),truckX=(innerWidth<=767?.50:.42)+(innerWidth<=767?0:.055)*follow;
+  const heading=ramp(p,.285,.37)*(1-ramp(p,.439,.496)),cards=ramp(p,.465,.52);
+  // Side movement continues independently from the cards. The card rail is already
+  // at its final stop before the truck accelerates beyond the right edge.
+  const cardProgress=span01(p,.525,.807);
+  const legalCardProgress=cardProgress<=.06?cardProgress*cardProgress/(.12*.94):
+   cardProgress>=.94?1-(1-cardProgress)*(1-cardProgress)/(.12*.94):(cardProgress-.03)/.94;
+  const truckFinish=1.07+outroTruckWidth/(2*Math.max(1,w));
+  const moving=span01(p,.18,.98);
+  const values={
+   '--outro-reveal':peel,'--outro-art':ramp(p,.185,.27),'--outro-type-alpha':ramp(p,.28,.414),
+   '--outro-heading':heading,'--outro-heading-y':`${(1-heading)*17}px`,
+   '--outro-type-x':`${79-245*moving}%`,'--outro-road-x':`${-1150*moving}px`,
+   '--outro-wheel-angle':`${2870*moving}deg`,'--outro-truck-x':`${100*(truckX+(truckFinish-truckX)*trail)}%`,
+   '--outro-cards':cards,'--outro-cards-y':`${(1-cards)*16}px`,
+   '--outro-cards-x':`${-outroOffset*clamp(legalCardProgress)}px`
+  };
+  Object.entries(values).forEach(([key,value])=>outroLayer.style.setProperty(key,String(value)));
+ }
+
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
  let drag=null,touch=null,lookX=0,lookY=0;
@@ -87,7 +138,7 @@ if(section){
  function send(force=false){
   if(!loaded||failed)return;
   if(force||Math.abs(lastProgress-current)>.00025||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
-   frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY},location.origin);
+   frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt},location.origin);
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
   }
  }
@@ -95,7 +146,8 @@ if(section){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
-   const oldSpan=span-.92*stage.offsetHeight,cut=roadEnd(),cutPx=oldSpan*cut;
+   const extra=outroArt?(innerWidth<=767?6.02:3.77):.92;
+   const oldSpan=span-extra*stage.offsetHeight,cut=roadEnd(),cutPx=oldSpan*cut;
    current=travel<=cutPx?clamp(travel/oldSpan):cut+(1-cut)*clamp((travel-cutPx)/(span-cutPx));
   }else current=clamp(travel/span);
   currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
@@ -103,6 +155,7 @@ if(section){
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
+  paintOutro(progress);
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
   stage.style.setProperty('--center-globe-opacity',String(outro));
@@ -124,7 +177,7 @@ if(section){
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
-    failed=true;docRoot.classList.remove('delta-road-live','delta-road-enabled');showChapter(-1);clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
+    failed=true;outroArt=false;docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');showChapter(-1);clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
     window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
    }
   });
@@ -134,7 +187,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=15',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=16',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

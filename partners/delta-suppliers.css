@@ -1,0 +1,60 @@
+/* The supplier list uses the original DELTA tiled layout, not the text-only fallback. */
+.delta-supplier-board {
+  --supplier-line: #dfe1e4;
+  --supplier-ink: #111b29;
+  --supplier-dot: #657693;
+  --supplier-corner: radial-gradient(circle closest-side,var(--supplier-dot) 90%,transparent 100%);
+  position: relative; z-index: 1;
+  background: #fff; color: var(--supplier-ink);
+  padding: clamp(52px, 5.2vw, 100px) clamp(16px, 2.25vw, 58px);
+  scroll-margin-top: 72px;
+}
+.delta-supplier-board-head,
+.delta-supplier-board-mark {
+  background-image: var(--supplier-corner),var(--supplier-corner),var(--supplier-corner),var(--supplier-corner);
+  background-repeat:no-repeat;
+  background-size:5px 5px;
+  background-position: left 5px top 5px,right 5px top 5px,left 5px bottom 5px,right 5px bottom 5px;
+}
+.delta-supplier-board-head {
+  display:grid; grid-template-columns:25% 1fr; align-items:center;
+  min-height:clamp(54px, 4vw, 77px);
+  padding:12px clamp(14px, .9vw, 22px); border:1px solid var(--supplier-line);
+}
+.delta-supplier-board h2, .delta-supplier-board-category {
+  margin:0; font-size:clamp(14px,.95vw,19px); line-height:1.28; font-weight:550; letter-spacing:0;
+}
+.delta-supplier-board-grid{
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:0; margin:0; border-top:0; border-left:1px solid var(--supplier-line);
+  list-style:none;
+}
+.delta-supplier-board-grid > li{
+  display:grid; place-items:center; box-sizing:border-box;
+  min-width:0; min-height:clamp(126px,11.35vw,264px);
+  border-right:1px solid var(--supplier-line); border-bottom:1px solid var(--supplier-line); margin:0;
+}
+.delta-supplier-board-mark img{
+  display:block;
+  /* Set the available rectangle, never the logo's aspect ratio. */
+  width: min(var(--supplier-size, 54%),225px);
+  height:auto; max-height:clamp(30px,5.1vw,99px); object-fit:contain; object-position:center;
+  filter:grayscale(1);
+  transition:filter .25s ease;
+}
+.delta-supplier-board-mark:is(:hover,:focus-visible) img{filter:none}
+.delta-supplier-board-mark:focus-visible{outline:2px solid #5687f4;outline-offset:-3px}
+.delta-supplier-board-mark--compact{--supplier-size:48%}
+.delta-supplier-board-mark--wide{--supplier-size:57%}
+@media (max-width:991px){
+  .delta-supplier-board-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .delta-supplier-board-grid > .delta-supplier-board-placeholder{display:none}
+}
+@media (max-width:767px){
+  .delta-supplier-board-head{grid-template-columns:minmax(0,1fr) auto;gap:14px}
+  .delta-supplier-board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .delta-supplier-board-grid > li{min-height:clamp(94px,26vw,155px)}
+  .delta-supplier-board-mark img{width:min(65%,190px);max-height:57px}
+}
+@media (hover:none){.delta-supplier-board-mark img{filter:none}}
+@media (prefers-reduced-motion:reduce){.delta-supplier-board-mark img{transition:none}}
