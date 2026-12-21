@@ -52,7 +52,7 @@ export function createSectorPanels(stage,labels){
    const list=el('ul','delta-sector-points',copy);
    lines.forEach(line=>el('li','',list).textContent=line);
   }
-  const plate={root,art,left,right,key,loaded:false,dimensions:'',y:NaN,h:NaN};
+  const plate={root,art,copy,left,right,key,loaded:false,dimensions:'',y:NaN,h:NaN};
   plates.set(i,plate);
   return plate;
  }
@@ -89,7 +89,12 @@ export function createSectorPanels(stage,labels){
   }
   const ppm=Math.min(w*(w<h?.28:.17),h*.255)/16*(1-.21*smooth(Math.min(1,distance/44)));
   const d=Math.min(lastStop,distance);
-  const current=Math.max(0,Math.min(order.length-1,Math.floor((d-origin)/step)));
+  const rawIndex=Math.max(0,Math.min(order.length-1,Math.floor((d-origin)/step)));
+  const mobile=w<=767;
+  // Do not announce leasing until the last visible corner of the water has
+  // moved above the taller phone view. The shore itself never fades out.
+  const dryEdge=98+h/(2*ppm);
+  const current=mobile&&rawIndex===1&&d<dryEdge?0:rawIndex;
   if(prefetched!==current){
    for(let i=current-1;i<=current+3;i++)prepare(i);
    prefetched=current;
@@ -113,6 +118,10 @@ export function createSectorPanels(stage,labels){
    if(!p)continue;
    p.root.classList.toggle('is-current',i===current);
    const y=h/2+(origin+i*step-d)*ppm;
+   if(liveWorld.has(p.key)){
+    const captionTop=mobile?`${Math.min(h*.70,h-155)-y}px`:'';
+    if(p.copy.style.top!==captionTop)p.copy.style.top=captionTop;
+   }
    const height=core+(i===order.length-1?h*.55:0)+1;
    if(Math.abs(y-p.y)>.05||!Number.isFinite(p.y)){p.root.style.translate=`0 ${y}px`;p.y=y;}
    if(height!==p.h){p.root.style.height=`${height}px`;p.h=height;}
