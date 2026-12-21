@@ -1,5 +1,6 @@
-import {createSectorPanels} from './delta-sector-panels.js?v=23';
-import {continuousTruck} from './delta-continuous-truck.js?v=20.4.1';
+import {junction} from './delta-junction.js?v=24';
+import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
+import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
@@ -13,7 +14,7 @@ if(section){
   if(!w||!h||w===nativeW&&h===nativeH)return;
   nativeW=w;nativeH=h;
   const narrow=w<768, virtualWidth=narrow?1440:Math.max(w,1024);
-  const scale=w/virtualWidth,height=narrow?900:h;
+  const scale=w/virtualWidth,height=narrow?810:h/scale;
   nativeOutro.style.width=`${virtualWidth}px`;
   nativeOutro.style.height=`${height}px`;
   nativeOutro.style.top=narrow?`${Math.round(h*.54-height*scale/2)}px`:'0';
@@ -30,37 +31,27 @@ if(section){
   nativeOutro.src=url.href;
  }
  const matte=stage.querySelector('.delta-native-matte');
- const roadExtension=matte.querySelector('.delta-native-road-extension');
- const bottomExtension=matte.querySelector('.delta-native-road-extension--bottom');
+ const bend=junction(underlay,nativeOutro);
  let outroArt=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
- const panel=stage.querySelector('.delta-route-caption'),counter=panel.querySelector('.delta-route-label span');
- const routeTitle=panel.querySelector('.delta-route-title'),routeCopy=panel.querySelector('.delta-route-points');
  const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
  const sectors=createSectorPanels(stage,routeLabels);
  if(!reduced)docRoot.classList.add('delta-road-enabled');
  const storySplit=()=>innerWidth<=767?.365:.413;
- // Add scroll room only after the final industry; preceding scenes keep their pacing.
- const roadEnd=()=>storySplit()+(1-storySplit())*1695/1797;
- function showChapter(i){
-  const entry=routeLabels[i];
-  panel.hidden=!entry;
-  if(!entry)return;
-  counter.textContent=String(i+1).padStart(2,'0')+' / '+routeLabels.length;
-  routeTitle.textContent=entry.querySelector('strong').textContent;
-  routeCopy.textContent=entry.querySelector('span')?.textContent||'';
-  panel.animate?.([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:190,easing:'ease-out'});
- }
+ const roadEnd=()=>storySplit()+(1-storySplit())*1094/1196;
+ function projection(w,h){return w<h?Math.max(w/77,h/184):Math.max(w/161,h/95)}
  const scrollRoot=innerWidth<=767?document.querySelector('.body-inner'):null;
  const clamp=x=>Math.min(1,Math.max(0,x));
  const span01=(x,a,b)=>clamp((x-a)/(b-a));
  const smooth=x=>x*x*(3-2*x);
  const ramp=(x,a,b)=>smooth(span01(x,a,b));
- function paintOutro(progress){
+ function paintOutro(progress,view){
   if(!(unified?.ready&&ready&&enhanced&&stage.classList.contains('has-space-planet')))return;
   const p=span01(progress,roadEnd(),1), split=storySplit();
-  const distance=span01(progress,split,1)*1797;
+  const distance=span01(progress,split,1)*1196;
+  if(view)docRoot.classList.add('delta-road-live');
+  if(!view){sectors.paint(0,0,null);unified.paint(0);underlay.hidden=true;stage.classList.remove('is-source-joining');return}
   if(p>0&&outroArt)docRoot.classList.add('delta-road-live');
   const cover=nativeReady?ramp(p,.008,.113):0;
   let truckPose=null;
@@ -74,49 +65,20 @@ if(section){
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
    const play=nativeOutro.contentWindow?.deltaSource?.play;
    if(p>0&&play){
-    const w=stage.clientWidth,h=stage.clientHeight,view=nativeOutro.contentWindow;
-    const frameScale=w/view.innerWidth,frameTop=parseFloat(nativeOutro.style.top)||0;
-    const ppm=Math.min(w*(w<h?.28:.17),h*.255)/16*.79;
-    // Feed the exact upstream projection, in the source renderer's pixels.
-    // The white scene starts with the same road width, axis and truck anchor.
-    const roadWidth=16*ppm;
-    stage.style.setProperty('--delta-entry-left',`${(w-roadWidth)/2}px`);
-    stage.style.setProperty('--delta-entry-right',`${(w+roadWidth)/2}px`);
-    play.setEntryLayout({
-     center:w*.5/frameScale,width:16*ppm/frameScale,
-     x:(w*.5-3.65*ppm)/frameScale,y:(h*.5+6*ppm-frameTop)/frameScale,
-     length:17.2*ppm/.952/frameScale,lift:(1-cover)*h/frameScale,
-    });
-    play(p);
-    const pose=play.truckPose?.();
-    if(pose)truckPose={...pose,x:pose.x*frameScale,y:frameTop+pose.y*frameScale,length:pose.length*frameScale};
-
-   }
-   const edge=p>0&&stage.clientWidth<768?play?.entryRoad():null;
-   roadExtension.hidden=!(edge&&edge.top<=0&&edge.bottom>0);
-   bottomExtension.hidden=true;
-   if(edge){
-    const scale=stage.clientWidth/edge.viewport,top=parseFloat(nativeOutro.style.top);
-    const frameHeight=nativeOutro.contentWindow.innerHeight,frameEnd=top+frameHeight*scale;
-    const sourceCrossesBottom=edge.top<frameHeight&&edge.bottom>=frameHeight;
-    if(sourceCrossesBottom&&p<.113){
-     bottomExtension.hidden=false;
-     bottomExtension.style.top=`${frameEnd-1}px`;
-     bottomExtension.style.height=`${stage.clientHeight-frameEnd+1}px`;
-    }
-    for(const extension of [roadExtension,bottomExtension]){
-     extension.style.left=`${edge.left*scale}px`;
-     extension.style.width=`${edge.width*scale}px`;
-     extension.style.backgroundPosition=`50% ${top+edge.bottom*scale}px`;
-     extension.style.setProperty('--entry-stripe',String(edge.match));
-    }
-    roadExtension.style.height=`${top+1}px`;
+    play(Math.max(.435,p));
+    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
    }
   }
-  sectors?.paint(distance,cover);
-  unified.paint(distance,truckPose);
+  sectors.paint(distance,cover,view);
+  if(p<=0||!nativeReady){
+   const w=stage.clientWidth,h=stage.clientHeight,ppm=view.scale*w;
+   truckPose={x:w*view.anchorX-3.3*ppm,y:h*view.anchorY+view.lead*ppm,
+     length:17.2*ppm/.952,heading:Math.PI/2,cabYaw:0,trailerYaw:0};
+  }
+  unified.paint(truckPose?Math.max(1,distance):0,truckPose);
   stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>0&&!truckPose?'0':'1');
  }
+ let exitView=null;
  let current=0,currentActive=false,painted=null,ready=false,enhanced=false,failed=false,loaded=false;
  let lastProgress=-1,lastActive=null,lastX=Infinity,lastY=Infinity,lookProgress=0;
  let drag=null,touch=null,lookX=0,lookY=0;
@@ -182,7 +144,7 @@ if(section){
  }
  function send(force=false){
   if(!loaded||failed)return;
-  const precision=outroArt&&current>=roadEnd()-.001?.00002:.00025;
+  const precision=.000001;
   if(force||Math.abs(lastProgress-current)>precision||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
    frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt,unifiedArt:unified?.ready===true},location.origin);
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
@@ -192,17 +154,28 @@ if(section){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
-   const extra=outroArt?(innerWidth<=767?6.02:3.77):.92;
-   const oldSpan=span-extra*stage.offsetHeight,cut=roadEnd(),cutPx=oldSpan*cut;
-   current=travel<=cutPx?clamp(travel/oldSpan):cut+(1-cut)*clamp((travel-cutPx)/(span-cutPx));
+   const base=(innerWidth<=767?4.24:5.18)*stage.offsetHeight;
+   const intro=base+1.35*stage.offsetHeight;
+   const orbit=.85*base;
+   const route=(innerWidth<=767?16.8:15)*stage.offsetHeight;
+   const cut=roadEnd(), start=storySplit();
+   current=travel<orbit?start*clamp(travel/base)
+    :travel<intro?start*(.85+.15*(travel-orbit)/(intro-orbit))
+    :travel<intro+route?start+(cut-start)*routeDistance((travel-intro)/route)/1094
+    :cut+(1-cut)*clamp((travel-intro-route)/Math.max(1,span-intro-route));
   }else current=clamp(travel/span);
   currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
   // Do not cancel a drag on a few pixels of residual trackpad scrolling.
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
+  if(exitView){
+   // A translated iframe can be throttled out of view. The outer page
+   // owns the white-background turn, even during a fast reverse scroll.
+   paintOutro(Math.max(roadEnd(),current),exitView);
+   if(current<roadEnd())exitView=null;
+  }
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  if(current>roadEnd()-.30&&!reduced)loadNative();
-  paintOutro(progress);
+  if(current>storySplit()+.16&&!reduced)loadNative();
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/.17)));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
   stage.style.setProperty('--center-globe-opacity',String(outro));
@@ -221,33 +194,38 @@ if(section){
     nativeReady=true;
     outroArt=true;
     docRoot.classList.add('delta-outro-enabled');
-    nativeOutro.contentWindow?.deltaSource?.play(0);
+    nativeOutro.contentWindow?.deltaSource?.play(.435);
     send(true);
     return;
    }
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
    if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
-   if(e.data?.type==='delta-route-chapter'&&Number.isInteger(e.data.index)){showChapter(e.data.index);if(e.data.index>=0)docRoot.classList.add('delta-road-live');}
+ 
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
    if(e.data?.type==='delta-center-painted'&&Number.isFinite(e.data.progress))painted=clamp(e.data.progress);
    if(e.data?.type==='delta-center-unavailable'){
-    failed=true;outroArt=false;docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');showChapter(-1);clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
+    failed=true;outroArt=false;docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');clearLook();stage.classList.remove('is-ready');stage.classList.add('is-fallback');section.classList.add('center-static');
     window.smoothScroll?.resize?.();dispatchEvent(new Event('delta:catalog-layout'));
    }
   });
   frame.addEventListener('load',()=>{
-   enhanced=false;painted=null;showChapter(-1);stage.classList.remove('has-space-planet');
+   enhanced=false;painted=null;stage.classList.remove('has-space-planet');
    try {
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=23.1',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=24',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
    send(true);
   });
+  // Same-origin callback keeps the truck and captions on the very frame
+  // rendered by the camera, including slow wheel input and rapid reversals.
+  frame.onDeltaPaint=(progress,view)=>{painted=progress;
+   if(view&&progress>=roadEnd()&&current>=roadEnd())exitView=view;
+   if(!exitView)paintOutro(progress,view)};
   requestAnimationFrame(update);
  }else{stage.classList.add('is-fallback');}
 }

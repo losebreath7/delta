@@ -52,7 +52,7 @@ window.deltaSource={
 };
 await framesReady;
 if(desktop&&reordered){
- const {bindSourceOutro}=await import('./delta-source-outro.js?v=20.4.1');
+ const {bindSourceOutro}=await import('./delta-source-outro.js?v=24');
  sequence._st?.disable(false);
  // The source junction already wears the white DELTA roof mark. Keep
  // that same decal on the nearly overhead frames until the roof tilts away.

@@ -29,10 +29,6 @@ html,.body-inner{scrollbar-width:none}
 }
 
 
-/* Rotate the authored junction in its plane, not the camera. All native
-   road elements and their original computed GSAP transforms stay intact. */
-.source-reordered.source-junction .home-service{contain:none;rotate:180deg;scale:var(--junction-scale,1);transform-origin:var(--junction-pivot,50% 50%)}
-.source-reordered.source-junction .home-service-new-truck-stick{rotate:180deg;translate:var(--junction-stick-x,0) 0;scale:var(--entry-truck-scale,1);transform-origin:var(--truck-pivot,50% 50%)}
 .source-reordered.source-before-benefits .home-service-cms,
 .source-reordered.source-before-benefits .home-service-text-wrap,
 .source-reordered.source-before-benefits .home-service-label,
@@ -47,27 +43,5 @@ html,.body-inner{scrollbar-width:none}
 .source-narrow .home-service-item-desc,.source-narrow .home-service-item-title{width:100%;max-width:none}
 .source-narrow .home-service-item-desc .txt{width:auto;max-width:26ch}
 
-.source-reordered.source-hide-entry-truck .home-service-new-truck-stick{opacity:0!important}
-
-.source-steering-art{position:absolute;inset:0;transform-origin:inherit}
-/* The camera tracks the truck rather than sliding backwards; continue the
-   original painted straight lane beyond the edge of its old viewport. */
-.source-junction .home-service-road-left::before,
-.source-junction .home-service-road-right::before,
-.source-junction .home-service-road-big-img::before,
-.source-junction .home-service-road-big-img::after{
- content:"";position:absolute;top:0;bottom:0;width:120vw;right:calc(100% - 1px);
- background:#0c0c0c url('native/6a44eec1ed1af2c4c403e63d_road-line-big.svg') right center/auto 100% repeat-x;
-}
-.source-junction .home-service-road-big-img::after{right:auto;left:calc(100% - 1px);background-position:left center}
-
-/* Keep the last industry's one-lane seam until the dark junction opens. */
-.source-junction .home-service-road-ver-line{position:relative}
-.source-junction .home-service-road-ver-line::after{
- content:"";position:absolute;inset:0;opacity:var(--entry-stripe,0);mask-image:linear-gradient(to bottom,transparent,#000 9rem);
- background:linear-gradient(90deg,transparent 1%,#59696e 1% 1.65%,transparent 1.65% 6.5%,#59625f 6.5% 7.3%,transparent 7.3% 92.7%,#59625f 92.7% 93.5%,transparent 93.5% 98.35%,#59696e 98.35% 99%,transparent 99%),
- repeating-linear-gradient(0deg,#121618 0 53%,#858e87 53% 86%,#121618 86% 100%) center/1% 19.2rem repeat-y,#131719;
-}
 
 .source-single-truck .home-service-new-truck-stick{opacity:0!important}
-.source-single-truck.source-junction .home-service-road-bot{height:310vh}
