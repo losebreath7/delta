@@ -16,6 +16,7 @@
 </style>
 <link rel="stylesheet" href="delta-phase1.css?v=15">
 <link rel="stylesheet" href="delta-outro.css?v=20.4.1">
+<link rel="stylesheet" href="delta-sector-panels.css?v=21">
 <link rel="stylesheet" href="partners/delta-suppliers.css?v=16">
 </head><body><div class="body-inner"><main class="main"><div class="delta-intro">
 <a class="skip" href="#who">К содержанию</a>
@@ -77,6 +78,7 @@
   <iframe class="delta-center-frame" title="Ситуационный центр DELTA — пролёт по залу" data-src="delta-situation-center.html?embed=scroll" tabindex="-1" aria-hidden="true"></iframe>
   <div class="delta-center-globe" aria-hidden="true"></div>
 
+  <div class="delta-sector-track" aria-hidden="true" hidden></div>
   <aside class="delta-route-caption" aria-hidden="true" hidden><div class="delta-route-label">ОТРАСЛИ <span></span></div><p class="delta-route-title"></p><p class="delta-route-points"></p></aside>
   <div class="delta-center-copy"><h2 id="delta-center-title">Ситуационный центр</h2><p>Мониторинг и контроль объектов в реальном времени.</p></div>
   <canvas class="delta-unified-truck" aria-hidden="true"></canvas>
@@ -87,7 +89,7 @@
   
  </div>
 </section>
-<details class="delta-route-index" id="industries"><summary>Все отрасли DELTA <span>15</span></summary><ol><li data-route-key="marine"><strong>Морской и речной транспорт</strong><span>Местоположение, моточасы и расход топлива</span></li><li data-route-key="car-finance"><strong>Лизинг, автокредиты и автоломбарды</strong><span>Контроль лизинговых объектов • Работа с неплательщиками</span></li><li data-route-key="taxi"><strong>Таксопарки</strong><span>Мониторинг автомобилей таксопарка</span></li><li data-route-key="equipment-rental"><strong>Строительство и тяжёлая техника</strong><span>Краны, экскаваторы, самосвалы и миксеры • Контроль аренды спецтехники</span></li><li data-route-key="quarry"><strong>Недропользование, промышленность и нефтегазовый сектор</strong><span>Топливные базы, АЗС, резервуары и бензовозы • Карьерная и стационарная техника</span></li><li data-route-key="freight"><strong>Грузоперевозки, логистика и дистрибуция</strong><span>Контроль грузов и маршрутов доставки • Курьеры и торговые представители</span></li><li data-route-key="agriculture"><strong>Сельское хозяйство</strong><span>Тракторы, комбайны и другая сельхозтехника • Площадь обработанных полей</span></li><li data-route-key="municipal"><strong>Коммунальные службы</strong><span>Мониторинг специализированной техники</span></li><li data-route-key="rail"><strong>Железнодорожный транспорт</strong><span>Пассажирские и грузовые вагоны, платформы, цистерны и локомотивы</span></li><li data-route-key="special-cargo"><strong>Опасные и скоропортящиеся грузы</strong><span>Цистерны, рефрижераторы и перевозка прекурсоров</span></li><li data-route-key="private"><strong>Личный транспорт, аренда и каршеринг</strong><span>Автомобили, мотоциклы и самокаты</span></li><li data-route-key="energy"><strong>Энергетика</strong><span>Дизель-генераторы, моточасы и расход топлива</span></li><li data-route-key="emergency"><strong>Экстренные службы</strong><span>Местоположение и время прибытия</span></li><li data-route-key="insurance"><strong>Страхование</strong></li><li data-route-key="livestock"><strong>Животноводство</strong></li></ol></details>
+<details class="delta-route-index" id="industries"><summary>Все отрасли DELTA <span>15</span></summary><ol><li data-route-key="marine"><strong>Морской и речной транспорт</strong><span>Местоположение, моточасы и расход топлива</span></li><li data-route-key="car-finance"><strong>Лизинг, автокредиты и автоломбарды</strong><span>Контроль лизинговых объектов • Работа с неплательщиками</span></li><li data-route-key="taxi"><strong>Таксопарки</strong><span>Мониторинг автомобилей таксопарка</span></li><li data-route-key="equipment-rental"><strong>Строительство и тяжёлая техника</strong><span>Краны, экскаваторы, самосвалы и миксеры • Контроль аренды спецтехники</span></li><li data-route-key="quarry"><strong>Недропользование, промышленность и нефтегазовый сектор</strong><span>Топливные базы, АЗС, резервуары и бензовозы • Карьерная и стационарная техника</span></li><li data-route-key="freight"><strong>Грузоперевозки, логистика и дистрибуция</strong><span>Контроль грузов и маршрутов доставки • Курьеры и торговые представители</span></li><li data-route-key="agriculture"><strong>Сельское хозяйство</strong><span>Площадь обработанных полей • Реальный расход топлива • Количество отработанных часов • Полный контроль эксплуатации ТС • Сокращение расходов на ТО</span></li><li data-route-key="municipal"><strong>Коммунальные службы</strong><span>Мониторинг специализированной техники</span></li><li data-route-key="rail"><strong>Железнодорожный транспорт</strong><span>Пассажирские и грузовые вагоны, платформы, цистерны и локомотивы</span></li><li data-route-key="special-cargo"><strong>Опасные и скоропортящиеся грузы</strong><span>Цистерны, рефрижераторы и перевозка прекурсоров</span></li><li data-route-key="private"><strong>Личный транспорт, аренда и каршеринг</strong><span>Автомобили, мотоциклы и самокаты</span></li><li data-route-key="energy"><strong>Энергетика</strong><span>Дизель-генераторы, моточасы и расход топлива</span></li><li data-route-key="emergency"><strong>Экстренные службы</strong><span>Местоположение и время прибытия</span></li><li data-route-key="insurance"><strong>Страхование</strong></li><li data-route-key="livestock"><strong>Животноводство</strong></li></ol></details>
 <div class="home-service-wrap">
 <section class="home-service"><div class="home-service-speed"><div class="home-service-speed-inner">
 <div class="home-service-speed-number"><div class="txt w-variant-3648de38-311e-0b18-0c7d-747bd60ae1a8 fs-12" data-current-speed="0" data-speed="" data-wf--text--text-styles="mono">00</div></div>
@@ -415,5 +417,5 @@ window.addEventListener('message',function(event){
   });
 })();
 </script>
-<script src="delta-center.js?v=20.4.1" type="module"></script>
+<script src="delta-center.js?v=21" type="module"></script>
 </body></html>

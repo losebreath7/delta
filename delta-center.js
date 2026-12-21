@@ -1,3 +1,4 @@
+import {createSectorPanels} from './delta-sector-panels.js?v=21';
 import {continuousTruck} from './delta-continuous-truck.js?v=20.4.1';
 const section=document.querySelector('#situation-center');
 if(section){
@@ -37,6 +38,7 @@ if(section){
  const panel=stage.querySelector('.delta-route-caption'),counter=panel.querySelector('.delta-route-label span');
  const routeTitle=panel.querySelector('.delta-route-title'),routeCopy=panel.querySelector('.delta-route-points');
  const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
+ const sectors=createSectorPanels(stage,routeLabels);
  if(!reduced)docRoot.classList.add('delta-road-enabled');
  const storySplit=()=>innerWidth<=767?.365:.413;
  // Add scroll room only after the final industry; preceding scenes keep their pacing.
@@ -111,6 +113,7 @@ if(section){
     roadExtension.style.height=`${top+1}px`;
    }
   }
+  sectors?.paint(distance,cover);
   unified.paint(distance,truckPose);
   stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>0&&!truckPose?'0':'1');
  }
