@@ -11,9 +11,6 @@ const selectors = [
   // The inquiry title is static so it is readable on direct navigation.
   '.delta-inquiry .inquiry-kicker',
   '.delta-inquiry .inquiry-copy',
-  '.delta-coverage .coverage-office-label',
-  '.delta-coverage .coverage-office h3',
-  '.delta-coverage .coverage-office address',
   '#delta-footer .section-title',
   '#delta-footer .contact-line span',
   '#delta-footer .consultation-copy',
