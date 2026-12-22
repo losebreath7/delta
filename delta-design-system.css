@@ -107,7 +107,7 @@ body :where(button,input,textarea,select){font-family:Exo,Arial,sans-serif;}
 .inquiry-actions button{background:var(--delta-blue);min-height:50px;}
 .inquiry-actions button:hover{background:var(--delta-blue-hover);transform:translateY(-2px);}
 /* Map and footer together form the dark closing chapter. */
-.delta-coverage{background:var(--delta-black);padding:clamp(56px,5.5vw,90px) var(--delta-pad) clamp(50px,5vw,82px);}
+.delta-coverage{background:#000;padding:clamp(56px,5.5vw,90px) var(--delta-pad) clamp(50px,5vw,82px);}
 .coverage-heading h2{font-weight:750;letter-spacing:-.05em;}
 .coverage-eyebrow,.coverage-office-label{color:#98a9c5;}
 .coverage-office{border-top-color:var(--delta-border-dark);}

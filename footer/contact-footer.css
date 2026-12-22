@@ -1,4 +1,4 @@
-/* Frame 248: the two-column Figma footer, translated into responsive HTML.
+/* Updated Frame 248: contacts, original brand mark, and consultation.
    Original PDF vector icons are retained as inline SVG. */
 #delta-footer.delta-contact-footer{
  --fu:clamp(.76px,.052083333vw,1.25px);
@@ -12,6 +12,10 @@
  display:grid;grid-template-columns:minmax(0,1fr) var(--footer-col);
  align-items:start;gap:40px;padding-bottom:calc(11 * var(--fu));
  border-bottom:calc(.5 * var(--fu)) solid #fff;
+}
+#delta-footer.delta-contact-footer .delta-footer-logo-mark{
+ position:absolute;display:block;left:50%;top:calc(48 * var(--fu));transform:translateX(-50%);
+ width:calc(164.422 * var(--fu));height:auto;color:#fff;pointer-events:none;
 }
 #delta-footer.delta-contact-footer .section-title{
  color:#fff;font-size:calc(22.3 * var(--fu));font-weight:500;line-height:1.25;
@@ -69,7 +73,8 @@
   --fu:.9px;
   padding:28px 20px 24px;
  }
- #delta-footer.delta-contact-footer .delta-contact-grid{grid-template-columns:1fr;gap:30px;padding-bottom:24px}
+ #delta-footer.delta-contact-footer .delta-contact-grid{grid-template-columns:1fr;gap:26px;padding-bottom:24px}
+ #delta-footer.delta-contact-footer .delta-footer-logo-mark{position:static;transform:none;width:108px;justify-self:center}
  #delta-footer.delta-contact-footer .delta-contact-list .section-title{margin-left:35px;margin-bottom:8px}
  #delta-footer.delta-contact-footer .contact-line{font-size:18px;min-height:34px;gap:12px}
  #delta-footer.delta-contact-footer .section-title,#delta-footer.delta-contact-footer .delta-consultation .section-title{font-size:19px}
