@@ -23,6 +23,13 @@ export function createPlanet(canvas, { errorEl } = {}) {
   }
   renderer.setClearColor(0x000000)
   const ratioCap = () => Math.min(devicePixelRatio || 1, canvas.clientWidth < 700 ? 1.2 : CONFIG.pixelRatio)
+  // The phone renderer is capped at 1.2x DPR: using the uncapped device DPR
+  // for point sprites makes them overlap and bloom on Retina screens.
+  // Keep the desktop graphic exactly as it was.
+  const landPointSize = () => matchMedia('(max-width:767px)').matches
+    ? 1.65 * ratioCap()
+    : CONFIG.pointSize * Math.min(devicePixelRatio || 1, 1.5)
+
   renderer.setPixelRatio(ratioCap())
 
   const scene = new THREE.Scene()
@@ -236,6 +243,7 @@ export function createPlanet(canvas, { errorEl } = {}) {
     const h = canvas.clientHeight || 1
     renderer.setPixelRatio(ratioCap())
     renderer.setSize(w, h, false)
+    if (points) points.material.uniforms.size.value = landPointSize()
     border.material.uniforms.viewport.value.set(w, h)
     camera.aspect = w / h
     camera.position.z = w < h ? 5.6 : 4.5
@@ -344,7 +352,7 @@ export function createPlanet(canvas, { errorEl } = {}) {
       weights.push(land ? 0.55 + random() * 0.45 : 0.10)
       sizes.push(land ? 0.65 + random() * 0.5 : 0.5)
     }
-    points = pointCloud(pos, weights, sizes, CONFIG.pointSize * Math.min(devicePixelRatio || 1, 1.5))
+    points = pointCloud(pos, weights, sizes, landPointSize())
     globe.remove(network)
     globe.add(network)
   }).catch((error) => {
