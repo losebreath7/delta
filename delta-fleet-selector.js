@@ -1,6 +1,6 @@
 /* Stage 1: make the approved nine-icon grid switch only the profile photo.
- * Eight still photographs come from the preserved DELTA monitoring draft.
- * The native branded tractor, its controls and the handoff remain untouched.
+ * Eight branded, transparent profiles supplied in DELTA-opaque.zip.
+ * The ninth branded profile is the native tractor slot; controls and handoff retained.
  * No x-ray image or scanning code is loaded here. */
 const grid=document.querySelector('.fleet');
 const scene=document.querySelector('.scene');
@@ -10,15 +10,15 @@ const start=document.getElementById('start');
 const cells=Array.from(grid?.querySelectorAll('li')??[]);
 if(grid&&scene&&truck&&title&&start&&cells.length===9){
  const photos=[
-  {label:'Легковой автомобиль',file:'e87b63dbb5c30a47.webp',size:[1672,941],bounds:[115,274,1567,711],w:.75,h:.64},
-  {label:'Самосвал',file:'bcdbec64c33276b5.webp',size:[1524,1032],bounds:[147,296,1427,869],w:.84,h:.69},
+  {label:'Легковой автомобиль',file:'car.webp',size:[2094,635],bounds:[3,3,2091,632],w:.75,h:.64},
+  {label:'Самосвал',file:'dump.webp',size:[2122,712],bounds:[3,3,2119,709],w:.84,h:.69},
   {label:'Седельный тягач с прицепом'},
-  {label:'Рефрижератор',file:'e82db64dea343e74.webp',size:[1524,1032],bounds:[126,225,1409,872],w:.81,h:.69},
-  {label:'Гусеничный экскаватор',file:'9520598fd418ff9f.webp',size:[1536,1024],bounds:[13,88,1518,898],w:.84,h:.74},
-  {label:'Топливная ёмкость',file:'24b0203c442bf0d3.webp',size:[1536,1024],bounds:[79,78,1465,972],w:.79,h:.68},
-  {label:'Тепловоз',file:'1e2f69293a03bd88.webp',size:[1672,941],bounds:[108,84,1672,847],w:.96,h:.72},
-  {label:'Вагон',file:'41f0a43e661dcdc8.webp',size:[1536,1024],bounds:[56,289,1482,840],w:.93,h:.68},
-  {label:'Животное',file:'f973f6be1d6dbb28.webp',size:[1536,1024],bounds:[263,23,1269,991],w:.7,h:.73}
+  {label:'Рефрижератор',file:'reefer.webp',size:[1633,692],bounds:[3,3,1630,689],w:.81,h:.69},
+  {label:'Гусеничный экскаватор',file:'excavator.webp',size:[1335,519],bounds:[3,3,1332,516],w:.84,h:.74},
+  {label:'Топливная ёмкость',file:'tank.webp',size:[2126,700],bounds:[3,3,2123,697],w:.79,h:.68},
+  {label:'Тепловоз',file:'locomotive.webp',size:[2067,526],bounds:[3,3,2064,523],w:.96,h:.72},
+  {label:'Вагон',file:'wagon.webp',size:[2129,567],bounds:[3,3,2126,564],w:.93,h:.68},
+  {label:'Животное',file:'animal.webp',size:[1202,1135],bounds:[3,3,1199,1132],w:.7,h:.73}
  ];
  const styles=document.createElement('style');styles.textContent=`
  .fleet li[role=button]{cursor:pointer;touch-action:manipulation;user-select:none}
@@ -26,7 +26,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
  .fleet li[role=button]:focus-visible{outline:2px solid #85b1ff;outline-offset:5px;border-radius:4px}
  .truck[data-fleet-selected]:not([data-fleet-selected="2"])>img{visibility:hidden}
  .truck[data-fleet-selected]:not([data-fleet-selected="2"])::after{visibility:hidden}
- .truck .fleet-profile{position:absolute;bottom:0;overflow:hidden;pointer-events:none;scale:-1 1}
+ .truck .fleet-profile{position:absolute;bottom:0;overflow:hidden;pointer-events:none}
  .truck .fleet-profile img{position:absolute;max-width:none;max-height:none;display:block;object-fit:fill}
  .actions #start[disabled]{opacity:.5;cursor:default}
  `;document.head.append(styles);
@@ -35,7 +35,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
  const imageCache=photos.map(p=>{
   if(!p.file)return null;
   const image=new Image();image.decoding='async';image.alt=p.label;
-  image.src=new URL('delta-monitor-ready/media/'+p.file,document.baseURI).href;
+  image.src=new URL('delta-monitor-ready/opaque/'+p.file,document.baseURI).href;
   const decoded=image.decode().catch(()=>{});
   return {image,decoded};
  });

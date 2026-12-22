@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['GPS-ошейник','GPS-ошейник']];
- const points=[[70.99,30.61]];
+ const points=[[77,26]];
  const S={point:0,stamp:'08:15'};
  const coords=['43,31° · 77,12°','43,32° · 77,13°','43,33° · 77,15°','43,32° · 77,16°'];
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null;

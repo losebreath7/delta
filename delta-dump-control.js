@@ -6,8 +6,8 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['Подъём кузова','Кузов'],['Уровень топлива','Топливо'],['Давление в шинах','Шины'],['Нагрузка на оси','Оси'],['Кабина водителя','Кабина'],['Видеоконтроль','Камеры']];
- // The draft's original points transformed through its image crop and horizontal mirror.
- const points=[[36.04,31.63],[55.48,73.33],[81.9,84.07],[26.47,84.07],[85.89,30.14],[93.36,16.23]];
+ // Sensor positions on the branded right-facing DELTA-opaque profile.
+ const points=[[33,35],[60,75],[18,82],[34,82],[88,39],[95,17]];
  const S={angle:0,stamp:'',litres:218,volume:0,qty:30,tyre:0,press:[82,82,82,82,85,85,85,85],ax:0,load:[64,66,80,80],limit:[80,80,100,100],belt:true,light:false,cam:3,alert:0,sound:false};
  const minLoad=[34,36,17,17],views=['Спереди','Слева','Справа','Сзади','Кабина'],warnings=['Тревога снята','Препятствие позади','Усталость водителя','Водитель отвлёкся'];
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null,clockTimer=null,soundCtx=null;
@@ -78,7 +78,6 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  @media(max-width:370px) and (orientation:portrait){
  .dump-pins .pin{width:24px;height:24px}
  .dump-pins .pin span{width:18px;height:18px;font-size:9px}
- .dump-pins .pin:nth-child(6){--y:8%!important}
  .dump-active #detail[data-dump-index="0"] .dump-tech .dump-visual{height:min(10dvh,80px);max-height:10dvh}
  .dump-active #detail[data-dump-index="1"] .view{gap:3px}
  .dump-active #detail[data-dump-index="1"] .dump-value{font-size:29px}

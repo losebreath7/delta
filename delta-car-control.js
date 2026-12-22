@@ -7,10 +7,8 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['GPS-трекер','GPS'],['Реле блокировки','Реле'],['CAN-шина','CAN'],['Датчики открытия','Двери'],['Тревожная кнопка','SOS'],['Противоугонный маяк','Маяк'],['Моточасы','Моточасы'],['Идентификация водителя','Водитель']];
- const origCoords=[[62.27,36.36],[24.05,49.73],[47.57,54.19],[90.94,55.06],[55.8,43.88],[94.9,39.69],[28.17,67.63],[74.03,38.69]];
- // Convert the draft's viewport pin coordinates to its original image,
- // then into the cropped, mirrored photo's coordinate system.
- const points=origCoords.map(([x,y])=>[100-(1672*(x+9.642562)/169.272727-113)/1456*100,(941*(y+24.714876)/142.899793-272)/441*100]);
+ // Coordinates on the new branded DELTA-opaque car profile.
+ const points=[[58,25],[91,49],[72,53],[42,57],[66,42],[10,56],[84,83],[48,30]];
  const doors=['Капот','Левая передняя','Правая передняя','Левая задняя','Правая задняя','Багажник'];
  const drivers=['Александр К.','Дана М.'];
  const S={blocked:false,fuel:76,run:false,seconds:0,opened:new Set(),sos:false,lost:false,driver:0,swap:'',lastDoor:'Нет событий',route:0,speed:0,history:false,notice:'',warning:false};
@@ -72,7 +70,6 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  @media(orientation:portrait){
  .car-pins .pin{width:30px;height:30px}
- .car-pins .pin:first-child{--y:15%!important}
  .car-active #control{grid-template-columns:1fr 1fr}
  .car-active #sensors{grid-area:2/1/3/-1;justify-content:flex-start;gap:12px}
  .car-active #detail .car-visual{max-height:17dvh;height:clamp(72px,15dvh,145px)}

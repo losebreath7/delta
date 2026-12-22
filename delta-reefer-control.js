@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['Уровень топлива','Топливо'],['Температура','Температура'],['Влажность','Влажность'],['Освещение','Свет'],['Двери фургона','Двери'],['Маяк груза','Маяк']];
- const points=[[55.98,76.84],[66.95,11.24],[43.02,53.97],[30.06,19.19],[4.14,39.06],[22.09,56.95]];
+ const points=[[53,80],[80,11],[48,33],[31,20],[5,46],[70,48]];
  const S={litres:64,delta:0,hot:false,wet:false,light:false,door:false,away:false,when:'10:18'};
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null;
  const fmt=n=>n.toLocaleString('ru-RU'),pad=n=>String(n).padStart(2,'0'),now=()=>new Date().toLocaleTimeString('ru-RU');
@@ -84,7 +84,6 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  .reefer-active #detail .reef-row{gap:6px;padding:2px 0}
  .reefer-active #detail .reef-legend{font-size:9px}
  .reefer-active #detail .reef-display{gap:3px}
- .reef-pins .pin:nth-child(2){--y:9%!important}
  }
  `;document.head.append(css);
  const pinLayer=document.createElement('div');pinLayer.className='reef-pins';pinLayer.hidden=true;truck.append(pinLayer);

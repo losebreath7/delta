@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['Уровень топлива','Уровень'],['Приём и выдача','Поток'],['Температура и плотность','Топливо'],['Люк','Люк'],['Насос','Насос']];
- const points=[[66.95,51.94],[13.11,35.99],[51,8.08],[67.95,9.08],[19.09,66.89]];
+ const points=[[30,46],[96,78],[61,12],[72,13],[92,29]];
  const S={litres:16240,in:4200,out:1860,warm:false,lid:false,on:false,start:0,total:8040,stamp:'07:54'};
  const capacity=20000,initial=13900;
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null,timer=null;
@@ -94,8 +94,6 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  @media(prefers-reduced-motion:reduce){.tank-active #detail .tank-pump-rotor.running{animation:none}}
  @media(max-width:370px) and (orientation:portrait){
  .tank-active #detail .tank-value.time{font-size:25px}
- .tank-pins .pin:nth-child(3){--x:42%!important}
- .tank-pins .pin:nth-child(4){--x:72%!important}
  }
  `;document.head.append(css);
  const pinLayer=document.createElement('div');pinLayer.className='tank-pins';pinLayer.hidden=true;truck.append(pinLayer);

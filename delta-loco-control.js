@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['CAN-шина S7','CAN S7'],['Топливные баки','Баки'],['Расход топлива','Расход'],['Дисплей машиниста','Дисплей'],['Видеоконтроль','Камеры']];
- const points=[[58.02,41.1],[16.1,82.94],[39.05,64.01],[86.96,26.16],[76.99,16.2]];
+ const points=[[58,42],[43,83],[34,61],[91,29],[80,20]];
  const S={high:false,tanks:[2840,2710],tank:0,losses:[false,false],warning:false,cam:0};
  const views=['Обзор пути','Кабина'];
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null;
@@ -103,8 +103,6 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  .loco-active #detail .loco-camera .loco-visual{max-height:16dvh}
  }
  @media(max-width:370px) and (orientation:portrait){
- .loco-pins .pin:nth-child(4){--x:92%!important;--y:34%!important}
- .loco-pins .pin:nth-child(5){--x:70%!important;--y:8%!important}
  .loco-active #detail .loco-tank-caption{font-size:10px}
  .loco-active #detail .loco-tank-button .loco-visual{height:36px}
  .loco-active #detail .loco-tank-button{padding:4px}

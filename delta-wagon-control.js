@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['GPS-трекер','GPS'],['Температура букс','Буксы'],['Тормозная система','Тормоза'],['Загрузка вагона','Вес']];
- const points=[[82.97,31.01],[73.98,88.69],[45.05,73.78],[36.06,38.97]];
+ const points=[[84,26],[80,87],[56,72],[46,38]];
  const S={station:0,hot:false,brake:false,weight:54.2};
  const stops=['Алматы-1','Жетыген','Конаев'],coords=['43,34° · 76,95°','43,68° · 77,12°','43,86° · 77,06°'],temps=[38,39,37,41,38,42,39,40];
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null;

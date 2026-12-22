@@ -6,7 +6,7 @@ const panel=document.getElementById('control'),start=document.getElementById('st
 const dialog=document.querySelector('dialog'),eventsBox=document.getElementById('events');
 if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  const defs=[['Уровень топлива','Топливо'],['Видеокамеры','Камеры'],['Наклон ковша','Ковш'],['Расход топлива','Расход']];
- const points=[[14.1,64.93],[40.03,53.98],[92.89,47.01],[30.05,73.88]];
+ const points=[[12,51],[36,25],[92,80],[24,70]];
  const S={litres:236,delta:0,cam:0,angle:0,cycles:142,power:1};
  const views=['Спереди','Справа','Сзади','Слева'],modes=['Холостой ход','Рабочий режим','Под нагрузкой'],angles=[38,75,125],bucketModes=['Набор грунта','Подъём','Разгрузка'],rates=[4.2,17.8,24.6];
  const log=[],original=[...panel.childNodes];let active=false,index=0,detail=null,menu=null;
