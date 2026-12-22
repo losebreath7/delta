@@ -11,10 +11,6 @@ const selectors = [
   // The inquiry title is static so it is readable on direct navigation.
   '.delta-inquiry .inquiry-kicker',
   '.delta-inquiry .inquiry-copy',
-  '#delta-footer .section-title',
-  '#delta-footer .contact-line span',
-  '#delta-footer .consultation-copy',
-  '#delta-footer .privacy-note',
   '.catalog-card h3',
   '.catalog-card-description',
   '.catalog-empty p'

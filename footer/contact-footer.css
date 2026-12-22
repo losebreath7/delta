@@ -1,0 +1,81 @@
+/* Frame 248: the two-column Figma footer, translated into responsive HTML.
+   Original PDF vector icons are retained as inline SVG. */
+#delta-footer.delta-contact-footer{
+ --fu:clamp(.76px,.052083333vw,1.25px);
+ --footer-col:calc(388 * var(--fu));
+ position:relative;z-index:8;isolation:isolate;
+ display:block;width:100%;max-width:100vw;min-height:0;
+ margin:0;padding:calc(40 * var(--fu)) calc(39.4 * var(--fu)) calc(36.5 * var(--fu)) calc(44.6 * var(--fu));
+ background:#000;color:#fff;box-sizing:border-box;font-family:var(--delta-type,"Exo 2",Arial,sans-serif);
+}
+#delta-footer.delta-contact-footer .delta-contact-grid{
+ display:grid;grid-template-columns:minmax(0,1fr) var(--footer-col);
+ align-items:start;gap:40px;padding-bottom:calc(11 * var(--fu));
+ border-bottom:calc(.5 * var(--fu)) solid #fff;
+}
+#delta-footer.delta-contact-footer .section-title{
+ color:#fff;font-size:calc(22.3 * var(--fu));font-weight:500;line-height:1.25;
+ letter-spacing:0;text-transform:none;margin:0;
+}
+#delta-footer.delta-contact-footer .delta-contact-list{
+ display:grid;justify-items:start;align-content:start;gap:calc(3 * var(--fu));min-width:0;
+}
+#delta-footer.delta-contact-footer .delta-contact-list .section-title{
+ margin:0 0 calc(12 * var(--fu)) calc(36.5 * var(--fu));
+}
+#delta-footer.delta-contact-footer .contact-line{
+ display:flex;align-items:center;gap:calc(14 * var(--fu));min-height:calc(27.5 * var(--fu));
+ font-size:calc(22.3 * var(--fu));font-weight:300;line-height:1.2;color:#fff;text-decoration:none;
+ transition:color .18s;white-space:nowrap;
+}
+#delta-footer.delta-contact-footer .contact-icon{
+ display:block;width:calc(22.5 * var(--fu));height:calc(23 * var(--fu));
+ flex:none;object-fit:contain;overflow:visible;
+}
+#delta-footer.delta-contact-footer .mail-line span{margin-left:calc(9.5 * var(--fu))}
+#delta-footer.delta-contact-footer .contact-line:hover{color:#98b8ff}
+#delta-footer.delta-contact-footer .delta-consultation{
+ display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0;
+}
+#delta-footer.delta-contact-footer .delta-consultation .section-title{font-size:calc(20.45 * var(--fu))}
+#delta-footer.delta-contact-footer .consultation-copy{
+ font-size:calc(20.45 * var(--fu));font-weight:300;line-height:1.25;color:#fff;
+ margin:calc(15 * var(--fu)) 0 calc(18 * var(--fu));white-space:nowrap;
+}
+#delta-footer.delta-contact-footer .consultation-button{
+ display:inline-flex;align-items:center;justify-content:space-between;
+ width:calc(324 * var(--fu));height:calc(48 * var(--fu));min-height:0;
+ max-width:100%;box-sizing:border-box;padding:0 calc(18 * var(--fu));
+ border:calc(.9 * var(--fu)) solid #fff;border-radius:999px;
+ background:transparent;font-size:calc(20.45 * var(--fu));font-weight:300;line-height:1.15;
+ color:#fff;text-decoration:none;gap:calc(16 * var(--fu));white-space:nowrap;
+ transition:background .18s,color .18s;
+}
+#delta-footer.delta-contact-footer .button-arrow{
+ width:calc(44.58 * var(--fu));height:auto;fill:currentColor;stroke:none;flex:none;
+}
+#delta-footer.delta-contact-footer .consultation-button:hover{background:#fff;color:#000}
+#delta-footer.delta-contact-footer .delta-contact-bottom{
+ display:grid;grid-template-columns:minmax(0,1fr) var(--footer-col);
+ padding-top:calc(12 * var(--fu));
+}
+#delta-footer.delta-contact-footer .privacy-note{
+ display:block;grid-column:2;text-align:center;margin:0;color:#7a7a7a;
+ font-family:var(--delta-type,"Exo 2",Arial,sans-serif);font-size:calc(14 * var(--fu));font-weight:300;line-height:1.3;
+}
+#delta-footer.delta-contact-footer a:focus-visible{outline:2px solid #5687f4;outline-offset:3px}
+@media(max-width:767px){
+ #delta-footer.delta-contact-footer{
+  --fu:.9px;
+  padding:28px 20px 24px;
+ }
+ #delta-footer.delta-contact-footer .delta-contact-grid{grid-template-columns:1fr;gap:30px;padding-bottom:24px}
+ #delta-footer.delta-contact-footer .delta-contact-list .section-title{margin-left:35px;margin-bottom:8px}
+ #delta-footer.delta-contact-footer .contact-line{font-size:18px;min-height:34px;gap:12px}
+ #delta-footer.delta-contact-footer .section-title,#delta-footer.delta-contact-footer .delta-consultation .section-title{font-size:19px}
+ #delta-footer.delta-contact-footer .consultation-copy{font-size:16px;white-space:normal;margin:12px 0}
+ #delta-footer.delta-contact-footer .consultation-button{font-size:16px;width:100%;max-width:330px;height:44px}
+ #delta-footer.delta-contact-footer .delta-contact-bottom{grid-template-columns:1fr;padding-top:13px}
+ #delta-footer.delta-contact-footer .privacy-note{grid-column:1;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#delta-footer.delta-contact-footer a{transition:none}}
