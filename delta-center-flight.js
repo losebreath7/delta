@@ -5,8 +5,8 @@
  document.documentElement.dataset.deltaFlight = 'ready';
 
  const approachEnd=.23, overviewEnd=.422, faceEnd=.65, eyeEnd=.85;
- const enter=poses[0], overview=[-.68,2.38,4.63,-1.46,-.17], face=poses[4];
- const orbitToFace=glide(overview,face,0,4);
+ const enter=poses[0], face=poses[4];
+
  const blank=sky.children.find(x=>x.isMesh)?.material;
  const starsMat=field.material;
  const skyShader=`
@@ -249,11 +249,70 @@
  const segment=(x,a,b)=>clamp01((x-a)/(b-a));
  const phase=x=>x<approachEnd?'map':x<overviewEnd?'overview':x<faceEnd?'face':x<eyeEnd?'pupil':'space';
  // Share tangents at each shot, so map, turn and approach are one continuous move.
+ const response=headRig.response={};
+ function respond(x){
+  const step=(a,b)=>smooth(segment(x,a,b));
+  const weight=step(.36,.44)*(1-step(.582,.632));
+  const reach=step(.446,.489);
+  const click=step(.49,.497)*(1-step(.501,.509));
+  response.weight=weight;
+  response.lean=.043*step(.413,.49)*(1-step(.516,.599));
+  response.yaw=.32*step(.39,.454)-.28*step(.512,.58);
+  response.nod=-.12-.1*step(.448,.478)+.19*step(.505,.539)-.087*step(.54,.56);
+  response.click=click;
+  response.dx=.032*reach;
+  response.dz=-.023*reach;
+  drawIncident(x);
+ }
+ // Redraw only on state changes. The terminal's normal refresh resumes on rewind.
+ function drawIncident(x){
+  const phase=x<.255?0:x<.445?1:x<.497?2:3;
+  const data=rigDisplay.userData;
+  if((data.incident||0)===phase)return;
+  data.incident=phase;
+  if(!phase){rigDisplay.userData.restore();return;}
+  const accepted=phase===3;
+  const accent=accepted?'#4e86ff':'#ff5667';
+  const c=rigDisplay.map.image.getContext('2d');
+  c.save();c.resetTransform();
+  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
+  const text=(s,x,y,size,color='#f5fbff')=>{
+   c.fillStyle=color;c.font='bold '+size+'px Arial, sans-serif';c.fillText(s,x,y,716);
+  };
+  box(0,0,768,429,'#08192c');
+  box(0,0,768,70,'#132f4d');
+  box(0,0,9,70,accent);
+  text('Объект № 047   ·   Караганда',29,47,34);
+  text('Возможный слив топлива',28,129,48);
+  text('−18 л за 3 минуты',30,186,41,'#ff838a');
+  if(phase>1){
+   for(let y=213;y<330;y+=36)box(31,y,704,2,'#254662');
+   c.beginPath();
+   for(const [x,y] of [[32,220],[159,220],[226,226],[353,223],[389,244],[437,301],[538,305],[601,302],[735,304]])c.lineTo(x,y);
+   c.strokeStyle='#ff6873';c.lineWidth=7;c.stroke();
+  }
+  box(26,337,716,76,accepted?'#285fed':'#92243a');
+  c.textAlign='center';
+  text(accepted?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',384,389,41);
+  if(phase===2){
+   c.translate(686,375);c.beginPath();c.moveTo(0,0);c.lineTo(9,33);c.lineTo(16,21);c.lineTo(31,18);c.closePath();
+   c.fillStyle='white';c.fill();
+  }
+  c.restore();rigDisplay.map.needsUpdate=true;
+ }
+
  function track(aspect){
   const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,3.98,0,.005];
-  const knots=[0,.14,approachEnd,.321,overviewEnd,.458,.506,.558,.61,faceEnd];
-  const points=[enter,[0,2.46,7.05,0,.008],map,[-.42,2.60,4.16,-.65,-.072],overview,
-   ...[.28,.45,.62,.80].map(u=>orbitToFace.at(u)),face];
+  // Pass the right shoulder, then round the headset into the original portrait.
+  const narrow=aspect<.8;
+  const knots=[0,.14,approachEnd,.321,.383,.438,.478,.52,.545,.577,.61,.632,faceEnd];
+  const points=[enter,[0,2.46,7.05,0,.008],map,[-.42,2.60,4.16,-.65,-.072],
+   [-.24,2.19,4.88,-1.13,-.25],[1.41,1.88,4.87,-.57,-.36],
+   [2.345,1.592,4.16,narrow?-.062:.09,-.327],
+   [2.585,1.465,narrow?4.128:3.966,narrow?.093:.28,-.291],
+   [2.78,1.44,3.816,narrow?.71:.81,-.244],
+   [2.74,1.405,3.486,1.984,-.125],
+   [2.365,1.391,3.23,2.68,-.10],[2.143,1.398,3.154,3.04,-.11],face];
   for(let i=1;i<points.length;i++){
    points[i]=points[i].slice();
    const a=points[i-1][3],v=points[i][3]-a;
@@ -652,7 +711,7 @@
   const label=phase(x);
   if(document.documentElement.dataset.deltaPhase!==label)document.documentElement.dataset.deltaPhase=label;
   tune(dt);
-  if(x<eyeEnd)animatePeople(now);
+  if(x<eyeEnd){respond(x);animatePeople(now);}
   if(x<faceEnd){
    if(now-lastScreen>65){refresh(now);lastScreen=now;}
    dots.forEach(f=>f(now));demoTelemetry(now);showAlarm(x);

@@ -198,8 +198,10 @@ if(section){
    revealRoom(travel,stage.offsetHeight);
    const h=stage.offsetHeight;
    const base=(flatRoute?1.55:innerWidth<=767?4.24:5.18)*h;
-   const intro=flatRoute?4*h:base+1.35*h;
-   const orbit=flatRoute?base:.85*base;
+   // Match the extra 245svh in delta-outro.css only inside the operator pass.
+   const extra=flatRoute?0:2.45*h;
+   const intro=flatRoute?4*h:base+1.35*h+extra;
+   const orbit=flatRoute?base:.85*base+extra;
    const route=(innerWidth<=767?16.8:15)*h;
    const cut=roadEnd(), start=storySplit();
    // Hermite ramp from rest to the original camera speed. Past the join
@@ -207,7 +209,20 @@ if(section){
    const lead=(flatRoute ? .16 : .32)*h, join=(flatRoute ? .44 : .72)*h;
    const u=clamp((travel+lead)/(join+lead));
    const camera=travel<join ? u*u*(join+(join-lead)*(1-u)) : travel;
-   current=travel<orbit?start*.85*camera/orbit
+   let room=.85*camera/(orbit-extra);
+   if(extra&&camera>.33*base){
+    if(camera>=.64*base+extra)room=(camera-extra)/base;
+    else{
+     // Invert the smooth distance ramp, preserving speed at both ends.
+     let lo=.33,hi=.64;
+     for(let i=0;i<18;i++){
+      const mid=(lo+hi)/2,t=(mid-.33)/.31;
+      if(mid*base+extra*t*t*(3-2*t)<camera)lo=mid;else hi=mid;
+     }
+     room=(lo+hi)/2;
+    }
+   }
+   current=travel<orbit?start*room
     :travel<intro?start*(.85+.15*(travel-orbit)/(intro-orbit))
     :travel<intro+route?start+(cut-start)*routeDistance((travel-intro)/route)/1094
     :cut+(1-cut)*clamp((travel-intro-route)/Math.max(1,span-intro-route));
@@ -288,7 +303,7 @@ if(section){
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      frame.contentWindow.deltaMapAlert=mapAlert;
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=27',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=28',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

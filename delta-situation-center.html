@@ -727,6 +727,8 @@ function movingPerson(root,g,map,id){
  roughnessFactor=mix(roughnessFactor,.94,smoothstep(1.448,1.468,portrait.y));`)
  shader.vertexShader='varying vec3 portrait;\n'+shader.vertexShader.replace('#include <begin_vertex>','portrait=position;\n#include <begin_vertex>')
  }
+ shader.uniforms.lean=rig.lean??={value:0}
+ shader.vertexShader='uniform float lean;\n'+shader.vertexShader
  shader.uniforms.life=state;shader.uniforms.typing=hands
  shader.uniforms.press={value:rig.press};shader.uniforms.slide={value:rig.delta}
  shader.vertexShader='attribute vec4 pad;uniform vec4 press;uniform vec2 slide;attribute vec4 weights9;uniform vec4 life,typing;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -736,7 +738,7 @@ function movingPerson(root,g,map,id){
  float shoulder=smoothstep(.88,1.18,position.y);
  float breath=life.z*shoulder;
  transformed.y+=breath;
- transformed.z-=.62*breath;
+ transformed.z-=.62*breath+lean*shoulder;
  transformed.y+=weights9.x*life.w;
  transformed.z-=abs(weights9.x)*life.w*.31;
  transformed.x+=weights9.w*typing.z;
@@ -769,10 +771,16 @@ function animatePeople(now){
  state.value.set((glance*.13+.016*Math.sin(sec*1.8))*still*attention,((id===3?-.034:-.092)+.021*Math.sin(sec*1.6)+.025*work)*still*attention,(.0028*Math.sin(sec*1.41+.34*Math.sin(sec*.36))+.00052*Math.sin(sec*2.82))*still,closing*still)
  let rig=rigs.get(id)
  if(actors.find(a=>a.id===id).state===state)workCycle(id,sec)
+ if(id===3&&rig.response){
+ const {weight,yaw,nod,lean}=rig.response
+ state.value.x=T.MathUtils.lerp(state.value.x,yaw,weight)
+ state.value.y=T.MathUtils.lerp(state.value.y,nod,weight)
+ if(rig.lean)rig.lean.value=lean
+ }
  if(rig.headset){
  rig.closure.value=state.value.w;let h=rig.headset,p=new T.Vector3(0,1.255,.021)
  h.rotation.set(state.value.y,-state.value.x,0,'YXZ')
- h.position.copy(p).sub(p.clone().applyEuler(h.rotation));h.position.y+=state.value.z;h.position.z-=state.value.z*.62
+ h.position.copy(p).sub(p.clone().applyEuler(h.rotation));h.position.y+=state.value.z;h.position.z-=state.value.z*.62+(rig.response?.lean||0)
  }
  let shift=.8*glance+.19*Math.tanh(7*Math.sin(sec*1.73+.52*Math.sin(sec*2.7)))
  hands.value.set(.00088*Math.sin(sec*1.16)*still,.0007*work*still,.00158*shift*still*Math.sqrt(attention),[3,5,10].includes(id)?1.401:1.299)
@@ -833,7 +841,7 @@ caps.onBeforeCompile=sh=>{
 
 const rigs=new Map()
 function inputDevices(p,id){
- const seated=staff.includes(id),mouse=[5,6,10].includes(id),tall=[3,5,10].includes(id),keys=[],offset=mouse?-.056:0
+ const seated=staff.includes(id),mouse=[5,6,10].includes(id)||(scrollEmbed&&id===3),tall=[3,5,10].includes(id),keys=[],offset=mouse?-.056:0
  const base=group(p,offset,0,.305)
  box(base,0,.835,0,.337,.024,.131,black,.009)
  for(let i=0;i<14;i++)for(let j=0;j<5;j++){
@@ -935,10 +943,15 @@ function workCycle(id,sec){
  })
  if(r.mouse){
  let tap=(ease((u-2.22)/.061)-ease((u-2.31)/.089))+(ease((u-5.51)/.058)-ease((u-5.60)/.096))
+ if(r.response)tap=T.MathUtils.lerp(tap,r.response.click,r.response.weight)
  r.press.w=tap*.16
  r.m.children[0].scale.y=1-tap*.016;r.m.children[0].position.y=.845-tap*.000352
  let dx=.015*(ease((u-1)/.82)-ease((u-2.6)/.55))-.009*(ease((u-4.8)/.45)-ease((u-6)/.63))
  let dz=.009*(ease((u-1.3)/.6)-ease((u-3.1)/.8))
+ if(r.response){
+ dx=T.MathUtils.lerp(dx,r.response.dx,r.response.weight)
+ dz=T.MathUtils.lerp(dz,r.response.dz,r.response.weight)
+ }
  r.delta.set(dx,dz);r.m.position.set(r.mx+dx,0,r.mz+dz)
  }
 }
@@ -1113,12 +1126,15 @@ function consoleDesk(p,id){
  for(let j=0;j<6;j++)box(p,-.527+j*.034,.866,.245,.024,.004,.028,j===id%6?signal:metal)
 }
 
+let rigDisplay;
 function terminal(id,s){
  let serial=2*id+(s>0?1:0),i=(3*id+(s>0?1:0)+Math.floor(id/4))%6
  let mat=tex(768,429,()=>{}),c=mat.map.image.getContext('2d')
  mat.transparent=false;mat.map.anisotropy=1
+ if(scrollEmbed&&id===3&&s===1)rigDisplay=mat
  c.scale(.75,.75)
  function update(time){
+ if(mat===rigDisplay&&mat.userData.incident)return
  let k=time*.001,n=Math.floor(k*.55)+serial*11
  c.drawImage(panels[i].map.image,0,0)
  let text=(v,x,y,size,color='#b5d8ff')=>{c.font='500 '+size+'px Arial';c.fillStyle=color;c.fillText(v,x,y)}
@@ -1157,6 +1173,7 @@ function terminal(id,s){
  }
  mat.map.needsUpdate=true
  }
+ if(mat===rigDisplay)mat.userData.restore=()=>update(performance.now())
  update(0);live.push({update,next:serial*61,period:(i===0?240:950)+serial*13});return mat
 }
 let cursor=0
