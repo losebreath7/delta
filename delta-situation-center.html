@@ -300,7 +300,7 @@ function national(c){
  c.font='600 '+(i?23:31)+'px Arial';c.lineWidth=6;c.strokeStyle='#102842';c.strokeText(name,x+dx,y+dy);c.fillStyle='#f0f7ff';c.fillText(name,x+dx,y+dy)
  }
  brand(c,51,32,260);c.fillStyle='#d9e8ff';c.font='500 33px Arial';c.fillText('КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1145,67)
- c.fillStyle='#8baacb';c.font='26px Arial';c.fillText('ДЕМО      /      UTC +5',2659,63)
+ c.fillStyle='#8baacb';c.font='26px Arial';c.fillText('UTC +5',2820,63)
 }
 const live=[]
 function readout(index){
@@ -341,11 +341,11 @@ for(let f of world.objects.countries.geometries)for(let poly of f.type=='Polygon
 c.restore()
 let pts=[[76.9,43.24],[121,31],[104,1],[55,25],[4,52],[-74,40],[-46,-24],[151,-34],[29,41],[77,19],[-118,34],[18,-34]].map(([x,y])=>[1460+x*5.5,614-y*5.5])
 for(let [i,[x,y]] of pts.entries()){let [a,b]=pts[[1,2,7,2,0,4,5,1,3,3,5,6][i]];if(!mode)routes.push([x,y,a,b]);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((a+x)/2,Math.min(y,b)-105,a,b);c.strokeStyle=i%3?'#aacaff':'#ffffff';c.lineWidth=3;c.stroke();c.shadowBlur=22;c.shadowColor=c.strokeStyle;c.fillStyle='#fff';c.beginPath();c.arc(x,y,8,0,7);c.fill();c.shadowBlur=0}
-label('ALMATY',1920,349,21);c.strokeStyle='#accbff';c.beginPath();c.arc(1883,376,17,0,7);c.stroke();brand(c,54,13,282);label('DEMO    /    ALMATY    UTC+5',2510,68,31)
+label('ALMATY',1920,349,21);c.strokeStyle='#accbff';c.beginPath();c.arc(1883,376,17,0,7);c.stroke();brand(c,54,13,282);label('ALMATY    UTC+5',2670,68,31)
 for(let x of [48,2520])for(let j=0;j<3;j++){let y=116+j*295;c.fillStyle='#0e2a57fa';c.fillRect(x,y,504,274);label(['ОБЪЕКТЫ В СЕТИ','ТРАНСПОРТ','ОБОРУДОВАНИЕ','СОБЫТИЯ ЗА ЧАС','ДАТЧИКИ','ДОСТУПНОСТЬ'][j+(x>500?3:0)],x+24,y+46);label(['1 284','846','438','42','2 434','98,6%'][j+(x>500?3:0)],x+24,y+121,60);for(let n=0;n<45;n++){c.fillStyle=n%11?'#5687F4':'#ffffff';c.fillRect(x+25+n*10,y+245,6,-20-(Math.sin(n*.4+j)+Math.cos(n*.16+x)+2)*18+12*Math.sin(n*3))}}
 if(mode===1){
  c.fillStyle='#06152a';c.fillRect(0,0,3072,1024)
- brand(c,82,60,406);label('УРОВЕНЬ ТОПЛИВА',660,144,76);label('ДЕМО',2560,135,62,'#90adf4')
+ brand(c,82,60,406);label('УРОВЕНЬ ТОПЛИВА',660,144,76)
  const cities=['Экскаватор','Генератор','Погрузчик','Автокран','Тягач']
  for(let j=0;j<5;j++){
  const y=240+j*147
@@ -357,7 +357,7 @@ if(mode===1){
 }
 if(mode===2){
  c.fillStyle='#06152a';c.fillRect(0,0,3072,1024)
- label('МОТОЧАСЫ',86,134,78);label('24 Ч   /   ДЕМО',2380,130,62,'#99bfff')
+ label('МОТОЧАСЫ',86,134,78);label('24 Ч',2760,130,62,'#99bfff')
  for(let j=0;j<3;j++){
  let x=72+997*j;c.fillStyle='#0e2a57';c.fillRect(x,208,942,737)
  label(['ДГУ–04','ДГУ–07','ДГУ–12'][j],x+62,338,68);label(['18,4 ч','13,7 ч','16,2 ч'][j],x+57,515,140)
@@ -373,7 +373,7 @@ const panels=Array.from({length:6},(_,i)=>{
  const ink='#e3eefb',muted='#88a5c9',active='#62d7c6',blue='#6da4ff',gold='#ecb270'
  function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
  function txt(t,x,y,size,color=ink){c.font='500 '+size+'px Arial';c.fillStyle=color;c.fillText(t,x,y)}
- rect(0,0,1024,572,'#09162a');brand(c,34,25,142);txt(titles[i],214,61,39);txt('ДЕМО    /    14:36',778,55,24,muted)
+ rect(0,0,1024,572,'#09162a');brand(c,34,25,142);txt(titles[i],214,61,39);txt('14:36',916,55,24,muted)
  rect(32,94,960,2,'#30435f')
  if(i===2||i===5){
  let data=i===2?['Вход в геозону','Запуск двигателя','Низкий уровень топлива','Связь восстановлена','Питание подключено','Остановка']:['Температура масла','Давление','Напряжение АКБ','Уровень топлива','Обороты','Температура ОЖ']
