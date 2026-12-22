@@ -26,22 +26,45 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  .car-active #sensors{min-width:0;overflow-x:auto;scrollbar-width:none;gap:clamp(9px,1.3vw,26px)}
  .car-active #sensors button{flex:0 0 auto;white-space:nowrap}
  .car-active #sensors::-webkit-scrollbar{display:none}
- .car-active #detail{min-height:0;align-content:center;gap:clamp(8px,2dvh,25px)}
- .car-active #detail .tools{gap:clamp(8px,1.65dvh,24px)}
+ .car-active #detail{min-height:0;align-content:center;align-items:center;gap:clamp(12px,3.8vw,64px)}
+ .car-active #detail .tools{gap:clamp(9px,2.1dvh,26px)}
+ .car-active #detail .view{min-width:0;display:grid;align-content:center;gap:clamp(8px,1.3dvh,17px)}
  .car-active #detail .options{flex-wrap:wrap}
- .car-active #detail .car-value{font-size:clamp(25px,min(5vw,7.8dvh),92px);line-height:1.04;font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
- .car-active #detail .car-metric{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}
+ .car-active #detail .car-value{font-size:clamp(26px,min(5vw,7.8dvh),90px);line-height:1.04;font-weight:500;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+ .car-active #detail .car-metric{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #22262c}
  .car-active #detail .car-metric b{font-weight:500;text-align:right}
  .car-active #detail .car-visual{display:block;width:100%;max-height:28dvh;height:auto}
- .car-active #detail .car-dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:clamp(7px,1.7dvh,18px)}
- .car-active #detail .car-dial{border:1px solid #293745;border-radius:10px;padding:clamp(4px,1dvh,12px);text-align:center;min-width:0}
- .car-active #detail .car-dial strong{display:block;font-size:clamp(18px,3.8dvh,43px);font-weight:500;line-height:1.2}
+ .car-active #detail .car-kicker{font-size:clamp(10px,1.3dvh,14px);line-height:1.3;letter-spacing:.085em;text-transform:uppercase;color:#8f9ba9;display:flex;gap:12px;align-items:center}
+ .car-active #detail .car-kicker::before{content:"";width:6px;height:6px;border-radius:50%;background:#386bff;flex:0 0 auto}
+ .car-active #detail .car-display{display:grid;gap:7px;min-width:0}
+ .car-active #detail .car-display p{line-height:1.15}
+ .car-active #detail .car-map-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+ .car-active #detail .car-map-head [data-car-speed]{font-size:clamp(23px,5.6dvh,62px);letter-spacing:-.05em;font-weight:500;line-height:1}
+ .car-active #detail .car-map-foot{display:flex;justify-content:space-between;gap:8px;color:#8995a5;font-size:clamp(10px,1.3dvh,15px)}
+ .car-active #detail .car-tech{border-top:1px solid #242a33;border-bottom:1px solid #242a33;padding:clamp(5px,1.1dvh,14px) 0}
+ .car-active #detail .car-tech .car-visual{max-height:20dvh}
+ .car-active #detail .car-telemetry{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:clamp(10px,2.3vw,30px);align-items:end}
+ .car-active #detail .car-telemetry>div{border-left:1px solid #252b34;padding-left:clamp(8px,1.4vw,16px);min-width:0;display:grid;gap:6px}
+ .car-active #detail .car-telemetry>div:first-child{border:0;padding:0}
+ .car-active #detail .car-telemetry strong{font-size:clamp(22px,min(4.6vw,6.3dvh),56px);font-weight:500;line-height:1;letter-spacing:-.05em;white-space:nowrap}
+ .car-active #detail .car-telemetry>div:first-child strong{font-size:clamp(34px,min(6vw,9.2dvh),96px)}
+ .car-active #detail .car-graph .car-visual{max-height:16dvh}
  .car-active #detail .car-door-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
- .car-active #detail .car-door-grid button{white-space:normal;line-height:1.1}
+ .car-active #detail .car-door-grid button{white-space:normal;line-height:1.1;border-radius:4px;padding-block:12px}
+ .car-active #detail .car-door-grid button[aria-pressed=true]{color:#ff997e;border-color:#99564b;background:#291713}
+ .car-active #detail .car-zone{cursor:pointer;outline:none}
+ .car-active #detail .car-zone:hover,.car-active #detail .car-zone:focus-visible{stroke:#fff;stroke-width:2}
+ .car-active #detail .car-signal{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+ .car-active #detail .car-signal .car-visual{max-height:21dvh}
+ .car-active #detail .car-clock-rule{height:clamp(16px,3.7dvh,38px);position:relative;margin:3px 0;background:repeating-linear-gradient(90deg,#26313f 0 1px,transparent 1px calc(100% / 60));border-bottom:1px solid #303846}
+ .car-active #detail .car-clock-rule::before{content:"";position:absolute;inset:auto 0 0;height:40%;background:repeating-linear-gradient(90deg,#596779 0 1px,transparent 1px calc(100% / 12))}
+ .car-active #detail .car-clock-rule [data-car-track]{height:100%;position:absolute;left:0;top:0;background:repeating-linear-gradient(90deg,#487aff 0 2px,transparent 2px calc(100% / 60))}
+ .car-active #detail .car-identity{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-items:center;border-top:1px solid #242a33;border-bottom:1px solid #242a33;padding:clamp(10px,2.6dvh,30px) 0}
+ .car-active #detail .car-identity .car-value{font-size:clamp(26px,min(4.3vw,7dvh),74px);overflow-wrap:anywhere}
+ .car-active #detail .car-identity .car-visual{max-height:20dvh}
  .car-active #detail .warning{color:#ff997e}
  .car-active #detail .car-ok{color:#81dabc}
- .car-active #detail .car-card{border:1px solid #2d3949;border-radius:12px;padding:clamp(8px,2dvh,24px);background:#101723;display:grid;gap:8px}
- .car-active #detail .car-status{font-size:clamp(13px,1.6dvh,17px)}
+ .car-active #detail .car-status{font-size:clamp(13px,1.6dvh,17px);line-height:1.4;max-width:42em}
  @media(orientation:landscape){
  .car-active #control{grid-template-columns:minmax(95px,1fr) minmax(0,3fr) minmax(95px,1fr)}
  .car-active #sensors{justify-content:safe center}
@@ -49,46 +72,71 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  @media(orientation:portrait){
  .car-pins .pin{width:30px;height:30px}
- /* GPS is mounted high inside the cabin; move the small-screen marker
-    toward the roof to separate it from SOS without leaving the vehicle. */
  .car-pins .pin:first-child{--y:15%!important}
  .car-active #control{grid-template-columns:1fr 1fr}
  .car-active #sensors{grid-area:2/1/3/-1;justify-content:flex-start;gap:12px}
- .car-active #detail .car-visual{max-height:18dvh;height:clamp(76px,16dvh,145px)}
- .car-active #detail .car-dials{gap:5px;margin-bottom:5px}
- .car-active #detail .car-dial{padding:5px}
- .car-active #detail .car-dial strong{font-size:clamp(17px,2.7dvh,24px)}
- .car-active #detail .car-door-grid button{min-height:30px}
- .car-active #detail .car-card{padding:7px;gap:3px}
- .car-active #detail .car-metric{padding:1px 0}
- .car-active #detail .car-value{font-size:clamp(25px,6dvh,54px)}
- .car-active #detail .tools{gap:6px}
- .car-active #detail{gap:7px}
+ .car-active #detail .car-visual{max-height:17dvh;height:clamp(72px,15dvh,145px)}
+ .car-active #detail .car-tech .car-visual{max-height:14dvh;height:clamp(65px,12dvh,120px)}
+ .car-active #detail .car-graph .car-visual{max-height:12dvh;height:clamp(52px,10dvh,105px)}
+ .car-active #detail .car-telemetry{gap:5px}
+ .car-active #detail .car-telemetry>div{padding-left:6px;gap:3px}
+ .car-active #detail .car-telemetry>div:first-child{padding:0}
+ .car-active #detail .car-telemetry strong{font-size:clamp(19px,4.4dvh,34px)}
+ .car-active #detail .car-telemetry>div:first-child strong{font-size:clamp(30px,6dvh,54px)}
+ .car-active #detail .car-door-grid button{min-height:31px;padding-block:7px}
+ .car-active #detail .car-metric{padding:3px 0}
+ .car-active #detail .car-value{font-size:clamp(26px,6dvh,54px)}
+ .car-active #detail .car-identity{grid-template-columns:1.55fr .75fr}
+ .car-active #detail .car-identity .car-value{font-size:clamp(20px,7vw,31px);overflow-wrap:normal;word-break:normal}
+ .car-active #detail .car-signal .car-visual,.car-active #detail .car-identity .car-visual{max-height:12dvh;height:clamp(65px,12dvh,110px)}
+ .car-active #detail .tools{gap:7px}
+ .car-active #detail .view{gap:6px}
+ .car-active #detail{gap:8px}
  }
  @media(max-width:370px) and (orientation:portrait){
  .car-pins .pin{width:22px;height:22px}
  .car-pins .pin span{width:17px;height:17px;font-size:8px}
- .car-active #detail{font-size:12px}
+ .car-active #detail{font-size:12px;gap:6px}
  .car-active #detail .car-status{font-size:11px}
+ .car-active #detail .tools{gap:5px}
+ .car-active #detail .view{gap:5px}
  .car-active #detail button{min-height:30px;padding:5px 8px;font-size:12px}
  .car-active #detail .car-door-grid{gap:4px}
- .car-active #detail .car-visual{max-height:16dvh}
- .car-active #detail .car-card{padding:5px}
+ .car-active #detail .car-visual{max-height:15dvh}
+ .car-active #detail .car-tech{padding:3px 0}
+ .car-active #detail .car-kicker{font-size:9px}
+ .car-active #detail .car-map-head [data-car-speed]{font-size:26px}
  }
  `;document.head.append(style);
  const pinLayer=document.createElement('div');pinLayer.className='car-pins';pinLayer.hidden=true;truck.append(pinLayer);
  const row=(a,b)=>'<div class="car-metric"><span class="muted">'+a+'</span><b>'+b+'</b></div>';
  const val=(v,caption='')=>'<div class="car-value">'+v+'</div>'+(caption?'<p class="muted">'+caption+'</p>':'');
  const svg=(content,box='0 0 400 150')=>'<svg class="car-visual" viewBox="'+box+'" role="img">'+content+'</svg>';
+ const kicker=(text)=>'<div class="car-kicker">'+text+'</div>';
  function map(beacon=false){
-  return svg('<defs><pattern id="car-map-grid" width="49" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="49" height="32" stroke="#29394d" stroke-width="3" fill="#111a27"/></pattern></defs><rect width="400" height="150" rx="8" fill="url(#car-map-grid)"/><path d="M0 25L155 85 400 13M255 0L295 150" fill="none" stroke="#354254" stroke-width="6"/><rect x="28" y="16" width="270" height="118" fill="#347aff13" stroke="#548bd5" stroke-dasharray="5 6"/><path data-car-path d="M48 113L130 89 119 53 214 26 232 92 353 57" fill="none" stroke="#629eff" stroke-width="3"/><g data-car-dot transform="translate('+(beacon?'232 92':'48 113')+')"><circle r="14" fill="#468eff55"/><circle r="6" fill="#70adff" stroke="white"/></g>'+(beacon&&S.lost?'<circle cx="232" cy="92" r="44" fill="none" stroke="#78afff" opacity=".7"/>':''));
+  // Schematic demo map, not a claim about a surveyed real-world street grid.
+  const minor=['M-20 142L188 -12','M-10 175L216 8','M28 178L252 16','M72 180L285 23','M117 185L332 27','M162 190L373 39','M211 191L420 52','M269 195L430 78','M-26 20L190 185','M10 -7L246 178','M65 -20L310 171','M109 -26L357 163','M164 -29L409 157','M225 -32L431 120','M283 -30L430 77'];
+  return svg('<defs><clipPath id="car-map-clip"><rect width="400" height="150" rx="4"/></clipPath></defs><g clip-path="url(#car-map-clip)"><rect width="400" height="150" rx="4" fill="#0b1017"/><g stroke="#242c37" stroke-width="1" fill="none">'+minor.map(d=>'<path d="'+d+'"/>').join('')+'</g><g stroke="#303b4b" stroke-width="4" fill="none"><path d="M-25 16L151 84 426 12"/><path d="M247 -20L300 171"/><path d="M-10 132L170 110 420 146"/></g><rect x="28" y="16" width="270" height="118" fill="#386bff0e" stroke="#5487e8" stroke-dasharray="4 5"/><text x="34" y="28" font-size="7" letter-spacing="1" fill="#86a4d5">ГЕОЗОНА</text><path data-car-path d="M48 113L130 89 119 53 214 26 232 92 353 57" fill="none" stroke="#386bff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="353" cy="57" r="3" fill="#e1e9ff"/><text x="359" y="48" font-size="7" fill="#a2afbf">ФИНИШ</text><g data-car-dot transform="translate('+(beacon?'232 92':'48 113')+')"><circle r="12" fill="#386bff35"/><circle r="7" fill="#386bff" stroke="#d7e4ff" stroke-width="1.5"/><circle r="2" fill="white"/></g>'+(beacon&&S.lost?'<g fill="none" stroke="#7ea5ff" opacity=".8"><circle cx="232" cy="92" r="24" stroke-dasharray="2 3"/><circle cx="232" cy="92" r="43" stroke-dasharray="3 5"/><path d="M232 49V135M189 92H275" opacity=".4"/></g>':'')+'</g>').replace('<svg ','<svg preserveAspectRatio="none" ');
  }
- function meter(){const c=S.fuel===51?'#ff808c':'#559aff',d='M0 25L35 25 43 26 80 25 99 27 170 27 190 28 222 28 247 29 280 29 301 30 '+(S.fuel===51?'307 68 400 68':'307 30 400 30');return '<div class="car-dials"><div class="car-dial"><small class="muted">Топливо</small><strong>'+S.fuel+'%</strong></div><div class="car-dial"><small class="muted">Обороты</small><strong>'+(S.run?850:0)+'</strong><small class="muted">об/мин</small></div><div class="car-dial"><small class="muted">Двигатель</small><strong>89°C</strong></div></div>'+svg('<path d="M0 12H400M0 42H400M0 72H400" stroke="#273448" stroke-dasharray="3 4"/><path d="'+d+'V86H0Z" fill="'+c+'" opacity=".12"/><path d="'+d+'" stroke="'+c+'" stroke-width="2.5" fill="none"/><circle cx="397" cy="'+(S.fuel===51?68:30)+'" r="4" fill="'+c+'"/>','0 0 400 88')+'<small class="muted">Уровень топлива · последние 30 мин</small>';}
+ function meter(){
+  const c=S.fuel===51?'#ff8b79':'#386bff',d='M0 25L35 25 43 26 80 25 99 27 170 27 190 28 222 28 247 29 280 29 301 30 '+(S.fuel===51?'307 68 400 68':'307 30 400 30');
+  return kicker('БОРТОВЫЕ ПОКАЗАНИЯ')+'<div class="car-telemetry"><div><strong style="color:'+c+'">'+S.fuel+'%</strong><small class="muted">Уровень топлива</small></div><div><strong>'+(S.run?850:0)+'</strong><small class="muted">Обороты · об/мин</small></div><div><strong>89°C</strong><small class="muted">Двигатель</small></div></div><div class="car-graph">'+svg('<g stroke="#242b35" stroke-width=".8" stroke-dasharray="3 5"><path d="M0 12H400M0 42H400M0 72H400"/></g><path d="'+d+'V86H0Z" fill="'+c+'" opacity=".08"/><path d="'+d+'" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="397" cy="'+(S.fuel===51?68:30)+'" r="3.3" fill="'+c+'" stroke="#e1e7f2"/>','0 0 400 88').replace('<svg ','<svg preserveAspectRatio="none" ')+'<div class="car-map-foot"><span>−30 мин</span><span>−15 мин</span><span>Сейчас</span></div></div>';
+ }
+ function relayArt(){
+  const c=S.blocked?'#ff997e':'#6793ff';return svg('<g stroke="#34404d" fill="none" stroke-width="1.2"><path d="M72 50H169M231 50H328"/><rect x="28" y="24" width="44" height="52" rx="6"/><rect x="169" y="24" width="62" height="52" rx="6"/><rect x="328" y="24" width="44" height="52" rx="6"/></g><g fill="none" stroke="'+c+'" stroke-width="2" stroke-linecap="round"><path d="M72 50H169" stroke-dasharray="3 3"/><circle cx="183" cy="50" r="3"/><circle cx="217" cy="50" r="3"/><path d="M186 50L214 '+(S.blocked?'35':'50')+'"/><path d="M231 50H328" '+(S.blocked?'stroke="#36414e" stroke-dasharray="3 4"':'')+'/><path d="M50 34L43 49H50L46 66L60 46H53Z" /><path d="M340 43H360V59H340ZM349 38V43M333 50H340M360 50H367"/></g><g fill="#a9b5c5" font-size="9" text-anchor="middle" font-family="Exo"><text x="50" y="91">ЗАЖИГАНИЕ</text><text x="200" y="91" fill="'+c+'">РЕЛЕ</text><text x="350" y="91">ДВИГАТЕЛЬ</text></g>','0 0 400 104');
+ }
  function chassis(){
-  const paths=['M43 47V30Q47 11 80 11T117 30V47Q80 37 43 47','M37 67L50 93V119H37Z','M123 67L110 93V119H123Z','M37 125H50V155L37 180Z','M123 125H110V155L123 180Z','M44 195Q80 204 116 195Q112 219 80 219T44 195'];
-  return svg('<g stroke="#6587b0" stroke-width="1.3"><rect x="34" y="4" width="92" height="222" rx="34" fill="#142439"/><path fill="#06101f" d="M42 59Q80 41 118 59L107 88H53ZM52 159H108L118 186Q80 197 42 186Z"/>'+paths.map((d,i)=>'<path d="'+d+'" fill="'+(S.opened.has(i)?'#ff656e':'#254a78')+'"/>').join('')+'</g>','0 0 160 230');
+  // Horizontal top-view schematic, aligned with the right-facing photo.
+  const paths=['M276 50Q307 56 313 71V99Q305 116 276 120L267 105V65Z','M224 48H264L255 65H224Z','M224 105H255L264 122H224Z','M170 48H215V65H162Z','M162 105H215V122H170Z','M88 60Q99 49 129 49L145 68V102L129 121Q99 121 88 111Z'];
+  const callouts=[[303,85,354,85],[245,55,245,21],[245,115,245,149],[186,55,186,21],[186,115,186,149],[107,85,45,85]];
+  return svg('<g stroke="#3b4959" stroke-width="1.2" fill="none"><path d="M75 64Q80 41 125 39H273Q313 42 323 66V104Q313 128 273 131H125Q80 129 75 106Z" fill="#121923"/><rect x="106" y="34" width="36" height="9" rx="3" fill="#202c39"/><rect x="106" y="127" width="36" height="9" rx="3" fill="#202c39"/><rect x="268" y="34" width="36" height="9" rx="3" fill="#202c39"/><rect x="268" y="127" width="36" height="9" rx="3" fill="#202c39"/><path d="M153 62L171 68H251L267 62V108L251 102H171L153 108Z" fill="#080d14"/><path d="M181 74H218V96H181Z" stroke="#293542"/><path d="M316 67V78M316 93V104M82 65V75M82 95V105" stroke="#b5c6e0" stroke-width="2.2"/></g>'+paths.map((d,i)=>'<path class="car-zone" tabindex="0" role="button" aria-label="На схеме: '+doors[i]+'" data-door-zone="'+i+'" d="'+d+'" fill="'+(S.opened.has(i)?'#ff997e':'#426aa155')+'" stroke="'+(S.opened.has(i)?'#ff997e':'#6185b8')+'" stroke-width="1.4"/>').join('')+callouts.map(([x,y,a,b],i)=>'<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke="'+(S.opened.has(i)?'#ff997e':'#465465')+'" stroke-width=".8" fill="none"/><circle cx="'+a+'" cy="'+b+'" r="9" fill="#0b1017" stroke="'+(S.opened.has(i)?'#ff997e':'#465465')+'"/><text x="'+a+'" y="'+(b+3)+'" font-size="8" text-anchor="middle" fill="#e1e9f2">'+pad(i+1)+'</text>').join(''),'0 0 400 170');
  }
- function statusRing(symbol,color){return svg('<g transform="translate(200 75)" stroke="'+color+'" stroke-width="2" fill="none"><circle r="61" opacity=".18" stroke-width="14"/><circle r="50" stroke-dasharray="3 5"/><text y="8" text-anchor="middle" fill="'+color+'" stroke="none" font-size="27" font-family="Exo">'+symbol+'</text></g>');}
+ function sosArt(){
+  const c=S.sos?'#ff997e':'#628cff';return svg('<g transform="translate(200 66)" fill="none" stroke="'+c+'"><path d="M-180 0H-89L-77 -16 -68 25 -57 -8 -44 0H-37M37 0H57L65 -8 75 13 83 0H180" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle r="48" stroke-dasharray="2 5" opacity=".45"/><circle r="34" stroke-width="1.5"/><circle r="31" opacity=".2" stroke-width="5"/><text y="8" text-anchor="middle" font-size="20" fill="'+c+'" stroke="none" font-family="Exo">SOS</text></g>','0 0 400 132');
+ }
+ function badgeArt(){
+  const id=S.driver?'00196':'00482';return svg('<g fill="none" stroke="#43546b" stroke-width="1.2"><rect x="82" y="22" width="236" height="116" rx="7"/><rect x="94" y="34" width="69" height="91" rx="3" fill="#101722"/><circle cx="128" cy="67" r="14"/><path d="M106 109Q128 79 150 109"/><rect x="181" y="36" width="116" height="17" rx="2" fill="#152237"/><path d="M181 82H291M181 94H285M181 106H255"/></g><g fill="#8ba5c6" font-family="Exo"><text x="189" y="48" font-size="8" letter-spacing="1">DRIVER ID</text><text x="181" y="72" font-size="16" fill="#eef4ff">'+id+'</text></g><path d="M281 111L288 118L300 104" stroke="#81dabc" stroke-width="2.5" fill="none" stroke-linecap="round"/>','70 12 260 136');
+ }
  function makeButton(parent,label,fn,opts={}){
   const b=document.createElement('button');b.textContent=label;b.type='button';b.dataset.carKey=opts.key||label;
   if(opts.primary)b.classList.add('primary');if(typeof opts.pressed==='boolean')b.setAttribute('aria-pressed',String(opts.pressed));
@@ -132,43 +180,45 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
   const add=html=>view.insertAdjacentHTML('beforeend',html);
   const info=html=>tools.insertAdjacentHTML('beforeend',html);
   const note=(s,w=false)=>info('<p class="car-status '+(w?'warning':'')+'">'+s+'</p>');
-  const button=(label,action,options={})=>{const box=document.createElement('div');box.className='options';tools.append(box);return makeButton(box,label,action,options);};
+  const button=(label,action,options={})=>{let box=options.withPrevious?tools.querySelector('.options:last-child'):null;if(!box){box=document.createElement('div');box.className='options';tools.append(box);}return makeButton(box,label,action,options);};
   const action=(fn)=>()=>{fn();render();};
   if(selected===0){
-   add('<div class="between"><span class="muted">Алматы · '+(S.history?'История поездки':'Стоянка')+'</span><b data-car-speed>'+S.speed+' км/ч</b></div>'+map());
+   add('<div class="car-map-head"><div>'+kicker('МЕСТОПОЛОЖЕНИЕ')+'<span class="muted">Алматы · '+(S.history?'История поездки':'Стоянка')+'</span></div><b data-car-speed>'+S.speed+' км/ч</b></div>'+map()+'<div class="car-map-foot"><span>● Маршрут</span><span>— Схема геозоны</span></div>');
    info(row('Пробег','128 450 км')+row('Маршрут за день','124 км'));
    if(S.lost)button('К маяку',()=>select(5),{primary:true});else button('История маршрута',runRoute,{primary:true});
    info('<p class="car-status '+(S.warning?'warning':'')+'" data-car-notice aria-live="polite">'+S.notice+'</p>');
   }else if(selected===1){
-   add('<div class="car-card">'+val(S.blocked?'Запуск запрещён':'Запуск разрешён','Состояние реле')+statusRing(S.blocked?'LOCK':'ON',S.blocked?'#ff818b':'#67debc')+'</div>');
+   add(kicker('ЦЕПЬ ЗАЖИГАНИЯ')+'<div class="car-display"><div class="car-value '+(S.blocked?'warning':'')+'">'+(S.blocked?'Запуск запрещён':'Запуск разрешён')+'</div><p class="muted">Состояние реле</p></div><div class="car-tech">'+relayArt()+'</div>');
    info(row('Зажигание',S.run?'Включено':'Выключено'));
    note('Команда действует на следующий запуск. Работающий двигатель продолжит работу.');
    button(S.blocked?'Разрешить запуск':'Заблокировать запуск',action(()=>{S.blocked=!S.blocked;record(S.blocked?'Следующий запуск запрещён':'Запуск разрешён',S.blocked)}),{primary:true});
-   button('Двигатель',()=>select(6));
+   button('Двигатель',()=>select(6),{withPrevious:true});
   }else if(selected===2){
    add(meter());note('Набор параметров зависит от модели автомобиля.');
    if(S.notice)note(S.notice,S.warning);
    button(S.fuel===76?'Показать слив топлива':'Восстановить уровень',action(()=>{S.fuel=S.fuel===76?51:76;record(S.fuel===51?'Уровень топлива снизился с 76 до 51 %':'Уровень восстановлен',S.fuel===51)}),{primary:true});
   }else if(selected===3){
-   add(chassis());
+   add(kicker('СОСТОЯНИЕ КУЗОВА')+chassis());
+   function toggleDoor(i){const o=!S.opened.has(i);if(o)S.opened.add(i);else S.opened.delete(i);S.lastDoor=time()+' · '+doors[i];record(doors[i]+' · '+(o?'открытие':'закрытие'))}
+   view.querySelectorAll('[data-door-zone]').forEach(zone=>{const toggle=action(()=>toggleDoor(+zone.dataset.doorZone));zone.onclick=toggle;zone.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}});
    info(row('Открыто',S.opened.size+' из 6')+row('Последнее событие',S.lastDoor));
    const box=document.createElement('div');box.className='car-door-grid';tools.append(box);
-   doors.forEach((d,i)=>makeButton(box,d,action(()=>{const o=!S.opened.has(i);if(o)S.opened.add(i);else S.opened.delete(i);S.lastDoor=time()+' · '+d;record(d+' · '+(o?'открытие':'закрытие'))}),{pressed:S.opened.has(i),key:'door-'+i}));
+   doors.forEach((d,i)=>makeButton(box,d,action(()=>toggleDoor(i)),{pressed:S.opened.has(i),key:'door-'+i}));
   }else if(selected===4){
-   add('<div class="car-card">'+val(S.sos?'Тревога':'Ожидание','Сигнал водителя')+statusRing('SOS',S.sos?'#ff818b':'#679fff')+'</div>');
+   add(kicker('КАНАЛ ТРЕВОГИ')+'<div class="car-signal"><div class="car-display"><div class="car-value '+(S.sos?'warning':'')+'">'+(S.sos?'Тревога':'Ожидание')+'</div><p class="muted">Сигнал водителя</p></div>'+sosArt()+'</div><div class="car-tech"><p class="muted">'+(S.sos?'Демонстрационный сигнал зарегистрирован':'Канал готов к демонстрации')+'</p></div>');
    info(row('Координаты',S.sos?'43,2389° · 76,8897°':'—'));
    button(S.sos?'Снять тревогу':'SOS',action(()=>{S.sos=!S.sos;record(S.sos?'SOS · Алматы · 43,2389° · 76,8897°':'Тревога снята',S.sos)}),{primary:true});
   }else if(selected===5){
-   add(map(true));info(row('Трекер',S.lost?'Нет питания':'Подключён')+row('Маяк',S.lost?'43,2389° · 76,8897°':'В резерве'));
+   add(kicker(S.lost?'РЕЗЕРВНЫЙ КАНАЛ АКТИВЕН':'РЕЗЕРВНОЕ ПОЗИЦИОНИРОВАНИЕ')+map(true)+'<div class="car-map-foot"><span>● GPS-маяк</span><span>'+(S.lost?'Координаты из резерва':'Маяк в резерве')+'</span></div>');info(row('Трекер',S.lost?'Нет питания':'Подключён')+row('Маяк',S.lost?'43,2389° · 76,8897°':'В резерве'));
    button(S.lost?'Восстановить питание':'Отключить питание трекера',action(()=>{S.lost=!S.lost;record(S.lost?'Питание трекера отключено · координаты получены от маяка':'Связь с трекером восстановлена',S.lost)}),{primary:true});
   }else if(selected===6){
-   add('<div class="car-card"><div class="car-value" data-car-clock>'+clock()+'</div><p class="muted">Время работы двигателя</p><div class="track"><div data-car-track style="width:'+(S.seconds%60)/60*100+'%"></div></div></div>');
+   add(kicker('СЧЁТЧИК МОТОЧАСОВ')+'<div class="car-display"><div class="car-value" data-car-clock>'+clock()+'</div><p class="muted">Время работы двигателя</p><div class="car-clock-rule"><span data-car-track style="width:'+(S.seconds%60)/60*100+'%"></span></div><div class="car-map-foot"><span>Часы</span><span>Минуты</span><span>Секунды</span></div></div>');
    info(row('Двигатель',S.run?'Работает':'Остановлен')+row('Холостой ход','Входит в общее время'));
    if(S.notice)note(S.notice,S.warning);
    button(S.run?'Остановить двигатель':'Запустить двигатель',action(()=>{if(S.blocked&&!S.run)record('Запуск запрещён. Снимите блокировку в разделе 02.',true);else{S.run=!S.run;record(S.run?'Двигатель запущен':'Двигатель остановлен')}}),{primary:true});
    if(S.blocked)button('Реле',()=>select(1));
   }else{
-   add('<div class="car-card">'+val(drivers[S.driver],'Сейчас за рулём')+statusRing('ID','#67debc')+'</div>');
+   add(kicker('ИДЕНТИФИКАЦИЯ ДОСТУПА')+'<div class="car-identity"><div class="car-display">'+val(drivers[S.driver],'Сейчас за рулём')+'</div>'+badgeArt()+'</div>');
    info(row('Идентификатор',S.driver?'00196':'00482')+row('Начало смены',S.swap||'08:15')+row('Предыдущий водитель',drivers[1-S.driver]));
    button('Сменить водителя',action(()=>{S.driver=1-S.driver;S.swap=time();record('За рулём · '+drivers[S.driver])}),{primary:true});
   }
