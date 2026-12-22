@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>DELTA — Контроль в каждой детали · Макет</title>
+<style>
+@font-face{font-family:Onder;src:url(delta-monitor-ready/media/a180016858fd3fc2.otf)}
+@font-face{font-family:Exo;src:url(delta-monitor-ready/media/dca1f9e0702c1564.otf)}
+@font-face{font-family:Exo;src:url(delta-monitor-ready/media/af9c5ac95fa5cb2b.otf);font-weight:500}
+*{box-sizing:border-box}
+body,h1,p,ul{margin:0;padding:0}
+body{background:black;color:white;font:clamp(16px,1.35vw,27px)/1.5 Exo,sans-serif}
+main{min-height:100svh;--split:58%}
+.scene,.panel{display:grid;grid-template-columns:var(--split) 1fr}
+.scene{background:white;align-items:end;min-height:max(40svh,18.75vw)}
+.truck{position:relative;width:71%;margin-left:2.7%}
+.truck img{display:block;width:100%}
+.truck::after{content:"";position:absolute;left:15.8%;width:38%;top:19%;aspect-ratio:421/82;background:#4676ff;mask:url(assets/delta.svg) center/contain no-repeat;opacity:.91}
+h1{font:400 2.64vw/1.8 Onder,sans-serif;letter-spacing:0;color:#ebebeb;margin-left:2%;padding-top:2vw}
+.panel{padding:7svh 0 max(6svh,env(safe-area-inset-bottom))}
+.fleet{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4.7svh,60px) 0;width:54%;margin:3svh 0 0 10%;font-size:clamp(12px,.78vw,17px)}
+li{display:grid;justify-items:center;gap:.45em;color:#93a0b0}
+li[aria-current]{color:white}
+li svg{display:block;width:63%;max-height:9svh}
+.info{width:85%;margin-left:4%;color:#bcc5d0}
+.actions{display:flex;gap:.8em;margin-top:1.9em;font-size:clamp(15px,1.22vw,26px);font-weight:500;color:white}
+.actions span{padding:.75em 1.15em;border:1px solid #394251;border-radius:.54em;white-space:nowrap}
+@media(min-width:761px) and (max-width:900px){.actions{flex-wrap:wrap}}
+.actions span:first-child{background:#386bff;border-color:#386bff}
+@media(max-width:1100px){
+.fleet{width:75%;margin-left:4%}.info{width:93%}.actions{font-size:14px;gap:.5em}.actions span{padding:.75em}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+.scene,.panel{grid-template-columns:100%}
+.scene{min-height:39svh;align-content:space-between}
+h1{grid-row:1;font-size:5.5vw;margin:0;padding:9vw 6vw;color:#d4d7de}
+.truck{width:94%;margin:0 auto}
+.panel{padding:4svh 5vw max(5svh,env(safe-area-inset-bottom));gap:3.6svh;grid-template-areas:"hint" "fleet" "actions"}
+.info{display:contents}.info p{grid-area:hint;text-align:center;text-wrap:balance}
+.fleet{grid-area:fleet;width:100%;margin:0;gap:3svh 0;font-size:clamp(11px,3vw,16px)}
+li svg{width:69%;max-height:6svh}
+.actions{grid-area:actions;justify-content:center;margin:0;font-size:clamp(13px,3.8vw,20px)}
+}
+</style>
+<main>
+<section class="scene">
+<div class="truck"><img src="native/6a44eec1ed1af2c4c403e362_truck-static.avif" width="2664" height="614" style="height:auto" alt="Тягач DELTA с прицепом"></div>
+<h1>КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1>
+</section>
+<section class="panel" aria-label="Статичный макет выбора техники">
+<ul class="fleet" aria-label="Типы объектов"></ul>
+<div class="info">
+<p>Выберите точку на тягаче или прицепе, чтобы увидеть показания датчиков.</p>
+<div class="actions" aria-disabled="true"><span>Контролировать объект</span><span>Каталог ↗</span></div>
+</div>
+</section>
+</main>
+<script>
+// Same labels and icon paths as delta-monitor-ready, without loading the interactive scene.
+const labels=['Легковая','Самосвал','Тягач','Рефрижератор','Экскаватор','Ёмкость','Тепловоз','Вагон','Животное']
+const svg=(body,v='0 0 200 170')=>'<svg aria-hidden="true" viewBox="'+v+'">'+body+'</svg>'
+const shapes=[
+['M7 51L9 39 36 33 55 18H93L119 32 139 35 143 50 129 52H12ZM42 33L59 22H72V33ZM77 22H91L111 33H77ZM73 34V51M116 36L113 47M10 43H21M134 39H141',[32,116]],
+['M9 49V32L19 15H45V45H138V51H10ZM15 32L23 19H37V32ZM43 12H145L133 41H62ZM40 8H55L65 12M69 17L80 36M87 17L96 36M106 17L111 36M128 17L126 36M39 37H44',[27,96,120]],
+['M4 50V32L14 17H37V46H144V51H5ZM10 32L17 21H29V32ZM42 10H146V43H42ZM48 15H140V38H48ZM36 17L28 10H16V17M65 46V53H91V46',[19,47,114,135]],
+['M10 50V33L28 21H49V46H140V51H10ZM19 33L31 24H43V33ZM54 11H141V43H54ZM54 13H37V19H54M99 16V38M89 22L109 32M89 32L109 22M50 39H46',[30,117]],
+['M45 45H122A9 9 0 0 1 122 63H45A9 9 0 0 1 45 45ZM59 44V20L70 10H87V26H129L135 42H63ZM65 25L73 15H82V32H65ZM94 32H124M94 37H124M61 37L43 9 24 42 17 41 36 4H46L65 21M25 42L30 58H11L5 49 19 51 18 42ZM48 50H119A4 4 0 0 1 119 58H48A4 4 0 0 1 48 50Z',[]],
+['M30 15H120A19 19 0 0 1 120 53H30A19 19 0 0 1 30 15ZM31 15Q17 34 31 53M119 15Q133 34 119 53M43 15V53M107 15V53M38 53V62H54V53M96 53V62H112V53M66 15V8H84V15M62 8H88M139 34H146V48H142M11 33H5V24',[]],
+['M6 49L9 24 19 12H131L141 24 144 49ZM12 25L21 16H34V28H12ZM116 16H129L138 28H116ZM40 17H110V35H40ZM52 18V34M64 18V34M76 18V34M88 18V34M100 18V34M8 40H142M45 12V8H105V12M4 63H146',[23,43,107,127]],
+['M10 14H140V48H10ZM8 10H142V14H8ZM12 44H138M21 15V44M35 15V44M49 15V44M63 15V44M77 15V44M91 15V44M105 15V44M119 15V44M133 15V44M4 63H146M4 45H10M140 45H146',[25,45,105,125]],
+['M24 24L33 13 32 5 39 10 44 5 45 12Q56 11 63 23L95 20Q112 19 115 30Q126 43 135 49Q120 49 112 39L108 45 113 61H106L99 45 96 37 88 47 85 61H79L81 44 85 38Q69 43 59 38L62 60H55L50 40 42 60H35L44 36Q43 30 49 24L42 18 31 29 24 28ZM35 16L42 22M50 14L43 26M52 34L70 25 96 34 103 25M36 15H37',[]]]
+function vehicleIcon(i){
+const [d,w]=shapes[i]
+return svg(`<g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/><g class="wire" stroke-width=".65"><path d="${w.length?w.map(x=>'M'+x+' 53V41L75 46').join(''):['','','','','M43 9L63 37 116 30 122 54','M27 33H126M33 26H117M33 41H117','', '', 'M38 14L53 30 104 26 109 45M51 31L38 57M91 31L83 57'][i]}"/></g>${w.map(x=>`<circle cx="${x}" cy="53" r="9" fill="#07090c"/><circle cx="${x}" cy="53" r="4"/>`).join('')}</g>`,'0 0 150 70')}
+document.querySelector('.fleet').innerHTML=labels.map((label,i)=>
+  '<li'+(i===2?' aria-current="true"':'')+'>'+vehicleIcon(i)+label+'</li>'
+).join('')
+</script>
+</html>
