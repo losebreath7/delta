@@ -26,7 +26,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
  .fleet li[role=button]:focus-visible{outline:2px solid #85b1ff;outline-offset:5px;border-radius:4px}
  .truck[data-fleet-selected]:not([data-fleet-selected="2"])>img{visibility:hidden}
  .truck[data-fleet-selected]:not([data-fleet-selected="2"])::after{visibility:hidden}
- .truck .fleet-profile{position:absolute;bottom:0;overflow:hidden;pointer-events:none}
+ .truck .fleet-profile{position:absolute;bottom:0;overflow:hidden;pointer-events:none;scale:-1 1}
  .truck .fleet-profile img{position:absolute;max-width:none;max-height:none;display:block;object-fit:fill}
  .actions #start[disabled]{opacity:.5;cursor:default}
  `;document.head.append(styles);
