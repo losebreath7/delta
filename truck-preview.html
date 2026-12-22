@@ -3,7 +3,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>DELTA — Контроль в каждой детали · Макет</title>
+<title>DELTA — Контроль в каждой детали</title>
 <style>
 @font-face{font-family:Onder;src:url(delta-monitor-ready/media/a180016858fd3fc2.otf)}
 @font-face{font-family:Exo;src:url(delta-monitor-ready/media/dca1f9e0702c1564.otf)}
@@ -345,7 +345,7 @@ function driveCargo(){
 }
 function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.key:null
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+parts[selected][0]+'</h2><small class="muted">ДЕМО</small></div></div>'
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+parts[selected][0]+'</h2></div></div>'
   const view=detail.firstElementChild, tools=detail.lastElementChild
   function add(html){view.insertAdjacentHTML('beforeend',html)}
   function buttons(items){
@@ -466,7 +466,7 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  addEventListener('keydown',e=>{if(e.defaultPrevented||modal()||e.target.closest?.('input,textarea,select'))return;const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];if(dy){e.preventDefault();relay(dy,'wheel')}});
 }
 </script>
-<script src="delta-linked-control.js?v=2"></script>
+<script src="delta-linked-control.js?v=3"></script>
 <script>
 window.deltaLinked.register(2,{name:'Седельный тягач с прицепом',titles:parts.map(d=>d[0]),read:()=>[
  [(levels[0]+levels[1])+' л',last.some(v=>v.startsWith('Слив'))],
@@ -477,12 +477,12 @@ window.deltaLinked.register(2,{name:'Седельный тягач с прице
 ],select:i=>select(i),log:()=>log});
 </script>
 <script type="module" src="delta-fleet-selector.js?v=11"></script>
-<script type="module" src="delta-car-control.js?v=5"></script>
-<script type="module" src="delta-dump-control.js?v=3"></script>
-<script type="module" src="delta-reefer-control.js?v=3"></script>
-<script type="module" src="delta-exc-control.js?v=3"></script>
-<script type="module" src="delta-tank-control.js?v=3"></script>
-<script type="module" src="delta-loco-control.js?v=3"></script>
-<script type="module" src="delta-wagon-control.js?v=3"></script>
-<script type="module" src="delta-animal-control.js?v=3"></script>
+<script type="module" src="delta-car-control.js?v=6"></script>
+<script type="module" src="delta-dump-control.js?v=4"></script>
+<script type="module" src="delta-reefer-control.js?v=4"></script>
+<script type="module" src="delta-exc-control.js?v=4"></script>
+<script type="module" src="delta-tank-control.js?v=4"></script>
+<script type="module" src="delta-loco-control.js?v=4"></script>
+<script type="module" src="delta-wagon-control.js?v=4"></script>
+<script type="module" src="delta-animal-control.js?v=4"></script>
 </html>

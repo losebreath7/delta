@@ -113,7 +113,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   const d=p.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(''),c=bad?warn:blue;
   const grid=[10,45,81,116].map(y=>line('M0 '+y+'H400','#293445',.8)).join('');
   const range=band?'<rect x="0" y="'+y(band[1])+'" width="400" height="'+(y(band[0])-y(band[1]))+'" fill="#214880" opacity=".38"/>'+line('M0 '+y(band[0])+'H400M0 '+y(band[1])+'H400','#6b94cc',1,'stroke-dasharray="4 5"'):'';
-  return '<div class="reef-chart">'+svg(grid+range+'<path d="'+d+'V116H0Z" fill="'+c+'" opacity=".10"/>'+line(d,c,2.7)+'<circle cx="397" cy="'+p.at(-1)[1]+'" r="3" fill="'+c+'" stroke="white"/>','0 0 400 126','Демонстрационный график').replace('<svg ','<svg preserveAspectRatio="none" ')+'<div class="reef-axis"><span>'+max+unit+'</span><span>'+fmt((min+max)/2)+'</span><span>'+min+'</span></div></div><div class="reef-foot"><span>−30 мин</span><span>Сейчас</span></div>'+(band?'<div class="reef-legend"><i></i>Допустимый диапазон</div>':'');
+  return '<div class="reef-chart">'+svg(grid+range+'<path d="'+d+'V116H0Z" fill="'+c+'" opacity=".10"/>'+line(d,c,2.7)+'<circle cx="397" cy="'+p.at(-1)[1]+'" r="3" fill="'+c+'" stroke="white"/>','0 0 400 126','График показаний').replace('<svg ','<svg preserveAspectRatio="none" ')+'<div class="reef-axis"><span>'+max+unit+'</span><span>'+fmt((min+max)/2)+'</span><span>'+min+'</span></div></div><div class="reef-foot"><span>−30 мин</span><span>Сейчас</span></div>'+(band?'<div class="reef-legend"><i></i>Допустимый диапазон</div>':'');
  }
  function lightArt(){
   const c=S.light?'#9bbcff':'#657990';
@@ -142,7 +142,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.reefKey:null;
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2><small class="muted">ДЕМО</small></div></div>';
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2></div></div>';
   const view=detail.firstElementChild,tools=detail.lastElementChild;
   const add=html=>view.insertAdjacentHTML('beforeend',html),info=html=>tools.insertAdjacentHTML('beforeend',html);
   const group=()=>{const el=document.createElement('div');el.className='options';tools.append(el);return el};

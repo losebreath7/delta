@@ -142,10 +142,10 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.animalKey:null;
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>GPS-ошейник</h2><small class="muted">ДЕМО</small></div></div>';
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>GPS-ошейник</h2></div></div>';
   const view=detail.firstElementChild,tools=detail.lastElementChild;
   view.insertAdjacentHTML('beforeend',kicker('МЕСТОПОЛОЖЕНИЕ · GPS')+'<div class="animal-display"><div class="animal-coord">'+coords[S.point]+'</div><p class="muted">Текущие координаты</p></div><div class="animal-map">'+mapArt()+'</div><div class="animal-foot"><span>Маршрут животного</span><span>Точка '+(S.point+1)+' / 4</span></div>');
-  tools.insertAdjacentHTML('beforeend','<div class="animal-link">'+satellite()+'<span><b>Спутниковая связь</b><small class="muted">Демонстрационные данные</small></span></div>'+row('Координаты получены',S.stamp));
+  tools.insertAdjacentHTML('beforeend','<div class="animal-link">'+satellite()+'<span><b>Спутниковая связь</b><small class="muted">Координаты маршрута</small></span></div>'+row('Координаты получены',S.stamp));
   const g=document.createElement('div');g.className='options';tools.append(g);
   make(g,'Обновить координаты',()=>{S.point=(S.point+1)%coords.length;S.stamp=now();record('Координаты обновлены · '+coords[S.point]);render();},{primary:true,key:'locate'});
   if(focus)Array.from(detail.querySelectorAll('[data-animal-key]')).find(el=>el.dataset.animalKey===focus)?.focus({preventScroll:true});

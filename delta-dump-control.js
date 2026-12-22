@@ -174,7 +174,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.dumpKey:null;
-  detail.dataset.dumpIndex=index;detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2><small class="muted">ДЕМО</small></div></div>';
+  detail.dataset.dumpIndex=index;detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2></div></div>';
   const view=detail.firstElementChild,tools=detail.lastElementChild;
   const add=html=>view.insertAdjacentHTML('beforeend',html),info=html=>tools.insertAdjacentHTML('beforeend',html);
   const note=(s,w=false)=>info('<p class="dump-status '+(w?'warning':'')+'">'+s+'</p>');
@@ -213,7 +213,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
    const source=S.cam<3?'9cc86e8b36390980.webp':'19479b3eb4baa428.webp',part=S.cam<3?S.cam:S.cam===3?(S.alert===1?1:0):S.alert===2?3:2;
    const cams=document.createElement('div');cams.className='dump-cams';view.append(cams);
    views.forEach((v,i)=>button(cams,v,'cam',i,{pressed:i===S.cam}));
-   add('<div class="dump-camera" role="img" aria-label="Демонстрационный кадр: '+views[S.cam]+'" style="background-image:url(delta-monitor-ready/media/'+source+');background-position:'+(part%2?'100%':'0%')+' '+(part>1?'100%':'0%')+'"><div class="dump-osd"><span>CAM '+pad(S.cam+1)+' · ДЕМО</span><span data-dump-time>'+now()+'</span></div>'+((S.alert===1&&S.cam===3||S.alert>=2&&S.cam===4)?'<div class="dump-alert-box">'+warnings[S.alert]+'</div>':'')+'</div>');
+   add('<div class="dump-camera" role="img" aria-label="Кадр: '+views[S.cam]+'" style="background-image:url(delta-monitor-ready/media/'+source+');background-position:'+(part%2?'100%':'0%')+' '+(part>1?'100%':'0%')+'"><div class="dump-osd"><span>CAM '+pad(S.cam+1)+'</span><span data-dump-time>'+now()+'</span></div>'+((S.alert===1&&S.cam===3||S.alert>=2&&S.cam===4)?'<div class="dump-alert-box">'+warnings[S.alert]+'</div>':'')+'</div>');
    info(row('Обстановка',S.alert===1?'<span class="warning">Препятствие позади</span>':'Путь свободен')+row('Водитель',S.alert===2?'<span class="warning">Усталость</span>':S.alert===3?'<span class="warning">Отвлечение</span>':'Внимателен'));
    const g=group(),next=S.alert===0?1:S.alert===1?3:S.alert===3?2:0;
    button(g,['Снять тревогу','Препятствие','Усталость','Отвлечение'][next],'alert',next,{primary:true});button(g,S.sound?'Звук включён':'Включить звук','sound',0,{pressed:S.sound});

@@ -136,7 +136,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   const d=p.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(''),c=bad?warn:blue;
   const grid=[10,45,81,116].map(y=>line('M0 '+y+'H400','#293445',.8)).join('');
   const range=band?'<rect x="0" y="'+y(band[1])+'" width="400" height="'+(y(band[0])-y(band[1]))+'" fill="#214880" opacity=".38"/>'+line('M0 '+y(band[0])+'H400M0 '+y(band[1])+'H400','#6b94cc',1,'stroke-dasharray="4 5"'):'';
-  return '<div class="loco-chart">'+svg(grid+range+'<path d="'+d+'V116H0Z" fill="'+c+'" opacity=".10"/>'+line(d,c,2.7)+'<circle cx="397" cy="'+p.at(-1)[1]+'" r="3" fill="'+c+'" stroke="white"/>','0 0 400 126','Демонстрационный график').replace('<svg ','<svg preserveAspectRatio="none" ')+'<div class="loco-axis"><span>'+max+unit+'</span><span>'+fmt((min+max)/2)+'</span><span>'+min+'</span></div></div><div class="loco-foot"><span>−30 мин</span><span>Сейчас</span></div>'+(band?'<div class="loco-legend"><i></i>Допустимый диапазон</div>':'');
+  return '<div class="loco-chart">'+svg(grid+range+'<path d="'+d+'V116H0Z" fill="'+c+'" opacity=".10"/>'+line(d,c,2.7)+'<circle cx="397" cy="'+p.at(-1)[1]+'" r="3" fill="'+c+'" stroke="white"/>','0 0 400 126','График показаний').replace('<svg ','<svg preserveAspectRatio="none" ')+'<div class="loco-axis"><span>'+max+unit+'</span><span>'+fmt((min+max)/2)+'</span><span>'+min+'</span></div></div><div class="loco-foot"><span>−30 мин</span><span>Сейчас</span></div>'+(band?'<div class="loco-legend"><i></i>Допустимый диапазон</div>':'');
  }
  const rpm=()=>S.high?980:740,rate=()=>S.high?198:126,temp=()=>S.warning?106:S.high?86:78;
  function motorArt(){
@@ -152,7 +152,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function dashboardArt(){
   const c=S.warning?warn:blue;
-  return svg('<rect x="45" y="11" width="310" height="123" rx="7" fill="#122033" stroke="#536985" stroke-width="2"/><rect x="59" y="23" width="282" height="98" rx="3" fill="#0b1019" stroke="#30455b"/>'+line('M69 43H331M216 48V111','#293b54',1)+txt(108,36,'S7 · ДЕМО','#7c9dd4',10)+txt(288,36,S.warning?'ALERT':'NORMAL',c,10)+(S.warning?line('M104 94L137 53 170 94ZM137 66V80M137 86V88',c,3):'<circle cx="137" cy="79" r="24" stroke="'+c+'" stroke-width="2" fill="#162745"/>'+line('M124 79L134 88L151 68','#9dbdff',3))+txt(276,72,temp()+' °C',c,18)+txt(276,92,'ОХЛАЖДЕНИЕ','#899cb8',10)+txt(276,108,rpm()+' об/мин','#b0bfd5',11)+'<circle cx="341" cy="128" r="2" fill="'+c+'"/>','0 0 400 150','Демонстрационный дисплей машиниста');
+  return svg('<rect x="45" y="11" width="310" height="123" rx="7" fill="#122033" stroke="#536985" stroke-width="2"/><rect x="59" y="23" width="282" height="98" rx="3" fill="#0b1019" stroke="#30455b"/>'+line('M69 43H331M216 48V111','#293b54',1)+txt(108,36,'S7','#7c9dd4',10)+txt(288,36,S.warning?'ALERT':'NORMAL',c,10)+(S.warning?line('M104 94L137 53 170 94ZM137 66V80M137 86V88',c,3):'<circle cx="137" cy="79" r="24" stroke="'+c+'" stroke-width="2" fill="#162745"/>'+line('M124 79L134 88L151 68','#9dbdff',3))+txt(276,72,temp()+' °C',c,18)+txt(276,92,'ОХЛАЖДЕНИЕ','#899cb8',10)+txt(276,108,rpm()+' об/мин','#b0bfd5',11)+'<circle cx="341" cy="128" r="2" fill="'+c+'"/>','0 0 400 150','Дисплей машиниста');
  }
  function cameraArt(){
   const cab=S.cam===1;
@@ -170,7 +170,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.locoKey:null;
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2><small class="muted">ДЕМО</small></div></div>';
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[index][0]+'</h2></div></div>';
   const view=detail.firstElementChild,tools=detail.lastElementChild;
   const add=html=>view.insertAdjacentHTML('beforeend',html),info=html=>tools.insertAdjacentHTML('beforeend',html);
   const group=(className='options')=>{const el=document.createElement('div');el.className=className;tools.append(el);return el};
@@ -188,7 +188,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
    const controls=group();action(controls,'Заправить 150 л','refuel',0,{primary:true,disabled:v>3350});action(controls,'Слив 150 л','loss',0,{disabled:v<150});
   }else if(index===2){
    add(kicker('РАСХОДОМЕРЫ · ДВС')+val(rate()+' л/ч','Текущий расход')+trend([92,108,124,126,126,rate(),rate()],0,235,null,false,''));
-   info(row('Режим',S.high?'Повышенная тяга':'Обычный')+row('За смену (демо)','640 л')+row('Остаток в баках',fmt(S.tanks[0]+S.tanks[1])+' л'));
+   info(row('Режим',S.high?'Повышенная тяга':'Обычный')+row('За смену','640 л')+row('Остаток в баках',fmt(S.tanks[0]+S.tanks[1])+' л'));
    action(group(),S.high?'Снизить тягу':'Увеличить тягу','mode',0,{primary:true});
   }else if(index===3){
    add(kicker('ДИСПЛЕЙ МАШИНИСТА')+val(S.warning?'Перегрев':'Нет предупреждений','Состояние систем',S.warning,true)+'<div class="loco-tech">'+dashboardArt()+'</div>');
@@ -196,7 +196,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
    action(group(),S.warning?'Восстановить режим':'Показать перегрев','warning',0,{primary:true});
   }else{
    add(kicker('ВИДЕОКОНТРОЛЬ БРИГАДЫ')+val(views[S.cam],'Выбранная камера',false,true)+'<div class="loco-camera">'+cameraArt()+'</div>');
-   info(row('Камера',pad(S.cam+1)+' / 02')+row('Демонстрация','Схема обзора'));
+   info(row('Камера',pad(S.cam+1)+' / 02')+row('Обзор','Схема направления'));
    const g=group('loco-views');views.forEach((v,j)=>action(g,v,'cam',j,{pressed:j===S.cam}));
   }
   const alerts=[S.warning,S.losses.some(Boolean),false,S.warning,false];

@@ -178,7 +178,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.carKey:null;
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[selected][0]+'</h2><small class="muted">ДЕМО</small></div></div>';
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+defs[selected][0]+'</h2></div></div>';
   const view=detail.firstElementChild,tools=detail.lastElementChild;
   const add=html=>view.insertAdjacentHTML('beforeend',html);
   const info=html=>tools.insertAdjacentHTML('beforeend',html);
@@ -208,7 +208,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
    const box=document.createElement('div');box.className='car-door-grid';tools.append(box);
    doors.forEach((d,i)=>makeButton(box,d,action(()=>toggleDoor(i)),{pressed:S.opened.has(i),key:'door-'+i}));
   }else if(selected===4){
-   add(kicker('КАНАЛ ТРЕВОГИ')+'<div class="car-signal"><div class="car-display"><div class="car-value '+(S.sos?'warning':'')+'">'+(S.sos?'Тревога':'Ожидание')+'</div><p class="muted">Сигнал водителя</p></div>'+sosArt()+'</div><div class="car-tech"><p class="muted">'+(S.sos?'Демонстрационный сигнал зарегистрирован':'Канал готов к демонстрации')+'</p></div>');
+   add(kicker('КАНАЛ ТРЕВОГИ')+'<div class="car-signal"><div class="car-display"><div class="car-value '+(S.sos?'warning':'')+'">'+(S.sos?'Тревога':'Ожидание')+'</div><p class="muted">Сигнал водителя</p></div>'+sosArt()+'</div><div class="car-tech"><p class="muted">'+(S.sos?'Сигнал зафиксирован в журнале':'Канал тревоги готов')+'</p></div>');
    info(row('Координаты',S.sos?'43,2389° · 76,8897°':'—'));
    button(S.sos?'Снять тревогу':'SOS',action(()=>{S.sos=!S.sos;record(S.sos?'SOS · Алматы · 43,2389° · 76,8897°':'Тревога снята',S.sos)}),{primary:true});
   }else if(selected===5){
