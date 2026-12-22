@@ -48,9 +48,10 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   // This keeps the white/black border, heading and entire lower grid stable.
   const sceneBox=scene.getBoundingClientRect(),truckBox=truck.getBoundingClientRect(),titleBox=title.getBoundingClientRect();
   const portrait=matchMedia('(orientation:portrait)').matches;
+  const controlling=selected===0&&document.querySelector('main').classList.contains('car-active');
   const whiteHeight=portrait?Math.max(1,sceneBox.bottom-titleBox.bottom-6):sceneBox.height*p.h;
   const maxHeight=Math.min(whiteHeight,sceneBox.height*p.h);
-  const maxWidth=truck.clientWidth*p.w+(portrait?truck.clientWidth*.04:0);
+  const maxWidth=truck.clientWidth*(controlling?.9:p.w)+(portrait?truck.clientWidth*.04:0);
   const [x0,y0,x1,y1]=p.bounds;
   const margin=2;const l=Math.max(0,x0-margin),t=Math.max(0,y0-margin);
   const r=Math.min(p.size[0],x1+margin),b=Math.min(p.size[1],y1+margin);
@@ -59,13 +60,14 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   profile.style.cssText='left:'+((truck.clientWidth-w)/2)+'px;width:'+w+'px;height:'+h+'px';
   const image=cached.image;
   image.style.cssText='width:'+(p.size[0]*scale)+'px;height:'+(p.size[1]*scale)+'px;left:'+(-l*scale)+'px;top:'+(-t*scale)+'px';
+  window.dispatchEvent(new Event('delta-fleet-profile-layout'));
  }
  function mark(){
   cells.forEach((c,i)=>{
    c.setAttribute('aria-pressed',String(i===selected));
    if(i===selected)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');
   });
-  const pending=selected!==2;
+  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready);
   // Never show the tractor's sensor values for another subject. Its own
   // control interface will be added in the subsequent, separately approved stage.
   start.disabled=pending;
@@ -84,7 +86,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    const native=truck.querySelector(':scope > img');
    if(animate&&!reduced.matches&&native)animation=native.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
   }
-  mark();
+  mark();window.dispatchEvent(new CustomEvent('delta-fleet-selection',{detail:{selected}}));
  }
  async function choose(i){
   if(i===selected){request++;return;}
@@ -106,7 +108,8 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    }
   });
  });
- mark();new ResizeObserver(place).observe(scene);
+ mark();const resizeObserver=new ResizeObserver(place);resizeObserver.observe(scene);resizeObserver.observe(truck);
+ window.deltaFleetSelection={get current(){return selected},get profile(){return profile},refresh:place,refreshAvailability:mark};
  addEventListener('resize',place,{passive:true});
  // As the original story is rewound to the truck handoff, the arriving
  // vehicle must always be the DELTA tractor, never the viewer's last selection.
