@@ -23,24 +23,25 @@ h1{font:400 2.64vw/1.8 Onder,sans-serif;letter-spacing:0;color:#ebebeb;margin-le
 li{display:grid;justify-items:center;gap:.45em;color:#93a0b0}
 li[aria-current]{color:white}
 li svg{display:block;width:63%;max-height:9svh}
-.info{width:85%;margin-left:4%;color:#bcc5d0}
-.actions{display:flex;gap:.8em;margin-top:1.9em;font-size:clamp(15px,1.22vw,26px);font-weight:500;color:white}
-.actions > *{padding:.75em 1.15em;border:1px solid #394251;border-radius:.54em;white-space:nowrap}
-@media(min-width:761px) and (max-width:900px){.actions{flex-wrap:wrap}}
-.actions > *:first-child{background:#386bff;border-color:#386bff}
+.actions{align-self:center;display:grid;gap:min(1.8vw,3.8dvh);margin-left:2.7%;width:clamp(210px,24.2vw,88%);font-size:clamp(14px,1.56vw,3.4dvh);font-weight:500}
+.actions > *{display:grid;place-items:center;min-height:clamp(40px,4.5vw,9.4dvh);color:white;text-decoration:none;border:1px solid white;border-radius:999px;white-space:nowrap}
+.actions #start{background:#386bff;border-color:#386bff}
+.actions #start:hover{background:#2759ed}
+.actions a:hover{background:white;color:black}
+@media(min-width:761px) and (orientation:landscape){
+.actions{margin-top:5dvh}
+}
 @media(max-width:1100px){
-.fleet{width:75%;margin-left:4%}.info{width:93%}.actions{font-size:14px;gap:.5em}.actions > *{padding:.75em}
+.fleet{width:75%;margin-left:4%}
 }
 @media(max-width:760px),(max-aspect-ratio:1/1){
 .scene,.panel{grid-template-columns:100%}
 .scene{min-height:39svh;align-content:space-between}
 h1{grid-row:1;font-size:5.5vw;margin:0;padding:9vw 6vw;color:#d4d7de}
 .truck{width:94%;margin:0 auto}
-.panel{padding:4svh 5vw max(5svh,env(safe-area-inset-bottom));gap:3.6svh;grid-template-areas:"hint" "fleet" "actions"}
-.info{display:contents}.info p{grid-area:hint;text-align:center;text-wrap:balance}
+.panel{padding:4svh 5vw max(5svh,env(safe-area-inset-bottom));gap:3.6svh;grid-template-areas:"fleet" "actions"}
 .fleet{grid-area:fleet;width:100%;margin:0;gap:3svh 0;font-size:clamp(11px,3vw,16px)}
 li svg{width:69%;max-height:6svh}
-.actions{grid-area:actions;justify-content:center;margin:0;font-size:clamp(13px,3.8vw,20px)}
 }
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
@@ -91,9 +92,9 @@ h2{font-size:1.55em;font-weight:500;line-height:1.15;margin:0}
 .door .open{background:#1d120d;border-color:#ff997e;color:#ff997e}
 .door .open span{background:#301e18}
 @media(min-aspect-ratio:2/1){
+.actions{position:relative;top:8dvh}
 .panel{padding:3dvh 0;font-size:min(1.35vw,4dvh)}
 .fleet{margin-top:0;gap:2dvh 0;font-size:clamp(10px,2.6dvh,18px)}
-.actions{font-size:min(1.22vw,3.8dvh);margin-top:1em}
 }
 @media(max-width:1100px){
 #control{padding-inline:4vw;font-size:14px}
@@ -115,8 +116,6 @@ h2{font-size:1.34em}
 .pin span{width:21px;height:21px;font-size:10px}
 .fleet{margin-top:0;gap:2dvh 0;font-size:10px}
 .panel{padding-block:3dvh}
-.info{font-size:14px}
-.actions{font-size:12px;margin-top:1em}
 }
 @media(orientation:portrait){
 main{--top:min(39dvh,86vw)}
@@ -127,11 +126,11 @@ h1,.active h1{grid-row:1;font-size:min(5.5vw,calc((var(--top) - 22vw)/6.1));marg
 .scene{grid-template-rows:1fr auto}
 .truck,.active .truck{width:94%;margin:auto}
 .pin span{width:24px;height:24px;font-size:10px}
-.panel{padding:3dvh 5vw max(2dvh,env(safe-area-inset-bottom));gap:2.5dvh;grid-template-areas:"hint" "fleet" "actions";min-height:calc(100dvh - var(--top));align-content:space-evenly}
-.info{display:contents}.info p{grid-area:hint;text-align:center;text-wrap:balance;font-size:clamp(14px,2.15dvh,22px)}
+.panel{padding:3dvh 5vw max(2dvh,env(safe-area-inset-bottom));gap:2.5dvh;grid-template-areas:"fleet" "actions";min-height:calc(100dvh - var(--top));align-content:space-evenly}
+.actions{grid-area:actions;justify-self:center;width:min(82%,420px);margin:0;gap:1.55dvh;font-size:clamp(14px,4vw,22px)}
+.actions > *{min-height:clamp(40px,6.1dvh,64px)}
 .fleet{grid-area:fleet;width:100%;margin:0;gap:2dvh 0;font-size:clamp(11px,3vw,16px)}
 li svg{width:69%;max-height:6dvh}
-.actions{grid-area:actions;justify-content:center;margin:0;font-size:clamp(13px,3.8vw,20px)}
 #control{padding-inline:5vw;grid-template-columns:1fr 1fr;grid-template-rows:clamp(38px,6dvh,70px) clamp(40px,6dvh,70px) 1fr;font-size:clamp(14px,min(3.9vw,2.25dvh),22px)}
 #history{grid-column:2}
 #sensors{grid-area:2/1/3/-1;justify-content:space-between;gap:0}
@@ -147,7 +146,6 @@ li svg{width:69%;max-height:6dvh}
 @media(orientation:portrait) and (max-width:370px){
 .row small{display:none}
 #detail button{padding:.45em .72em;min-height:36px}
-.actions > *{padding:.7em}
 }
 @media(orientation:landscape) and (max-width:760px){
 .scene,.panel{grid-template-columns:var(--split) 1fr}
@@ -155,9 +153,7 @@ li svg{width:69%;max-height:6dvh}
 h1{grid-row:auto;margin-left:2%;color:#ebebeb}
 .truck{width:71%;margin:0 0 0 2.7%}
 .panel{grid-template-areas:none;gap:0;padding-inline:0}
-.info{display:block;width:96%}.info p{text-align:left}
-.fleet,.actions{grid-area:auto}.fleet{width:80%;margin-left:5%}
-.actions{justify-content:start;flex-wrap:wrap}
+.fleet{grid-area:auto}.fleet{width:80%;margin-left:5%}
 .bar button{font-size:11px}
 .row{font-size:11px}
 }
@@ -186,10 +182,7 @@ dialog p{margin-top:18px;border-top:1px solid #333945;padding-top:14px}
 </section>
 <section class="panel" aria-label="Выбор техники">
 <ul class="fleet" aria-label="Типы объектов"></ul>
-<div class="info">
-<p>Выберите точку на тягаче или прицепе, чтобы увидеть показания датчиков.</p>
-<div class="actions"><button id="start">Контролировать объект</button><span>Каталог ↗</span></div>
-</div>
+<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров</a></div>
 </section>
 <section id="control" hidden aria-label="Контроль тягача">
 <div class="bar"><button id="back">← К выбору техники</button><button id="history"><i></i>Журнал событий</button></div>
