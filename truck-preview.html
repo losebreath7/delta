@@ -28,9 +28,6 @@ li svg{display:block;width:63%;max-height:9svh}
 .actions #start{background:#386bff;border-color:#386bff}
 .actions #start:hover{background:#2759ed}
 .actions a:hover{background:white;color:black}
-@media(min-width:761px) and (orientation:landscape){
-.actions{margin-top:5dvh}
-}
 @media(max-width:1100px){
 .fleet{width:75%;margin-left:4%}
 }
@@ -92,7 +89,6 @@ h2{font-size:1.55em;font-weight:500;line-height:1.15;margin:0}
 .door .open{background:#1d120d;border-color:#ff997e;color:#ff997e}
 .door .open span{background:#301e18}
 @media(min-aspect-ratio:2/1){
-.actions{position:relative;top:8dvh}
 .panel{padding:3dvh 0;font-size:min(1.35vw,4dvh)}
 .fleet{margin-top:0;gap:2dvh 0;font-size:clamp(10px,2.6dvh,18px)}
 }
@@ -170,6 +166,17 @@ main.active{--top:30dvh}
 dialog{background:#10141b;color:white;border:1px solid #343943;border-radius:14px;width:min(92vw,520px);font-size:16px;padding:24px;max-height:70svh}
 dialog::backdrop{background:#0009}
 dialog p{margin-top:18px;border-top:1px solid #333945;padding-top:14px}
+/* Both columns share a single vertical centre, including the gap between actions. */
+@media (orientation:landscape){
+  .panel{align-items:center;padding-block:11dvh max(2dvh,env(safe-area-inset-bottom))}
+  .fleet{margin-top:0}
+}
+@media (min-aspect-ratio:2/1){
+  .panel{padding-top:13.5dvh}
+}
+@media (orientation:landscape) and (max-height:640px){
+  .panel{padding-top:clamp(3dvh,calc(32dvh - 134px),11dvh)}
+}
 @media(prefers-reduced-motion:no-preference){
 #control:not([hidden]),.pin span{animation:appear .32s ease-out}
 @keyframes appear{from{opacity:0;}}
