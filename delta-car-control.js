@@ -188,7 +188,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
   if(selected===0){
    add('<div class="car-map-head"><div>'+kicker('МЕСТОПОЛОЖЕНИЕ')+'<span class="muted">Алматы · '+(S.history?'История поездки':'Стоянка')+'</span></div><b data-car-speed>'+S.speed+' км/ч</b></div>'+map()+'<div class="car-map-foot"><span>● Маршрут</span><span>— Схема геозоны</span></div>');
    info(row('Пробег','128 450 км')+row('Маршрут за день','124 км'));
-   if(S.lost)button('К маяку',()=>select(5),{primary:true});else button('История маршрута',runRoute,{primary:true});
+   if(S.lost)button('К маяку',()=>select(5),{primary:true});else button(S.history?'К текущей позиции':'История маршрута',S.history?action(()=>{stopRoute();S.history=false;S.route=0;S.notice='';S.warning=false;}):runRoute,{primary:true});
    info('<p class="car-status '+(S.warning?'warning':'')+'" data-car-notice aria-live="polite">'+S.notice+'</p>');
   }else if(selected===1){
    add(kicker('ЦЕПЬ ЗАЖИГАНИЯ')+'<div class="car-display"><div class="car-value '+(S.blocked?'warning':'')+'">'+(S.blocked?'Запуск запрещён':'Запуск разрешён')+'</div><p class="muted">Состояние реле</p></div><div class="car-tech">'+relayArt()+'</div>');
@@ -259,7 +259,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
   selectAPI.refresh();if(focus)start.focus({preventScroll:true});
  }
  engineTimer=setInterval(()=>{if(!S.run)return;S.seconds++;if(active&&selected===6){const t=detail.querySelector('[data-car-clock]');if(t)t.textContent=clock();const g=detail.querySelector('[data-car-track]');if(g)g.style.width=(S.seconds%60)/60*100+'%';}},1000);
- window.deltaLinked?.register(0,{name:'Легковой автомобиль',titles:defs.map(d=>d[0]),read:()=>[ [S.lost?'Нет связи':S.speed?S.speed+' км/ч':'Стоянка',S.lost||S.speed>60],[S.blocked?'Запрет запуска':'Разрешён',S.blocked],[S.fuel+' %',S.fuel<30],[S.opened.size?'Открыто · '+S.opened.size:'Закрыто',S.opened.size>0],[S.sos?'SOS':'Ожидание',S.sos],[S.lost?'Активен':'В резерве',S.lost],S.run?'Работает':'Остановлен',drivers[S.driver]],select:i=>select(i),log:()=>log});
+ window.deltaLinked?.register(0,{name:'Легковой автомобиль',titles:defs.map(d=>d[0]),hint:i=>i===0&&S.history?'История поездки · ограничение 60 км/ч. Пунктиром отмечена геозона.':null,read:()=>[ [S.lost?'Нет связи':S.speed?S.speed+' км/ч':'Стоянка',S.lost||S.speed>60],[S.blocked?'Запрет запуска':'Разрешён',S.blocked],[S.fuel+' %',S.fuel<30],[S.opened.size?'Открыто · '+S.opened.size:'Закрыто',S.opened.size>0],[S.sos?'SOS':'Ожидание',S.sos],[S.lost?'Активен':'В резерве',S.lost],S.run?'Работает':'Остановлен',drivers[S.driver]],select:i=>select(i),log:()=>log});
  start.addEventListener('click',enter,{capture:true});
  window.addEventListener('delta-fleet-profile-layout',placePins);
  window.addEventListener('delta-fleet-selection',e=>{if(e.detail.selected!==0)leave(false);});

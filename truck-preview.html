@@ -254,7 +254,7 @@ html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
 <section class="panel" aria-label="Выбор техники">
 <p class="selection-intro">Выберите объект и посмотрите, как работает оборудование DELTA.</p>
 <ul class="fleet" aria-label="Типы объектов"></ul>
-<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12H22M13 3L22 12L13 21"/></svg></a></div>
+<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров<svg aria-hidden="true" focusable="false" viewBox="0 0 44 23"><path d="M1.5 9.5459C0.671573 9.5459 7.24234e-08 10.2175 0 11.0459C-7.24234e-08 11.8743 0.671573 12.5459 1.5 12.5459L1.5 11.0459L1.5 9.5459ZM1.5 11.0459L1.5 12.5459L42.5 12.5459L42.5 11.0459L42.5 9.5459L1.5 9.5459L1.5 11.0459ZM43.5607 12.1066C44.1464 11.5208 44.1464 10.571 43.5607 9.98524L34.0147 0.4393C33.4289 -0.146487 32.4792 -0.146487 31.8934 0.439299C31.3076 1.02509 31.3076 1.97483 31.8934 2.56062L40.3787 11.0459L31.8934 19.5312C31.3076 20.117 31.3076 21.0667 31.8934 21.6525C32.4792 22.2383 33.4289 22.2383 34.0147 21.6525L43.5607 12.1066Z" fill="currentColor"/></svg></a></div>
 </section>
 <section id="control" hidden aria-label="Контроль тягача">
 <div class="bar"><button id="back">← К выбору техники</button><button id="history"><i></i>Журнал событий</button></div>
@@ -466,7 +466,7 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  addEventListener('keydown',e=>{if(e.defaultPrevented||modal()||e.target.closest?.('input,textarea,select'))return;const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];if(dy){e.preventDefault();relay(dy,'wheel')}});
 }
 </script>
-<script src="delta-linked-control.js?v=1"></script>
+<script src="delta-linked-control.js?v=2"></script>
 <script>
 window.deltaLinked.register(2,{name:'Седельный тягач с прицепом',titles:parts.map(d=>d[0]),read:()=>[
  [(levels[0]+levels[1])+' л',last.some(v=>v.startsWith('Слив'))],
@@ -477,7 +477,7 @@ window.deltaLinked.register(2,{name:'Седельный тягач с прице
 ],select:i=>select(i),log:()=>log});
 </script>
 <script type="module" src="delta-fleet-selector.js?v=11"></script>
-<script type="module" src="delta-car-control.js?v=4"></script>
+<script type="module" src="delta-car-control.js?v=5"></script>
 <script type="module" src="delta-dump-control.js?v=3"></script>
 <script type="module" src="delta-reefer-control.js?v=3"></script>
 <script type="module" src="delta-exc-control.js?v=3"></script>
