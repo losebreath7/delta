@@ -52,53 +52,131 @@ body:has(#start:focus-visible) #start:focus-visible,button:focus-visible{outline
 .pin{position:absolute;z-index:1;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center}
 .pin span{display:grid;place-items:center;background:#101521ed;font:500 12px Exo;border:1px solid #fffd;border-radius:50%;width:30px;height:30px;box-shadow:0 1px 6px #0005}
 .pin[aria-pressed=true] span,.pin:hover span{background:#386bff;box-shadow:0 0 0 6px #386bff44}
-#control{padding:clamp(22px,4svh,64px) 6% 26px;display:grid;grid-template-columns:48% 46%;column-gap:6%;font-size:clamp(15px,1.14vw,22px)}
-.bar,.between,.options,.row{display:flex;align-items:center}
-.bar,.between{justify-content:space-between}
-.bar{grid-column:1/-1;border-bottom:1px solid #30333b;padding-bottom:1em;margin-bottom:clamp(16px,3svh,38px);font-size:.94em;color:#bbc4d0}
+main{--top:40dvh;min-height:100dvh}
+.scene{height:var(--top);min-height:0}
+.truck{max-width:calc(var(--top) * 4.3)}
+h1{font-size:min(2.64vw,6.6dvh);padding:0}
+#control{padding:0 6vw max(env(safe-area-inset-bottom),2dvh);font-size:clamp(15px,min(1.37vw,2.4dvh),25px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:calc(100dvh - var(--top));grid-template-rows:clamp(54px,10dvh,106px) 1fr}
+.bar{display:contents}
+.bar button{color:#b4bdcb;font-size:.92em;min-height:40px}
 .bar button:hover,.row:hover{color:white}
+#back{grid-column:1;grid-row:1;justify-self:start}
+#history{grid-column:3;grid-row:1;justify-self:end}
 .bar i{display:inline-block;background:#4676ff;width:.5em;height:.5em;border-radius:50%;margin-right:.5em}
-.row{width:100%;text-align:left;color:#939dab;gap:1em;min-height:clamp(48px,7.3svh,94px);font-size:1.28em;border-bottom:1px solid #20232a}
-.row small,.bar,.number{font-variant-numeric:tabular-nums}
-.row small{font-size:.64em}
-.row b{margin-left:auto;font-weight:400}
-.row[aria-pressed=true]{color:white;border-color:#4274ff}
-.row[aria-pressed=true] :is(small,b){color:#6793ff}
-#detail{min-width:0;align-self:start;padding-top:.45em}
-.short{display:none}
-h2{font-size:1.54em;font-weight:500;line-height:1.15;margin:0}
-.options{gap:.65em;flex-wrap:wrap;margin-top:1.1em}
-#detail button,dialog button{padding:.58em 1em;border:1px solid #394251;border-radius:.55em;min-height:42px}
+#sensors{grid-area:1/2;display:flex;gap:clamp(14px,2.7vw,60px);height:100%}
+.row{display:flex;align-items:center;justify-content:center;gap:.45em;color:#acb6c6;border-bottom:2px solid transparent;font-size:.96em}
+.row small{font-size:.77em;font-variant-numeric:tabular-nums;color:#79879c}
+.row[aria-pressed=true]{color:white;border-color:#487aff}
+.row[aria-pressed=true] small{color:#729aff}
+#detail{grid-column:1/-1;align-self:stretch;border-top:1px solid #252a32;display:grid;align-items:center;grid-template-columns:52% 42%;gap:6%}
+.view,.tools{min-width:0}
+.tools{display:grid;gap:clamp(12px,2.65dvh,36px)}
+.between,.options{display:flex;align-items:center;justify-content:space-between}
+.options{gap:.65em;justify-content:start}
+h2{font-size:1.55em;font-weight:500;line-height:1.15;margin:0}
+#detail button,dialog button{padding:.7em 1.1em;border:1px solid #394251;border-radius:.56em;min-height:42px}
 #detail button:hover,dialog button:hover{border-color:#86a8ff}
-#detail button[aria-pressed=true],#detail .primary{background:#386bff;border-color:#386bff}
-.number{font-weight:500;font-size:clamp(40px,4.35vw,90px);line-height:1.18;letter-spacing:-.04em}
+#detail button[aria-pressed=true]{background:#182643;color:#98b8ff;border-color:#4077ff}
+#detail .primary{background:#386bff;border-color:#386bff}
+.number{font:500 min(7.5vw,13dvh)/1.16 Exo;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .muted,#detail p{color:#a7b2c2}
-#detail p{margin-top:.7em}
 #detail .warning{color:#ff997e}
-.track{background:#222934;height:12px;margin:.7em 0;mask:repeating-linear-gradient(90deg,black 0 calc(2.5% - 2px),transparent calc(2.5% - 2px) 2.5%)}
+.track{background:#242b36;height:clamp(20px,4.6dvh,62px);margin:1.7dvh 0;mask:repeating-linear-gradient(90deg,black 0 calc(2.5% - 3px),transparent calc(2.5% - 3px) 2.5%)}
 .track div{height:100%;background:#4379ff}
-.read{margin-top:.85em}
-.camera{display:block;width:100%;height:clamp(110px,17svh,224px);object-fit:cover;border-radius:8px;margin-top:.85em}
-.map{display:block;width:100%;max-height:17svh;margin-top:1em;background:#0e1520;border-radius:8px}
+.read{align-items:baseline}
+.camera,.map{display:block;width:100%;height:min(25vw,38dvh);object-fit:cover;border-radius:9px;background:#0e1520}
+.door{display:grid;grid-template-columns:1fr 1fr;gap:1em}
+.door div{background:repeating-linear-gradient(90deg,#151b24 0 7%,#222b38 7% 9%);height:20dvh;border:1px solid #485466;border-radius:.5em;display:grid;place-items:center}
+.door span{background:#111925;border-radius:6px;padding:.5em}
+.door .open{background:#1d120d;border-color:#ff997e;color:#ff997e}
+.door .open span{background:#301e18}
+@media(min-aspect-ratio:2/1){
+.panel{padding:3dvh 0;font-size:min(1.35vw,4dvh)}
+.fleet{margin-top:0;gap:2dvh 0;font-size:clamp(10px,2.6dvh,18px)}
+.actions{font-size:min(1.22vw,3.8dvh);margin-top:1em}
+}
+@media(max-width:1100px){
+#control{padding-inline:4vw;font-size:14px}
+#sensors{gap:1.7vw}
+#detail button{padding:.6em .84em}
+}
+@media(max-width:900px) and (orientation:landscape){
+.bar button{font-size:12px}
+#control{padding-inline:3vw;grid-template-rows:clamp(38px,10dvh,54px) 1fr}
+.row{font-size:12px}.row small{display:none}
+#detail{grid-template-columns:48% 49%;gap:3%}
+#detail button{padding:.45em .7em;min-height:34px}
+}
+@media(max-height:500px) and (orientation:landscape){
+#control{font-size:clamp(11px,3.4dvh,15px)}
+.tools{gap:1.7dvh}
+#detail button{min-height:30px;padding:.39em .8em}
+h2{font-size:1.34em}
+.pin span{width:21px;height:21px;font-size:10px}
+.fleet{margin-top:0;gap:2dvh 0;font-size:10px}
+.panel{padding-block:3dvh}
+.info{font-size:14px}
+.actions{font-size:12px;margin-top:1em}
+}
+@media(orientation:portrait){
+main{--top:min(39dvh,86vw)}
+main.active{--top:min(33dvh,74vw)}
+.scene,.panel{grid-template-columns:100%}
+.scene{align-content:space-between}
+h1,.active h1{grid-row:1;font-size:min(5.5vw,calc((var(--top) - 22vw)/6.1));margin:0;padding:0 6vw;align-self:center}
+.scene{grid-template-rows:1fr auto}
+.truck,.active .truck{width:94%;margin:auto}
+.pin span{width:24px;height:24px;font-size:10px}
+.panel{padding:3dvh 5vw max(2dvh,env(safe-area-inset-bottom));gap:2.5dvh;grid-template-areas:"hint" "fleet" "actions";min-height:calc(100dvh - var(--top));align-content:space-evenly}
+.info{display:contents}.info p{grid-area:hint;text-align:center;text-wrap:balance;font-size:clamp(14px,2.15dvh,22px)}
+.fleet{grid-area:fleet;width:100%;margin:0;gap:2dvh 0;font-size:clamp(11px,3vw,16px)}
+li svg{width:69%;max-height:6dvh}
+.actions{grid-area:actions;justify-content:center;margin:0;font-size:clamp(13px,3.8vw,20px)}
+#control{padding-inline:5vw;grid-template-columns:1fr 1fr;grid-template-rows:clamp(38px,6dvh,70px) clamp(40px,6dvh,70px) 1fr;font-size:clamp(14px,min(3.9vw,2.25dvh),22px)}
+#history{grid-column:2}
+#sensors{grid-area:2/1/3/-1;justify-content:space-between;gap:0}
+.row{font-size:.9em;gap:.28em}
+#detail{grid-template-columns:100%;align-content:center;gap:2.6dvh}
+.number{font-size:min(17vw,9dvh)}
+.tools{gap:1.75dvh}
+.track{height:3.4dvh;margin:1.1dvh 0 0}
+.camera,.map{height:22dvh}
+#detail button{min-height:40px;padding:.47em .88em}
+.door div{height:17dvh}
+}
+@media(orientation:portrait) and (max-width:370px){
+.row small{display:none}
+#detail button{padding:.45em .72em;min-height:36px}
+.actions > *{padding:.7em}
+}
+@media(orientation:landscape) and (max-width:760px){
+.scene,.panel{grid-template-columns:var(--split) 1fr}
+.scene{align-content:normal}
+h1{grid-row:auto;margin-left:2%;color:#ebebeb}
+.truck{width:71%;margin:0 0 0 2.7%}
+.panel{grid-template-areas:none;gap:0;padding-inline:0}
+.info{display:block;width:96%}.info p{text-align:left}
+.fleet,.actions{grid-area:auto}.fleet{width:80%;margin-left:5%}
+.actions{justify-content:start;flex-wrap:wrap}
+.bar button{font-size:11px}
+.row{font-size:11px}
+}
+
+@media(orientation:portrait) and (max-height:680px){
+main.active{--top:30dvh}
+#control{grid-template-rows:38px 38px 1fr}
+.camera,.map{height:18dvh}
+.tools{gap:1.3dvh}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:1/1){
+.active h1{font-size:4vw}
+}
 dialog{background:#10141b;color:white;border:1px solid #343943;border-radius:14px;width:min(92vw,520px);font-size:16px;padding:24px;max-height:70svh}
 dialog::backdrop{background:#0009}
 dialog p{margin-top:18px;border-top:1px solid #333945;padding-top:14px}
-@media(max-width:760px),(max-aspect-ratio:1/1){
-.active .truck{width:94%}
-.active .scene{min-height:max(34svh,56vw)}
-.active h1{padding:4vw 6vw}
-.pin span{width:24px;height:24px;font-size:10px}
-#control{display:block;padding:18px 5% max(24px,env(safe-area-inset-bottom))}
-.bar{font-size:13px;margin-bottom:10px}
-#sensors{display:flex;flex-wrap:wrap;gap:0 12px}
-.row{flex:auto;justify-content:center;width:auto;font-size:14px;gap:.4em;min-height:44px}
-.row small{font-size:11px}.row .long{display:none}.row .short{display:inline}.row b{display:none}
-#detail{margin-top:18px}
-#detail button{min-height:44px;padding:.56em .88em}
-}
 @media(prefers-reduced-motion:no-preference){
 #control:not([hidden]),.pin span{animation:appear .32s ease-out}
-@keyframes appear{from{opacity:0;translate:0 7px}}
+@keyframes appear{from{opacity:0;}}
 }
 </style>
 <main>
@@ -153,7 +231,8 @@ parts.forEach(([label,x,y],i)=>{
   pin.setAttribute('aria-label',label)
   pin.innerHTML='<span>0'+(i+1)+'</span>'
   row.className='row'
-  row.innerHTML='<small>0'+(i+1)+'</small><span class="long">'+label+'</span><span class="short">'+['Баки','Камеры','Оси','Двери','Маяк'][i]+'</span><b aria-hidden="true">↗</b>'
+  row.setAttribute('aria-label',label)
+  row.innerHTML='<small>0'+(i+1)+'</small>'+['Баки','Камеры','Оси','Двери','Маяк'][i]
   pin.onclick=row.onclick=()=>select(i)
   pins.append(pin)
   menu.append(row)
@@ -161,8 +240,6 @@ parts.forEach(([label,x,y],i)=>{
 function select(i){
   selected=i
   for(const list of [menu,pins]) Array.from(list.children).forEach((el,k)=>el.setAttribute('aria-pressed',k===i))
-  const item=menu.children[i]
-  menu.scrollLeft=item.offsetLeft-menu.children[0].offsetLeft+(item.offsetWidth-menu.clientWidth)/2
   render()
 }
 $('#start').onclick=e=>{
@@ -187,14 +264,15 @@ function record(text){
 }
 function render(){
   const focus=detail.contains(document.activeElement)?document.activeElement.dataset.key:null
-  detail.innerHTML='<div class="between"><h2>'+parts[selected][0]+'</h2><small class="muted">ДЕМО</small></div>'
-  function add(html){detail.insertAdjacentHTML('beforeend',html)}
+  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+parts[selected][0]+'</h2><small class="muted">ДЕМО</small></div></div>'
+  const view=detail.firstElementChild, tools=detail.lastElementChild
+  function add(html){view.insertAdjacentHTML('beforeend',html)}
   function buttons(items){
     const group=document.createElement('div')
     group.className='options'
     for(const [label,action,active,disabled] of items){
       const b=document.createElement('button')
-      b.dataset.key=detail.children.length+'-'+group.children.length
+      b.dataset.key=tools.children.length+'-'+group.children.length
       b.textContent=label
       if(typeof active==='boolean')b.setAttribute('aria-pressed',active)
       if(active==='primary')b.className='primary'
@@ -202,16 +280,16 @@ function render(){
       b.onclick=()=>{action();render()}
       group.append(b)
     }
-    detail.append(group)
+    tools.append(group)
   }
   function meter(value,caption,fraction){
     add('<div class="between read"><span class="number">'+value+'</span><span class="muted">'+caption+'</span></div><div class="track"><div style="width:'+Math.min(100,fraction*100)+'%"></div></div>')
   }
-  function note(text,warn=false){add('<p class="'+(warn?'warning':'')+'">'+text+'</p>')}
+  function note(text,warn=false){tools.insertAdjacentHTML("beforeend",'<p class="'+(warn?'warning':'')+'">'+text+'</p>')}
   if(selected===0){
     buttons(levels.map((v,i)=>['Бак '+(i+1),()=>tank=i,tank===i]))
     const v=levels[tank]
-    meter(v+' л',Math.round(v/4)+'% из 400 л',v/400)
+    meter(v+' л',Math.round(v/4)+'% · 400 л',v/400)
     note(last[tank]||'В двух баках '+(levels[0]+levels[1])+' л из 800 л',last[tank].startsWith('Слив'))
     function fuel(d){
       levels[tank]+=d
@@ -233,10 +311,11 @@ function render(){
     function change(d){loads[axis]+=d;record('Ось '+(axis+1)+' · '+tons(v+d)+(v+d>limit?' · Перегруз':''))}
     buttons([['Снять 1 т',()=>change(-10),null,v<20],['Добавить 1 т',()=>change(10),'primary',v>140]])
   }else if(selected===3){
+    add('<div class="door">'+doors.map((open,i)=>'<div class="'+(open?'open':'')+'"><span>'+(i?'Правая':'Левая')+' · '+(open?'Открыта':'Закрыта')+'</span></div>').join('')+'</div>')
     doors.forEach((open,i)=>{
       const name=i?'Правая створка':'Левая створка'
       buttons([[(open?'Закрыть':'Открыть')+(i?' правую':' левую'),()=>{doors[i]=!open;record(name+(open?' закрыта':' открыта'))}]])
-      note(name+(open?' открыта':' закрыта'),open)
+
     })
   }else{
     add('<svg class="map" viewBox="0 0 400 140" role="img" aria-label="Схема маршрута груза"><path stroke="#283549" stroke-width="8" fill="none" d="M0 30H220L300 110H400M65 0V140M160 0V140M280 0V140M0 90H400"/><rect x="36" y="12" width="172" height="116" rx="14" fill="#386bff33" stroke="#5487ff" stroke-dasharray="6 4"/><path d="M92 90H240L300 30H350" stroke="#729fff" stroke-width="4" fill="none"/><circle cx="'+(away?350:92)+'" cy="'+(away?30:90)+'" r="9" stroke="white" stroke-width="3" fill="'+(away?'#fa7649':'#386bff')+'"/></svg>')
@@ -248,5 +327,4 @@ function render(){
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!dialog.open&&!$('#control').hidden)$('#back').click()
 })
-</script>
-</html>
+</script></html>
