@@ -182,6 +182,15 @@ dialog p{margin-top:18px;border-top:1px solid #333945;padding-top:14px}
 @keyframes appear{from{opacity:0;}}
 }
 </style>
+<style>
+/* Embedding does not alter the approved frame when it is at rest. */
+html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
+.monitor-bridge main{position:relative;isolation:isolate}
+.monitor-bridge main::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,white 0 var(--bridge-line),black var(--bridge-line) 100%);opacity:var(--bridge-bg)}
+.monitor-bridge .scene{background:transparent}
+.monitor-bridge .truck{transform-origin:top left;transition:none!important}
+.monitor-bridge h1,.monitor-bridge .fleet,.monitor-bridge .actions{transition:none!important}
+</style>
 <main>
 <section class="scene">
 <div class="truck"><img src="native/6a44eec1ed1af2c4c403e362_truck-static.avif" width="2664" height="614" style="height:auto" alt="Тягач DELTA с прицепом"><div id="pins" hidden></div></div>
@@ -327,4 +336,49 @@ function render(){
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!dialog.open&&!$('#control').hidden)$('#back').click()
 })
-</script></html>
+</script>
+<script>
+if(new URLSearchParams(location.search).has('embed')&&parent!==window){
+ const root=document.documentElement,main=document.querySelector('main'),truck=document.querySelector('.truck');
+ const title=document.querySelector('h1'),fleet=document.querySelector('.fleet'),actions=document.querySelector('.actions'),scene=document.querySelector('.scene');
+ const catalog=document.querySelector('.actions a');
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+ const blend=(a,b,t)=>a+(b-a)*t;
+ let ready=false;
+ Promise.all([document.fonts.ready,truck.querySelector('img').decode().catch(()=>{})]).then(()=>{ready=true});
+ const reset=()=>{
+  root.classList.remove('monitor-bridge');
+  main.style.removeProperty('--bridge-bg');main.style.removeProperty('--bridge-line');
+  truck.style.removeProperty('transform');
+  for(const el of [title,fleet,actions]){el.style.removeProperty('opacity');el.style.removeProperty('translate');}
+ };
+ window.deltaMonitorHandoff={get ready(){return ready},settle:reset,paint({x,y,w,phase,position}){
+  if(main.classList.contains('active')){
+   main.classList.remove('active');document.querySelector('#control').hidden=document.querySelector('#pins').hidden=true;
+  }
+  root.classList.add('monitor-bridge');
+  // Offset chain gives the unchanged approved target even while the
+  // previous frame's transform is active.
+  let tx=0,ty=0;for(let el=truck;el;el=el.offsetParent){tx+=el.offsetLeft;ty+=el.offsetTop;}
+  const tw=truck.offsetWidth;
+  const q=smooth(position),s=blend(w/tw,1,q);
+  const px=blend(x,tx,q),py=blend(y,ty,q);
+  truck.style.transform='translate3d('+(px-tx)+'px,'+(py-ty)+'px,0) scale('+s+')';
+  main.style.setProperty('--bridge-line',blend(y+w*614/2664,scene.offsetHeight,q)+'px');
+  main.style.setProperty('--bridge-bg',smooth(phase/.26));
+  for(const [el,a,b] of [[title,.18,.63],[fleet,.43,.85],[actions,.58,.96]]){
+   const f=smooth((phase-a)/(b-a));el.style.opacity=f;el.style.translate='0 '+(1-f)*12+'px';
+  }
+ }};
+ catalog.addEventListener('click',e=>{e.preventDefault();parent.postMessage({type:'delta-open-catalog-from-hero'},location.origin);});
+ function relay(dy,mode){if(dy&&Number.isFinite(dy))parent.postMessage({type:'delta-hero-scroll',dy,mode},location.origin)}
+ const modal=()=>document.querySelector('dialog[open]');
+ addEventListener('wheel',e=>{if(e.ctrlKey||modal()||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();relay(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),'wheel')},{passive:false});
+ let finger=null;
+ addEventListener('touchstart',e=>{finger=!modal()&&e.touches.length===1?e.touches[0]:null},{passive:true});
+ addEventListener('touchmove',e=>{if(!finger||e.touches.length!==1)return;const t=e.touches[0],dy=finger.screenY-t.screenY,dx=t.screenX-finger.screenX;finger=t;if(Math.abs(dy)<=Math.abs(dx))return;if(e.cancelable)e.preventDefault();relay(dy,'touch')},{passive:false});
+ addEventListener('touchend',()=>{finger=null},{passive:true});
+ addEventListener('keydown',e=>{if(e.defaultPrevented||modal()||e.target.closest?.('input,textarea,select'))return;const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];if(dy){e.preventDefault();relay(dy,'wheel')}});
+}
+</script>
+</html>

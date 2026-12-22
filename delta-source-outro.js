@@ -29,8 +29,9 @@ export function bindSourceOutro({service,go,renderSourceFrame}) {
    const q=mix(begin,end,at(p,.65,.885));
    y=mix(cards.start,cards.end,q);seek(cards,q);
    const align=20*(1-smooth(at(p,.65,.82)));
-   const leave=smooth(at(p,.885,.99))*104;
-   truck.style.setProperty('--source-truck-x',`${align+leave}vw`);
+   // The vehicle is already at zero speed at the last advantage. Do not
+   // drive it outside the viewport: the parent reframes this exact sprite.
+   truck.style.setProperty('--source-truck-x',`${align}vw`);
   }
   html.dataset.sourceTime=String(y);
   html.dataset.sourceInput=String(p);

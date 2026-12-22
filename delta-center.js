@@ -1,3 +1,4 @@
+import {monitorHandoff} from './delta-monitor-handoff.js?v=1';
 import {junction} from './delta-junction.js?v=24';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
@@ -6,6 +7,7 @@ if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const underlay=stage.querySelector('.delta-native-underlay');
  const nativeOutro=underlay.querySelector('.delta-native-outro-frame');
+ const handoff=monitorHandoff(stage,nativeOutro);
  const unified=continuousTruck(stage);
  stage.addEventListener('delta-unified-ready',()=>send(true));
  let nativeReady=false,nativeStarted=false,nativeW=0,nativeH=0;
@@ -207,6 +209,7 @@ if(section){
 
 
   stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
+  if(!reduced){const p=span01(current,roadEnd(),1);handoff.update(p,nativeReady,rootTop);}
   send();requestAnimationFrame(update);
  }
  if(!reduced){
