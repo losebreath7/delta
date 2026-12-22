@@ -1,6 +1,6 @@
 import './space.js';
-import {createPlanet} from './planet/createPlanet.js?v=phonepoints1';
-import {initScrollScenes} from './journey.js?v=phone2';
+import {createPlanet} from './planet/createPlanet.js?v=phone3';
+import {initScrollScenes} from './journey.js?v=phone3';
 import {r as ScrollTrigger} from '../native/vendor-gsap-GRoENYFU.js';
 if(document.body.dataset.sceneReady!=='true')await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(document.body.dataset.sceneReady==='true'){observer.disconnect();resolve();}});observer.observe(document.body,{attributes:true,attributeFilter:['data-scene-ready']});});
 await document.fonts.ready;

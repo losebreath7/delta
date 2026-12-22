@@ -27,7 +27,7 @@ export function createPlanet(canvas, { errorEl } = {}) {
   // for point sprites makes them overlap and bloom on Retina screens.
   // Keep the desktop graphic exactly as it was.
   const landPointSize = () => matchMedia('(max-width:767px)').matches
-    ? 1.65 * ratioCap()
+    ? 1.65 * ratioCap() * Math.min(1, Math.min(canvas.clientWidth, canvas.clientHeight) / 340)
     : CONFIG.pointSize * Math.min(devicePixelRatio || 1, 1.5)
 
   renderer.setPixelRatio(ratioCap())
@@ -248,6 +248,10 @@ export function createPlanet(canvas, { errorEl } = {}) {
     camera.aspect = w / h
     camera.position.z = w < h ? 5.6 : 4.5
     camera.position.z = Math.max(camera.position.z, 4.45 / camera.aspect)
+    if (matchMedia('(max-width:767px)').matches) {
+      // Wider phone framing, retaining the entire globe and its satellites.
+      camera.position.z = Math.max(3.75, 3.75 / camera.aspect)
+    }
     camera.updateProjectionMatrix()
   }
 

@@ -152,8 +152,8 @@ export function initScrollScenes(planet) {
       const decode = (progress) => scramble(.05 + .36 * progress)
       ScrollTrigger.create({
         trigger: run,
-        start: 'top 95%',
-        end: 'top 45%',
+        start: 'top 100%',
+        end: 'top 72%',
         scrub: true,
         onUpdate: self => decode(self.progress),
         onLeave: () => decode(1),
