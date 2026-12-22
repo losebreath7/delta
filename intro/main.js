@@ -1,10 +1,14 @@
 import './space.js';
 import {createPlanet} from './planet/createPlanet.js?v=kz1';
-import {initScrollScenes} from './journey.js';
+import {initScrollScenes} from './journey.js?v=phone1';
 import {r as ScrollTrigger} from '../native/vendor-gsap-GRoENYFU.js';
 if(document.body.dataset.sceneReady!=='true')await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(document.body.dataset.sceneReady==='true'){observer.disconnect();resolve();}});observer.observe(document.body,{attributes:true,attributeFilter:['data-scene-ready']});});
 await document.fonts.ready;
 const canvas=document.querySelector('#planet');
+if(matchMedia('(max-width:767px)').matches){
+ document.querySelector('#planet-note').textContent='СМАХНИТЕ ВБОК, ЧТОБЫ ВРАЩАТЬ';
+ canvas.setAttribute('aria-label','Интерактивная планета DELTA. Смахните вбок для вращения, вверх или вниз для прокрутки страницы.');
+}
 const planet=createPlanet(canvas,{errorEl:document.querySelector('#planet-error')});
 planet.resize();
 window.addEventListener('resize',()=>{planet.resize();ScrollTrigger.refresh();});
@@ -19,6 +23,11 @@ for(const link of document.querySelectorAll('.delta-intro a[href^="#"]'))link.ad
  const target=document.querySelector(link.getAttribute('href'));if(!target)return;
  event.preventDefault();
  if(link.hasAttribute('data-certificates')){dialog.showModal();window.smoothScroll?.stop();return;}
+ // Use the existing catalog gate rather than scrolling to a hidden section.
+ if(innerWidth<=767&&target.id==='catalog'){
+  const gate=document.getElementById('delta-open-catalog');
+  if(gate){gate.click();return;}
+ }
  const current=innerWidth>767?scrollY:document.querySelector('.body-inner').scrollTop;const y=target.getBoundingClientRect().top+current;
  if(window.smoothScroll)window.smoothScroll.scrollTo(y,{immediate:true});else target.scrollIntoView();
 });

@@ -140,6 +140,20 @@ export function initScrollScenes(planet) {
     else planet.resume()
   }
 
+  // A phone has no pinned hero/rising matte. Keep its transition short,
+  // keep every line of company information readable at any scroll position,
+  // and let the existing hero observer pause the globe as it leaves view.
+  if (matchMedia('(max-width: 767px)').matches) {
+    title.textContent = source
+    if (!reduced) {
+      gsap.fromTo(title, { y: 12, opacity: .7 }, {
+        y: 0, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: '.who-run', start: 'top 95%', end: 'top 60%', scrub: true }
+      })
+    }
+    return
+  }
+
   if (reduced) {
     title.textContent = source
     return
