@@ -1,5 +1,5 @@
 import './space.js';
-import {createPlanet} from './planet/createPlanet.js';
+import {createPlanet} from './planet/createPlanet.js?v=kz1';
 import {initScrollScenes} from './journey.js';
 import {r as ScrollTrigger} from '../native/vendor-gsap-GRoENYFU.js';
 if(document.body.dataset.sceneReady!=='true')await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(document.body.dataset.sceneReady==='true'){observer.disconnect();resolve();}});observer.observe(document.body,{attributes:true,attributeFilter:['data-scene-ready']});});

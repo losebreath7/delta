@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js'
-import { FallbackRenderer } from './fallback.js'
+import { FallbackRenderer } from './fallback.js?v=kz1'
+import { countryBorder } from './kazakhstan.js'
 
 const CONFIG = {
   color: '#5687F4',
@@ -42,6 +43,8 @@ export function createPlanet(canvas, { errorEl } = {}) {
     Math.sin(lat * Math.PI / 180) * r,
     Math.cos(lat * Math.PI / 180) * Math.cos(lon * Math.PI / 180) * r
   )
+  const border = countryBorder(ll)
+  globe.add(border)
   const pointVS = `attribute float strength; attribute float scale; attribute float whitePoint; varying float whiteMix; uniform float size; uniform float entrance; varying float alpha; void main(){whiteMix=whitePoint;vec3 p=position*(1.+(1.-entrance)*.32);vec4 mv=modelViewMatrix*vec4(p,1.);vec3 n=normalize(mat3(modelViewMatrix)*normalize(position));float facing=smoothstep(-.15,.65,n.z);alpha=strength*mix(.075,1.,facing)*entrance;gl_PointSize=size*scale*(4.4/-mv.z);gl_Position=projectionMatrix*mv;}`
   const pointFS = `uniform vec3 color; varying float alpha; varying float whiteMix;void main(){float d=length(gl_PointCoord-.5);float a=1.-smoothstep(.16,.5,d);if(a<.02)discard;gl_FragColor=vec4(mix(color,vec3(1.),whiteMix),a*alpha);}`
 
@@ -233,6 +236,7 @@ export function createPlanet(canvas, { errorEl } = {}) {
     const h = canvas.clientHeight || 1
     renderer.setPixelRatio(ratioCap())
     renderer.setSize(w, h, false)
+    border.material.uniforms.viewport.value.set(w, h)
     camera.aspect = w / h
     camera.position.z = w < h ? 5.6 : 4.5
     camera.position.z = Math.max(camera.position.z, 4.45 / camera.aspect)
@@ -249,7 +253,9 @@ export function createPlanet(canvas, { errorEl } = {}) {
     }
     globe.rotation.y += (targetY + mouseX - globe.rotation.y) * (1 - Math.exp(-dt * 6))
     globe.rotation.x += (targetX + mouseY - globe.rotation.x) * (1 - Math.exp(-dt * 6))
-    if (points) points.material.uniforms.entrance.value = reduced.matches ? 1 : Math.min(1, (now - start) / 1800)
+    const entrance = reduced.matches ? 1 : Math.min(1, (now - start) / 1800)
+    border.material.uniforms.reveal.value = entrance
+    if (points) points.material.uniforms.entrance.value = entrance
     hubPulse.scale.setScalar(1 + (Math.sin(time * 2.4) + 1) * 0.22)
     hubPulse.material.opacity = 0.4 + (Math.sin(time * 2.4) + 1) * 0.15
     for (const a of arcs) a.dot.position.copy(a.curve.getPointAt((time * a.speed + a.phase) % 1))
