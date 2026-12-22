@@ -513,14 +513,23 @@
   manualX=Number.isFinite(e.data.lookX)?Math.max(-1.05,Math.min(1.05,e.data.lookX)):0;
   manualY=Number.isFinite(e.data.lookY)?Math.max(-.34,Math.min(.34,e.data.lookY)):0;
  });
+ // Paint the enhanced map once in advance, including its loaded textures.
+ // Reset to that same pose on a fast upward jump before suspending rendering.
+ let warmMap=true;
  function render(now=0){
   requestAnimationFrame(scrollFrame);
-  if(!scrollActive&&scrollReady){scrollWasActive=false;return}
+  if(!scrollActive&&scrollReady){
+   scrollWasActive=false;
+   if(!warmMap&&(scrollProgress!==0||renderedScroll===0))return;
+   viewX=viewY=0;
+  }
+  warmMap=false;
   const elapsed=Math.max(0,now-scrollLast);
   const dt=Math.min(50,elapsed);scrollLast=now;
   if(!scrollWasActive){renderedScroll=scrollProgress;velocity=0;}
   else {
-   const time=Math.min(170,elapsed)*.001,omega=17;
+   // The page already eases wheel gestures. Keep the entrance responsive.
+   const time=Math.min(170,elapsed)*.001,omega=17+18*(1-smooth(scrollProgress/(routeSplit()*.14)));
    const error=renderedScroll-scrollProgress, slope=velocity+omega*error,e=Math.exp(-omega*time);
    renderedScroll=clamp01(scrollProgress+(error+slope*time)*e);
    velocity=(velocity-omega*slope*time)*e;

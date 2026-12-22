@@ -86,12 +86,17 @@ if(section){
   failed=true;clearLook();
   try{
    const {canvasRoute}=await import('./delta-route-canvas.js?v=25');
-   flatRoute=await canvasRoute(stage);
+   flatRoute=await canvasRoute(stage);lastInset=-1;
    frame.hidden=true;frame.onDeltaPaint=null;
    section.style.height=innerWidth<=767?'3000svh':'2700svh';
    stage.classList.add('is-ready','has-space-planet');
    ready=enhanced=true;exitView=null;
-   loadNative();
+   // Avoid building both embedded scenes in the same frame.
+   setTimeout(()=>{
+    if(currentActive||nativeStarted)return;
+    if(window.requestIdleCallback)requestIdleCallback(loadNative);
+    else loadNative();
+   },1200);
   }catch{
    docRoot.classList.remove('delta-road-live','delta-road-enabled','delta-outro-enabled');
    stage.classList.add('is-fallback');section.classList.add('center-static');
@@ -109,7 +114,7 @@ if(section){
  hint.textContent='Потяни, чтобы оглядеться';
  surface.append(hint);
  if(!reduced)stage.append(surface);
- const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current/storySplit()>.045&&current/storySplit()<.635;
+ const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current/storySplit()>.045&&section.getBoundingClientRect().top<=1&&current/storySplit()<.635;
  const cap=(n,limit)=>Math.max(-limit,Math.min(limit,n));
  function clearLook(){
   drag=touch=null;lookX=lookY=0;surface.classList.remove('delta-looking');
@@ -169,23 +174,45 @@ if(section){
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
   }
  }
+ // The room is already behind the departing white section. Move the
+ // picture only, leaving the scroll range and pointer surface untouched.
+ const poster=stage.querySelector('.delta-center-poster');
+ let lastInset=-1;
+ function revealRoom(travel,height){
+  const inset=clamp(-travel/height);
+  if(inset===lastInset)return;
+  lastInset=inset;
+  const offset=inset?'translate3d(0,'+(-inset*32)+'%,0)':'';
+  poster.style.transform=offset;
+  frame.style.transform=offset;
+  const canvas=stage.querySelector('canvas.delta-center-frame');
+  if(canvas)canvas.style.transform=offset;
+ }
  function update(){
   const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
   const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
-   const base=(flatRoute?1.55:innerWidth<=767?4.24:5.18)*stage.offsetHeight;
-   const intro=flatRoute?4*stage.offsetHeight:base+1.35*stage.offsetHeight;
-   const orbit=.85*base;
-   const route=(innerWidth<=767?16.8:15)*stage.offsetHeight;
+   revealRoom(travel,stage.offsetHeight);
+   const h=stage.offsetHeight;
+   const base=(flatRoute?1.55:innerWidth<=767?4.24:5.18)*h;
+   const intro=flatRoute?4*h:base+1.35*h;
+   const orbit=flatRoute?base:.85*base;
+   const route=(innerWidth<=767?16.8:15)*h;
    const cut=roadEnd(), start=storySplit();
-   current=flatRoute&&travel<base?start*.85*clamp(travel/base)
-    :flatRoute&&travel<intro?start*(.85+.15*(travel-base)/(intro-base))
-    :travel<orbit?start*clamp(travel/base)
+   // Hermite ramp from rest to the original camera speed. Past the join
+   // the map, portrait, orbit and driving distances are unchanged.
+   const lead=(flatRoute ? .16 : .32)*h, join=(flatRoute ? .44 : .72)*h;
+   const u=clamp((travel+lead)/(join+lead));
+   const camera=travel<join ? u*u*(join+(join-lead)*(1-u)) : travel;
+   current=travel<orbit?start*.85*camera/orbit
     :travel<intro?start*(.85+.15*(travel-orbit)/(intro-orbit))
     :travel<intro+route?start+(cut-start)*routeDistance((travel-intro)/route)/1094
     :cut+(1-cut)*clamp((travel-intro-route)/Math.max(1,span-intro-route));
-  }else current=clamp(travel/span);
-  currentActive=rect.bottom>rootTop&&rect.top<rootTop+stage.clientHeight;
+   currentActive=rect.bottom>rootTop&&travel>=-lead-.08*h;
+  }else{
+   current=clamp(travel/span);
+   currentActive=rect.bottom>rootTop&&travel>-stage.clientHeight;
+  }
   // Do not cancel a drag on a few pixels of residual trackpad scrolling.
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
@@ -213,12 +240,26 @@ if(section){
   send();requestAnimationFrame(update);
  }
  if(!reduced){
+  // Prepare the expensive first WebGL frame during a quiet moment.
+  // Never wait for idle if the reader is already nearing the room.
+  function warmRoom(){
+   if(loaded)return;
+   loaded=true;
+   preload.disconnect();
+   if(!window.WebGL2RenderingContext)useCanvas();
+   else frame.src=frame.dataset.src;
+  }
   const preload=new IntersectionObserver(entries=>{
-   if(entries.some(e=>e.isIntersecting)&&!loaded){loaded=true;preload.disconnect();
-    if(!window.WebGL2RenderingContext)useCanvas();
-    else frame.src=frame.dataset.src;}
-  },{root:scrollRoot,rootMargin:'110% 0px'});
+   if(entries.some(e=>e.isIntersecting))warmRoom();
+  },{root:scrollRoot,rootMargin:'300% 0px'});
   preload.observe(section);
+  function idleStart(){
+   if(loaded||document.hidden||navigator.connection?.saveData)return;
+   if(window.requestIdleCallback)requestIdleCallback(warmRoom,{timeout:1600});
+   else setTimeout(warmRoom,250);
+  }
+  if(document.readyState==='complete')idleStart();
+  else addEventListener('load',idleStart,{once:true});
   addEventListener('message',e=>{
    if(e.source===nativeOutro?.contentWindow&&e.origin===location.origin&&e.data?.type==='delta-native-benefits-ready'){
     nativeReady=true;
@@ -243,7 +284,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=24',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=25',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
