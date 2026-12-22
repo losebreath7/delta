@@ -209,6 +209,42 @@
   }
  }
  demoTelemetry(0);
+ // Position the signal in the national map's 3072 x 1024 coordinates.
+ const {alarmAt,fuelCard}=window.deltaMapAlert;
+ const [,kx,ky]=hubs[8];
+ const unit=12.96/3072;
+ const alarm=new T.Group();
+ alarm.position.set((kx-1536)*unit,2.67+(512-ky)*4.36/1024,.25);
+ S.add(alarm);
+ function layer(geometry,color,order){
+  const item=new T.Mesh(geometry,new T.MeshBasicMaterial({color,transparent:true,depthWrite:false,toneMapped:false}));
+  item.renderOrder=order;alarm.add(item);return item;
+ }
+ const lamp=layer(new T.CircleGeometry(14*unit,36),'#ff3547',7);
+ const rim=layer(new T.RingGeometry(14*unit,17*unit,36),'#ffe3de',7);
+ const pulses=[0,1].map(()=>layer(new T.RingGeometry(.94,1,64),'#ff5262',6));
+ const card=layer(new T.PlaneGeometry(560*unit,184*unit),'#ffffff',8);
+ const artwork=new T.CanvasTexture(fuelCard());
+ artwork.colorSpace=T.SRGBColorSpace;
+ card.material.map=artwork;
+ function showAlarm(x){
+  alarm.visible=x>.096&&x<.375;
+  if(!alarm.visible)return;
+  const {signal,card:alpha,waves}=alarmAt(x);
+  lamp.material.opacity=rim.material.opacity=signal;
+  pulses.forEach((ring,i)=>{
+   const u=waves[i];
+   ring.visible=u>0&&u<1;
+   if(!ring.visible)return;
+   ring.scale.setScalar((18+76*u)*unit);
+   ring.material.opacity=(1-u)*signal;
+  });
+  const narrow=C.aspect<.8;
+  const scale=narrow?Math.min(1.34,C.aspect*2.7):1;
+  card.scale.setScalar(scale);
+  card.position.set((narrow?-95:-178)*unit,-(76+92*scale+16*(1-alpha))*unit,.003);
+  card.material.opacity=alpha*(narrow?1-smooth((x-.243)/.023):1);
+ }
  const smooth=x=>{x=clamp01(x);return x*x*x*(x*(x*6-15)+10)};
  const segment=(x,a,b)=>clamp01((x-a)/(b-a));
  const phase=x=>x<approachEnd?'map':x<overviewEnd?'overview':x<faceEnd?'face':x<eyeEnd?'pupil':'space';
@@ -619,7 +655,7 @@
   if(x<eyeEnd)animatePeople(now);
   if(x<faceEnd){
    if(now-lastScreen>65){refresh(now);lastScreen=now;}
-   dots.forEach(f=>f(now));demoTelemetry(now);
+   dots.forEach(f=>f(now));demoTelemetry(now);showAlarm(x);
   }
   planetAt(x);
   lens.near=x>.85?.0005:.01;
@@ -627,7 +663,9 @@
    dive=0;C.zoom=1;C.near=.025;C.updateProjectionMatrix();
    const pose=poseAt(x);
    v=pose;
-   C.position.set(...pose);C.rotation.set(pose[4]+viewY*manualFade,pose[3]+viewX*manualFade,0,'YXZ');
+   C.position.set(...pose);
+   if(C.aspect<.8)C.position.x+=.54*smooth((x-.06)/.13)*(1-smooth((x-.23)/.10));
+   C.rotation.set(pose[4]+viewY*manualFade,pose[3]+viewX*manualFade,0,'YXZ');
    shoot();
   } else {
    const d=segment(x,faceEnd,eyeEnd);

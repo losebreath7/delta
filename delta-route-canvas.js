@@ -1,10 +1,12 @@
+import {alarmAt,fuelCard} from './delta-map-alert.js?v=1';
 // 2D route for browsers unable to create the situational centre's WebGL context.
 // Use the same metre grid, artwork, caption gates, truck and exit as the 3D view.
 export async function canvasRoute(stage){
+ const alertImage=fuelCard();
  const names=['delta-center-poster','delta-earth/caspian','delta-route/caspian-water-v22','delta-route/shore-landing-v23',...Array.from({length:6},(_,i)=>'route/'+i)];
  const [room,lake,waves,landing,...tiles]=await Promise.all(names.map(async name=>{
   const image=new Image();
-  image.src=new URL('./assets/'+name+'.webp',import.meta.url);
+  image.src=new URL('./assets/'+name+'.webp'+(name==='delta-center-poster'?'?v=2':''),import.meta.url);
   await image.decode();return image;
  }));
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{alpha:false});
@@ -49,6 +51,24 @@ export async function canvasRoute(stage){
    const height=width*room.height/room.width;
    const shift=height*.095*zoom;
    c.drawImage(room,-width/2,-height/2+shift,width,height);
+   if(x>.096&&x<.49){
+    const {signal,card,waves}=alarmAt(x<.19?x:.19+(x-.19)*.62);
+    c.save();
+    c.translate(width*.052,shift-height*.093);
+    const unit=width*.73/3072;
+    c.scale(unit,unit);
+    for(const u of waves){
+     if(u<=0||u>=1)continue;
+     c.globalAlpha=signal*(1-u);c.lineWidth=4;c.strokeStyle='#ff5262';
+     c.beginPath();c.arc(0,0,18+76*u,0,Math.PI*2);c.stroke();
+    }
+    c.globalAlpha=signal;c.fillStyle='#ff3547';c.strokeStyle='#ffe3de';c.lineWidth=3;
+    c.beginPath();c.arc(0,0,15,0,Math.PI*2);c.fill();c.stroke();
+    c.globalAlpha=card;
+    const size=Math.min(w*.86/unit,Math.max(740,Math.min(w*.72,415)/unit));
+    c.drawImage(alertImage,-219-size/2,80+16*(1-card),size,size*184/560);
+    c.restore();
+   }
    // Continue into the Caspian on the wall display.
    if(focus>0){
     const sw=width*.44,sh=height*.293,sy=shift-height*.10;
