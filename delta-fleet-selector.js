@@ -48,7 +48,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   // This keeps the white/black border, heading and entire lower grid stable.
   const sceneBox=scene.getBoundingClientRect(),truckBox=truck.getBoundingClientRect(),titleBox=title.getBoundingClientRect();
   const portrait=matchMedia('(orientation:portrait)').matches;
-  const controlling=(selected===0&&document.querySelector('main').classList.contains('car-active'))||(selected===1&&document.querySelector('main').classList.contains('dump-active'))||(selected===3&&document.querySelector('main').classList.contains('reefer-active'))||(selected===4&&document.querySelector('main').classList.contains('exc-active'));
+  const controlling=(selected===0&&document.querySelector('main').classList.contains('car-active'))||(selected===1&&document.querySelector('main').classList.contains('dump-active'))||(selected===3&&document.querySelector('main').classList.contains('reefer-active'))||(selected===4&&document.querySelector('main').classList.contains('exc-active'))||(selected===5&&document.querySelector('main').classList.contains('tank-active'));
   const whiteHeight=portrait?Math.max(1,sceneBox.bottom-titleBox.bottom-6):sceneBox.height*p.h;
   const maxHeight=Math.min(whiteHeight,sceneBox.height*p.h);
   const maxWidth=truck.clientWidth*(controlling?.9:p.w)+(portrait?truck.clientWidth*.04:0);
@@ -67,7 +67,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    c.setAttribute('aria-pressed',String(i===selected));
    if(i===selected)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');
   });
-  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready)&&!(selected===1&&window.deltaDumpControl?.ready)&&!(selected===3&&window.deltaReeferControl?.ready)&&!(selected===4&&window.deltaExcControl?.ready);
+  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready)&&!(selected===1&&window.deltaDumpControl?.ready)&&!(selected===3&&window.deltaReeferControl?.ready)&&!(selected===4&&window.deltaExcControl?.ready)&&!(selected===5&&window.deltaTankControl?.ready);
   // Never show the tractor's sensor values for another subject. Its own
   // control interface will be added in the subsequent, separately approved stage.
   start.disabled=pending||choosing;
