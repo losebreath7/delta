@@ -189,16 +189,62 @@ html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
 .monitor-bridge main::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,white 0 var(--bridge-line),black var(--bridge-line) 100%);opacity:var(--bridge-bg)}
 .monitor-bridge .scene{background:transparent}
 .monitor-bridge .truck{transform-origin:top left;transition:none!important}
-.monitor-bridge h1,.monitor-bridge .fleet,.monitor-bridge .actions{transition:none!important}
+.monitor-bridge h1,.monitor-bridge .selection-intro,.monitor-bridge .fleet,.monitor-bridge .actions{transition:none!important}
 </style>
+
+<style>
+/* DELTA-02 / composition 2. Scope to the selection screen; scene and detail panels remain as approved. */
+.panel{height:calc(100dvh - var(--top));min-height:0;display:grid;grid-template-columns:100%;grid-template-rows:33% 24% 43%;grid-template-areas:"intro" "fleet" "actions";padding:0;gap:0;align-items:center;align-content:stretch;overflow:visible}
+.panel .selection-intro{grid-area:intro;color:#f4f4f4;text-align:center;justify-self:center;max-width:92vw;font-size:min(1.75vw,3.6dvh);line-height:1.42;text-wrap:balance;margin:0}
+.panel .fleet{grid-area:fleet;grid-template-columns:repeat(9,minmax(0,1fr));align-items:center;align-self:center;justify-self:center;width:95vw;margin:0;gap:0;font-size:min(1.08vw,2.4dvh);line-height:1.3}
+.panel .fleet li{color:#a7afbc;--hub:#000;--accent:#000;align-content:center;min-width:0;min-height:min(15.7dvh,9.3vw);gap:min(.68vw,1.3dvh);padding:0;text-align:center;white-space:nowrap;transition:color .18s}
+.panel .fleet li svg{width:min(7.6vw,16.3dvh);max-height:none;transition:transform .18s}
+.panel .fleet li:hover,.panel .fleet li:focus-visible{color:white;--hub:#5687f4;--accent:#5687f4}
+.panel .fleet li:hover svg{transform:translateY(-3px)}
+.panel .fleet li[aria-current]{color:white;--hub:white;--accent:white}
+.panel .fleet li[aria-current] svg{color:#5687f4}
+.panel .actions{grid-area:actions;align-self:end;justify-self:center;display:flex;align-items:center;justify-content:center;gap:3vw;width:auto;margin:0 0 max(7dvh,env(safe-area-inset-bottom));font-size:min(1.48vw,3.1dvh)}
+.panel .actions #start{display:grid;place-items:center;width:min(25vw,51dvh);height:min(4.55vw,9.2dvh);min-height:0;border-radius:60px;background:#3869ff;color:white;font-weight:500;white-space:nowrap}
+.panel .actions #start:hover{background:#477aff}
+.panel .actions a{display:inline-flex;align-items:center;justify-content:center;gap:.7em;border:0;border-radius:0;height:auto;min-height:36px;font-size:min(1.24vw,2.6dvh);font-weight:400;color:#d4d8df;background:none;white-space:nowrap}
+.panel .actions a svg{width:1em;transition:transform .2s}
+.panel .actions a:hover{color:white;background:none}
+.panel .actions a:hover svg{transform:translateX(4px)}
+@media(orientation:portrait){
+ .panel{grid-template-rows:21% 49% 30%;height:calc(100dvh - var(--top))}
+ .panel .selection-intro{font-size:min(4.25vw,2.25dvh);max-width:91vw}
+ .panel .fleet{grid-template-columns:repeat(3,minmax(0,1fr));width:97vw;font-size:min(3.3vw,2dvh);gap:0}
+ .panel .fleet li{min-height:min(10dvh,16.9vw);gap:clamp(2px,.55dvh,5px);white-space:nowrap}
+ .panel .fleet li svg{width:min(22vw,10dvh);max-height:5.5dvh}
+ .panel .actions{align-self:center;display:grid;justify-items:center;gap:1.65dvh;margin:0;width:85vw;font-size:min(4.5vw,2.5dvh)}
+ .panel .actions #start{width:85vw;height:6.7dvh;min-height:36px}
+ .panel .actions a{font-size:min(3.85vw,2.1dvh);min-height:24px}
+}
+@media(orientation:portrait) and (max-height:680px){
+ .panel{grid-template-rows:20% 50% 30%}
+ .panel .fleet li{min-height:8.25dvh}
+ .panel .fleet li svg{max-height:4.7dvh}
+ .panel .actions{gap:.65dvh}
+}
+@media(orientation:landscape) and (max-width:900px){
+ .panel .selection-intro{font-size:min(2.2vw,3.8dvh)}
+ .panel .fleet{font-size:clamp(9px,1.2vw,14px)}
+ .panel .fleet li svg{width:8vw}
+ .panel .actions #start{font-size:clamp(12px,1.6vw,18px);width:min(35vw,62dvh);height:9dvh;min-height:30px}
+ .panel .actions a{font-size:clamp(11px,1.4vw,16px);min-height:28px}
+ .panel .actions{margin-bottom:4dvh}
+}
+</style>
+
 <main>
 <section class="scene">
 <div class="truck"><img src="native/6a44eec1ed1af2c4c403e362_truck-static.avif" width="2664" height="614" style="height:auto" alt="Тягач DELTA с прицепом"><div id="pins" hidden></div></div>
 <h1>КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1>
 </section>
 <section class="panel" aria-label="Выбор техники">
+<p class="selection-intro">Выберите объект и посмотрите, как работает оборудование DELTA.</p>
 <ul class="fleet" aria-label="Типы объектов"></ul>
-<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров</a></div>
+<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 12H22M13 3L22 12L13 21"/></svg></a></div>
 </section>
 <section id="control" hidden aria-label="Контроль тягача">
 <div class="bar"><button id="back">← К выбору техники</button><button id="history"><i></i>Журнал событий</button></div>
@@ -207,22 +253,11 @@ html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
 </section>
 <dialog aria-labelledby="logTitle"><div class="between"><h2 id="logTitle">Журнал событий</h2><button aria-label="Закрыть">✕</button></div><div id="events"></div></dialog></main>
 <script>
-// Same labels and icon paths as delta-monitor-ready, without loading the interactive scene.
+// Exact silhouette vectors from the supplied DELTA-02 reference; existing selector logic retained.
 const labels=['Легковая','Самосвал','Тягач','Рефрижератор','Экскаватор','Ёмкость','Тепловоз','Вагон','Животное']
 const svg=(body,v='0 0 200 170')=>'<svg aria-hidden="true" viewBox="'+v+'">'+body+'</svg>'
-const shapes=[
-['M7 51L9 39 36 33 55 18H93L119 32 139 35 143 50 129 52H12ZM42 33L59 22H72V33ZM77 22H91L111 33H77ZM73 34V51M116 36L113 47M10 43H21M134 39H141',[32,116]],
-['M9 49V32L19 15H45V45H138V51H10ZM15 32L23 19H37V32ZM43 12H145L133 41H62ZM40 8H55L65 12M69 17L80 36M87 17L96 36M106 17L111 36M128 17L126 36M39 37H44',[27,96,120]],
-['M4 50V32L14 17H37V46H144V51H5ZM10 32L17 21H29V32ZM42 10H146V43H42ZM48 15H140V38H48ZM36 17L28 10H16V17M65 46V53H91V46',[19,47,114,135]],
-['M10 50V33L28 21H49V46H140V51H10ZM19 33L31 24H43V33ZM54 11H141V43H54ZM54 13H37V19H54M99 16V38M89 22L109 32M89 32L109 22M50 39H46',[30,117]],
-['M45 45H122A9 9 0 0 1 122 63H45A9 9 0 0 1 45 45ZM59 44V20L70 10H87V26H129L135 42H63ZM65 25L73 15H82V32H65ZM94 32H124M94 37H124M61 37L43 9 24 42 17 41 36 4H46L65 21M25 42L30 58H11L5 49 19 51 18 42ZM48 50H119A4 4 0 0 1 119 58H48A4 4 0 0 1 48 50Z',[]],
-['M30 15H120A19 19 0 0 1 120 53H30A19 19 0 0 1 30 15ZM31 15Q17 34 31 53M119 15Q133 34 119 53M43 15V53M107 15V53M38 53V62H54V53M96 53V62H112V53M66 15V8H84V15M62 8H88M139 34H146V48H142M11 33H5V24',[]],
-['M6 49L9 24 19 12H131L141 24 144 49ZM12 25L21 16H34V28H12ZM116 16H129L138 28H116ZM40 17H110V35H40ZM52 18V34M64 18V34M76 18V34M88 18V34M100 18V34M8 40H142M45 12V8H105V12M4 63H146',[23,43,107,127]],
-['M10 14H140V48H10ZM8 10H142V14H8ZM12 44H138M21 15V44M35 15V44M49 15V44M63 15V44M77 15V44M91 15V44M105 15V44M119 15V44M133 15V44M4 63H146M4 45H10M140 45H146',[25,45,105,125]],
-['M24 24L33 13 32 5 39 10 44 5 45 12Q56 11 63 23L95 20Q112 19 115 30Q126 43 135 49Q120 49 112 39L108 45 113 61H106L99 45 96 37 88 47 85 61H79L81 44 85 38Q69 43 59 38L62 60H55L50 40 42 60H35L44 36Q43 30 49 24L42 18 31 29 24 28ZM35 16L42 22M50 14L43 26M52 34L70 25 96 34 103 25M36 15H37',[]]]
-function vehicleIcon(i){
-const [d,w]=shapes[i]
-return svg(`<g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${d}"/><g class="wire" stroke-width=".65"><path d="${w.length?w.map(x=>'M'+x+' 53V41L75 46').join(''):['','','','','M43 9L63 37 116 30 122 54','M27 33H126M33 26H117M33 41H117','', '', 'M38 14L53 30 104 26 109 45M51 31L38 57M91 31L83 57'][i]}"/></g>${w.map(x=>`<circle cx="${x}" cy="53" r="9" fill="#07090c"/><circle cx="${x}" cy="53" r="4"/>`).join('')}</g>`,'0 0 150 70')}
+const silhouetteIcons=["<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\" stroke-linejoin=\"round\"><path d=\"M9 43V29L28 25L50 12H82L106 25L128 29L136 35V43H126A12 12 0 0 0 102 43H43A12 12 0 0 0 19 43Z M39 25L52 16H62L59 25ZM64 25L67 16H81L97 25Z\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.8\"/><path d=\"M10 31H22L19 35H10ZM122 32H131L133 35H125Z\" fill=\"var(--accent,#000)\" stroke=\"none\" stroke-width=\"1.8\"/><circle cx=\"31\" cy=\"43\" r=\"8.5\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"31\" cy=\"43\" r=\"3.06\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"114\" cy=\"43\" r=\"8.5\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"114\" cy=\"43\" r=\"3.06\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\" stroke-linejoin=\"round\"><path d=\"M7 9H92L81 35H16ZM84 35L94 10H121L132 25V35H130L135 38V43H126A11 11 0 0 0 104 43H84Z M96 25L100 15H118L125 25ZM29 9H34L23 35H18ZM54 9H59L48 35H43ZM79 9H84L73 35H68Z\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.8\"/><path d=\"M89 29H102V32H89Z\" fill=\"var(--accent,#000)\" stroke=\"none\" stroke-width=\"1.8\"/><path d=\"M62 39H103V44H62ZM10 39H16V43H10Z\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.8\"/><circle cx=\"28\" cy=\"44\" r=\"8\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"28\" cy=\"44\" r=\"2.88\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"44\" r=\"8\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"49\" cy=\"44\" r=\"2.88\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"115\" cy=\"44\" r=\"8\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"115\" cy=\"44\" r=\"2.88\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\" stroke-linejoin=\"round\"><path d=\"M3 10H98V35H3ZM102 35V7H122L136 23V35H132L140 39V44H135A10 10 0 0 0 115 44H102Z M109 24V13H120L129 24ZM62 10H69L58 35H51ZM74 10H81L70 35H63Z\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.8\"/><path d=\"M107 29H115V32H107Z\" fill=\"var(--accent,#000)\" stroke=\"none\" stroke-width=\"1.8\"/><path d=\"M58 39H79V44H58ZM101 39H114V44H101Z\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"1.8\"/><circle cx=\"14\" cy=\"44\" r=\"6.6\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"14\" cy=\"44\" r=\"2.376\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"31\" cy=\"44\" r=\"6.6\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"31\" cy=\"44\" r=\"2.376\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"48\" cy=\"44\" r=\"6.6\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"48\" cy=\"44\" r=\"2.376\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"44\" r=\"6.6\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"90\" cy=\"44\" r=\"2.376\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"125\" cy=\"44\" r=\"6.6\" fill=\"currentColor\" stroke=\"none\" stroke-width=\"2\"/><circle cx=\"125\" cy=\"44\" r=\"2.376\" fill=\"var(--hub,#000)\" stroke=\"none\" stroke-width=\"2\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" d=\"M12 5H91V34H12ZM95 6H106V13H95ZM95 16H118L131 29V36L135 39V44H126A11 11 0 0 0 104 44H95ZM102 21V29H124L116 21ZM43 38H91V44H43ZM12 38H18V43H12Z\"/><path stroke=\"var(--hub,#000)\" stroke-width=\"3.6\" d=\"M52 9V30M42 14L62 25M42 25L62 14\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"30\" r=\"8\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"30\" r=\"3.04\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"115\" r=\"8\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"115\" r=\"3.04\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" d=\"M12 34V23H34L39 11H57L63 34ZM39 23H55L53 15H42Z\"/><path fill=\"currentColor\" d=\"M63 24L94 3L103 4L121 34L115 36L97 12L65 32ZM111 38L124 32L132 42L129 50H105L114 45ZM21 37H70A7.5 7.5 0 0 1 70 52H21A7.5 7.5 0 0 1 21 37ZM22 42H69V47H22Z\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" d=\"M30 11H108A16 16 0 0 1 108 43H30A16 16 0 0 1 30 11ZM55 11H62L49 43H42ZM68 11H75L62 43H55ZM40 4H57V9H40ZM88 4H104V9H88ZM30 46H46V51H30ZM91 46H107V51H91Z\"/><path d=\"M105 19H113V36H105M105 27H113\" fill=\"none\" stroke=\"var(--hub,#000)\" stroke-width=\"2.7\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" d=\"M5 34V14H95L103 6H126L137 24V34ZM106 22H130L123 11H106ZM18 18H24L19 30H13ZM29 18H35L30 30H24ZM40 18H46L41 30H35ZM51 18H57L52 30H46ZM64 38H82V45H64ZM19 8H43V11H19ZM69 8H85V11H69Z\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"15\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"15\" r=\"2.508\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"31\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"31\" r=\"2.508\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"47\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"47\" r=\"2.508\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"98\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"98\" r=\"2.508\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"114\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"114\" r=\"2.508\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"130\" r=\"6.6\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"130\" r=\"2.508\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" d=\"M9 34V13L16 6H128L135 13V34ZM18 14H23V30H18ZM31 14H36V30H31ZM44 14H49V30H44ZM56 11H88V31H56ZM95 14H100V30H95ZM108 14H113V30H108ZM121 14H126V30H121ZM60 15H70V31H60ZM74 15H84V31H74ZM5 37H139V40H5Z\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"25\" r=\"7\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"25\" r=\"2.66\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"42\" r=\"7\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"42\" r=\"2.66\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"102\" r=\"7\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"102\" r=\"2.66\"/><circle fill=\"currentColor\" cy=\"44\" cx=\"119\" r=\"7\"/><circle fill=\"var(--hub,#000)\" cy=\"44\" cx=\"119\" r=\"2.66\"/></svg>", "<svg aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 56\" fill-rule=\"evenodd\" color=\"inherit\"><path fill=\"currentColor\" transform=\"translate(7 0)\" fill-rule=\"nonzero\" d=\"M21 39L25 22L33 17L45 18L68 19L80 6L91 7L92 2L96 9L108 20L105 25L97 24L90 19L84 30L80 35L89 50H83L72 36L68 33L50 32L40 40L38 51H32L34 36L37 29L36 22L31 23L28 35ZM48 32L55 32L61 51H55ZM74 35L79 36L70 51H64Z\"/><path stroke=\"var(--hub,#000)\" stroke-width=\"3\" d=\"M83 11L94 19\"/></svg>"];
+function vehicleIcon(i){return silhouetteIcons[i]}
 document.querySelector('.fleet').innerHTML=labels.map((label,i)=>
   '<li'+(i===2?' aria-current="true"':'')+'>'+vehicleIcon(i)+label+'</li>'
 ).join('')
@@ -341,7 +376,7 @@ document.addEventListener('keydown',e=>{
 if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  const root=document.documentElement,main=document.querySelector('main'),truck=document.querySelector('.truck');
  const title=document.querySelector('h1'),fleet=document.querySelector('.fleet'),actions=document.querySelector('.actions'),scene=document.querySelector('.scene');
- const catalog=document.querySelector('.actions a');
+ const catalog=document.querySelector('.actions a'),intro=document.querySelector('.selection-intro');
  const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
  const blend=(a,b,t)=>a+(b-a)*t;
  let ready=false;
@@ -350,7 +385,7 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
   root.classList.remove('monitor-bridge');
   main.style.removeProperty('--bridge-bg');main.style.removeProperty('--bridge-line');
   truck.style.removeProperty('transform');
-  for(const el of [title,fleet,actions]){el.style.removeProperty('opacity');el.style.removeProperty('translate');}
+  for(const el of [title,intro,fleet,actions]){el.style.removeProperty('opacity');el.style.removeProperty('translate');}
  };
  window.deltaMonitorHandoff={get ready(){return ready},settle:reset,paint({x,y,w,phase,position}){
   if(main.classList.contains('active')){
@@ -366,7 +401,7 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
   truck.style.transform='translate3d('+(px-tx)+'px,'+(py-ty)+'px,0) scale('+s+')';
   main.style.setProperty('--bridge-line',blend(y+w*614/2664,scene.offsetHeight,q)+'px');
   main.style.setProperty('--bridge-bg',smooth(phase/.26));
-  for(const [el,a,b] of [[title,.18,.63],[fleet,.43,.85],[actions,.58,.96]]){
+  for(const [el,a,b] of [[title,.18,.63],[intro,.32,.72],[fleet,.43,.85],[actions,.58,.96]]){
    const f=smooth((phase-a)/(b-a));el.style.opacity=f;el.style.translate='0 '+(1-f)*12+'px';
   }
  }};
