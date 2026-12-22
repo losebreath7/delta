@@ -104,6 +104,11 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  .car-active #detail .car-kicker{font-size:9px}
  .car-active #detail .car-map-head [data-car-speed]{font-size:26px}
  }
+ @media(orientation:landscape) and (max-height:500px){
+ .car-active #detail .car-door-grid button{height:30px;min-height:30px;padding:3px 4px;line-height:1.05;font-size:11px}
+ .car-active #detail .tools{gap:4px}
+ .car-active #detail .car-door-grid{gap:4px}
+ }
  `;document.head.append(style);
  const pinLayer=document.createElement('div');pinLayer.className='car-pins';pinLayer.hidden=true;truck.append(pinLayer);
  const row=(a,b)=>'<div class="car-metric"><span class="muted">'+a+'</span><b>'+b+'</b></div>';
@@ -141,6 +146,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function stopRoute(){if(routeTimer)clearInterval(routeTimer);routeTimer=null;S.speed=0;}
  function select(i,scroll=true){
+  window.deltaLinked?.selection(0);
   if(selected!==i){stopRoute();S.notice='';S.warning=false;}selected=i;
   [...menu.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
   [...pinLayer.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
@@ -242,7 +248,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
    const pin=makeButton(pinLayer,'',()=>select(i));pin.className='pin';pin.setAttribute('aria-label',defs[i][0]);
    pin.style.cssText='--x:'+x+'%;--y:'+y+'%';pin.innerHTML='<span>'+pad(i+1)+'</span>';
   });
-  pinLayer.hidden=false;selectAPI.refresh();placePins();select(0,false);
+  pinLayer.hidden=false;selectAPI.refresh();placePins();select(0,false);window.deltaLinked?.enter(0,pinLayer);
   if(!e.detail)panel.querySelector('#back').focus({preventScroll:true});
  }
  function leave(focus=false){
@@ -253,6 +259,7 @@ if(selectAPI&&main&&truck&&panel&&start&&dialog&&eventsBox){
   selectAPI.refresh();if(focus)start.focus({preventScroll:true});
  }
  engineTimer=setInterval(()=>{if(!S.run)return;S.seconds++;if(active&&selected===6){const t=detail.querySelector('[data-car-clock]');if(t)t.textContent=clock();const g=detail.querySelector('[data-car-track]');if(g)g.style.width=(S.seconds%60)/60*100+'%';}},1000);
+ window.deltaLinked?.register(0,{name:'Легковой автомобиль',titles:defs.map(d=>d[0]),read:()=>[ [S.lost?'Нет связи':S.speed?S.speed+' км/ч':'Стоянка',S.lost||S.speed>60],[S.blocked?'Запрет запуска':'Разрешён',S.blocked],[S.fuel+' %',S.fuel<30],[S.opened.size?'Открыто · '+S.opened.size:'Закрыто',S.opened.size>0],[S.sos?'SOS':'Ожидание',S.sos],[S.lost?'Активен':'В резерве',S.lost],S.run?'Работает':'Остановлен',drivers[S.driver]],select:i=>select(i),log:()=>log});
  start.addEventListener('click',enter,{capture:true});
  window.addEventListener('delta-fleet-profile-layout',placePins);
  window.addEventListener('delta-fleet-selection',e=>{if(e.detail.selected!==0)leave(false);});

@@ -98,6 +98,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   if(o.primary)b.classList.add('primary');if(typeof o.pressed==='boolean')b.setAttribute('aria-pressed',String(o.pressed));b.disabled=!!o.disabled;b.onclick=fn;parent.append(b);return b;
  }
  function select(i,scroll=true){
+  window.deltaLinked?.selection(3);
   index=i;[...menu.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));[...pinLayer.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
   if(scroll)menu.children[i]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});render();
  }
@@ -135,7 +136,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   if(key==='temp'){S.hot=!S.hot;msg=S.hot?'Температура выше нормы · +8,2 °C':'Температура восстановлена · +3,4 °C';}
   if(key==='humidity'){S.wet=!S.wet;msg=S.wet?'Влажность выше нормы · 92 %':'Влажность восстановлена · 74 %';}
   if(key==='light'){S.light=!S.light;msg=S.light?'Освещение включено':'Освещение выключено';}
-  if(key==='door'){S.door=!S.door;S.when=now();msg=S.door?'Двери открыты':'Двери закрыты';}
+  if(key==='door'){S.door=!S.door;S.light=S.door;S.when=now();msg=S.door?'Двери открыты · освещение включено':'Двери закрыты · освещение выключено';}
   if(key==='away'){S.away=!S.away;msg=S.away?'Груз покинул геозону':'Груз вернулся в геозону';}
   if(msg)record(msg);render();
  }
@@ -163,8 +164,8 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
    action(group(),S.light?'Выключить свет':'Включить свет','light',{primary:true,pressed:S.light});
   }else if(index===4){
    add(kicker('КОНТРОЛЬ ДОСТУПА')+val(S.door?'Открыты':'Закрыты','Задние двери',S.door)+'<div class="reef-tech">'+doorArt()+'</div>');
-   info(row('Последнее '+(S.door?'открытие':'закрытие'),S.when)+row('Датчик дверей',S.door?'<span class="warning">Разомкнут</span>':'Замкнут'));
-   action(group(),S.door?'Закрыть двери':'Открыть двери','door',{primary:true});
+   info(row('Последнее '+(S.door?'открытие':'закрытие'),S.when)+row('Датчик дверей',S.door?'<span class="warning">Разомкнут</span>':'Замкнут')+row('Освещение',S.light?'Включено':'Выключено'));
+   const g=group();action(g,S.door?'Закрыть двери':'Открыть двери','door',{primary:true});make(g,'К освещению →',()=>select(3));
   }else{
    add(kicker('ГЕОЗОНА · МАЯК ГРУЗА')+val(S.away?'За пределами зоны':'В геозоне','Положение груза',S.away,true)+mapArt());
    info(row('Груз','Алматы')+row('Координаты',S.away?'43,2641° · 77,0421°':'43,2520° · 76,9430°'));
@@ -184,12 +185,13 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   detail=panel.querySelector('#detail');menu=panel.querySelector('#sensors');panel.querySelector('#back').onclick=()=>leave(true);panel.querySelector('#history').onclick=history;
   defs.forEach(([label,short],i)=>{const tab=make(menu,'',()=>select(i));tab.className='row';tab.setAttribute('aria-label',label);tab.innerHTML='<small>'+pad(i+1)+'</small>'+short;});
   pinLayer.replaceChildren();points.forEach(([x,y],i)=>{const pin=make(pinLayer,'',()=>select(i));pin.className='pin';pin.setAttribute('aria-label',defs[i][0]);pin.style.cssText='--x:'+x+'%;--y:'+y+'%';pin.innerHTML='<span>'+pad(i+1)+'</span>';});
-  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);
+  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);window.deltaLinked?.enter(3,pinLayer);
   if(!e.detail)panel.querySelector('#back').focus({preventScroll:true});
  }
  function leave(focus=false){
   if(!active)return;active=false;pinLayer.hidden=true;if(dialog.open)dialog.close();panel.replaceChildren(...original);panel.hidden=true;main.classList.remove('active','reefer-active');fleet.refresh();if(focus)start.focus({preventScroll:true});
  }
+ window.deltaLinked?.register(3,{name:'Рефрижератор',titles:defs.map(d=>d[0]),read:()=>[[S.litres+' л',S.delta<0],[S.hot?'+8,2 °C':'+3,4 °C',S.hot],[S.wet?'92 %':'74 %',S.wet],S.light?'320 лк':'2 лк',[S.door?'Открыты':'Закрыты',S.door],[S.away?'Вне зоны':'В геозоне',S.away]],select:i=>select(i),log:()=>log});
  start.addEventListener('click',enter,{capture:true});
  window.addEventListener('delta-fleet-profile-layout',placePins);
  window.addEventListener('delta-fleet-selection',e=>{if(e.detail.selected!==3)leave(false);});

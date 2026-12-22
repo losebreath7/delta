@@ -108,6 +108,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
  }
  function chooseArt(key,k,label,body){return '<g class="dump-choice" role="button" aria-label="'+label+'" tabindex="0" data-art="'+key+'" data-k="'+k+'">'+body+'</g>'}
  function select(i,scroll=true){
+  window.deltaLinked?.selection(1);
   index=i;[...menu.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));[...pinLayer.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
   if(scroll)menu.children[i]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});render();
  }
@@ -234,13 +235,14 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   detail=panel.querySelector('#detail');menu=panel.querySelector('#sensors');panel.querySelector('#back').onclick=()=>leave(true);panel.querySelector('#history').onclick=history;
   defs.forEach(([label,short],i)=>{const tab=make(menu,'',()=>select(i));tab.className='row';tab.setAttribute('aria-label',label);tab.innerHTML='<small>'+pad(i+1)+'</small>'+short;});
   pinLayer.replaceChildren();points.forEach(([x,y],i)=>{const pin=make(pinLayer,'',()=>select(i));pin.className='pin';pin.setAttribute('aria-label',defs[i][0]);pin.style.cssText='--x:'+x+'%;--y:'+y+'%';pin.innerHTML='<span>'+pad(i+1)+'</span>';});
-  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);
+  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);window.deltaLinked?.enter(1,pinLayer);
   clockTimer=setInterval(()=>{if(active&&index===5){const t=detail.querySelector('[data-dump-time]');if(t)t.textContent=now();}},1000);
   if(!e.detail)panel.querySelector('#back').focus({preventScroll:true});
  }
  function leave(focus=false){
   if(!active)return;active=false;clearInterval(clockTimer);clockTimer=null;pinLayer.hidden=true;if(dialog.open)dialog.close();panel.replaceChildren(...original);panel.hidden=true;main.classList.remove('active','dump-active');fleet.refresh();if(focus)start.focus({preventScroll:true});
  }
+ window.deltaLinked?.register(1,{name:'Самосвал',titles:defs.map(d=>d[0]),read:()=>[S.angle+'°',[S.litres+' л',S.volume<0],[fmt(Math.min(...S.press)/10)+' бар',S.press.some(n=>n<70)],[fmt(S.load.reduce((a,b)=>a+b,0)/10)+' т',S.load.some((n,k)=>n>S.limit[k])],[S.belt?'Пристёгнут':'Без ремня',!S.belt],[S.alert?'Тревога':views[S.cam],!!S.alert]],select:i=>select(i),log:()=>log});
  start.addEventListener('click',enter,{capture:true});
  window.addEventListener('delta-fleet-profile-layout',placePins);
  window.addEventListener('delta-fleet-selection',e=>{if(e.detail.selected!==1)leave(false);});

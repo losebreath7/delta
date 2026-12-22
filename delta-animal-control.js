@@ -117,6 +117,7 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   if(o.primary)b.classList.add('primary');if(typeof o.pressed==='boolean')b.setAttribute('aria-pressed',String(o.pressed));b.disabled=!!o.disabled;b.onclick=fn;parent.append(b);return b;
  }
  function select(i,scroll=true){
+  window.deltaLinked?.selection(8);
   index=i;[...menu.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));[...pinLayer.children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));
   if(scroll)menu.children[i]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});render();
  }
@@ -159,12 +160,13 @@ if(fleet&&main&&truck&&panel&&start&&dialog&&eventsBox){
   detail=panel.querySelector('#detail');menu=panel.querySelector('#sensors');panel.querySelector('#back').onclick=()=>leave(true);panel.querySelector('#history').onclick=history;
   defs.forEach(([label,short],i)=>{const tab=make(menu,'',()=>select(i));tab.className='row';tab.setAttribute('aria-label',label);tab.innerHTML='<small>'+pad(i+1)+'</small>'+short;});
   pinLayer.replaceChildren();points.forEach(([x,y],i)=>{const pin=make(pinLayer,'',()=>select(i));pin.className='pin';pin.setAttribute('aria-label',defs[i][0]);pin.style.cssText='--x:'+x+'%;--y:'+y+'%';pin.innerHTML='<span>'+pad(i+1)+'</span>';});
-  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);
+  pinLayer.hidden=false;fleet.refresh();placePins();select(0,false);window.deltaLinked?.enter(8,pinLayer);
   if(!e.detail)panel.querySelector('#back').focus({preventScroll:true});
  }
  function leave(focus=false){
   if(!active)return;active=false;pinLayer.hidden=true;if(dialog.open)dialog.close();panel.replaceChildren(...original);panel.hidden=true;main.classList.remove('active','animal-active');fleet.refresh();if(focus)start.focus({preventScroll:true});
  }
+ window.deltaLinked?.register(8,{name:'Животное',titles:defs.map(d=>d[0]),read:()=>['Точка '+(S.point+1)+' · '+coords[S.point]],select:i=>select(i),log:()=>log});
  start.addEventListener('click',enter,{capture:true});
  window.addEventListener('delta-fleet-profile-layout',placePins);
  window.addEventListener('delta-fleet-selection',e=>{if(e.detail.selected!==8)leave(false);});
