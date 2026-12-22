@@ -61,10 +61,17 @@
   color:#aabedc;letter-spacing:.1em;line-height:1.3;font-size:10px;overflow:visible;
   margin:0;pointer-events:none}
  .delta-intro .intro-wrap{margin-top:0}
- .delta-intro #who.who-run{height:auto;min-height:0;margin:0;overflow:hidden}
- .delta-intro #who .who-sticky{position:relative;inset:auto;min-height:clamp(155px,28svh,260px);
+ /* Reuse the two original transition images rather than replacing the
+    celestial curve with a flat black interstitial. */
+ .delta-intro #who.who-run{height:auto;min-height:0;margin:0;overflow:hidden;background:#000;isolation:isolate}
+ .delta-intro #who .intro-overlap-bg{
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+  transform:none;filter:none;pointer-events:none;
+ }
+ .delta-intro #who .intro-overlap-bg img{object-fit:fill;object-position:center bottom}
+ .delta-intro #who .who-sticky{position:relative;inset:auto;min-height:clamp(265px,48svh,440px);
   height:auto;padding:35px 20px;margin:0;display:grid;place-items:center}
- .delta-intro #who .who-title{font-size:clamp(37px,10.5vw,62px);white-space:nowrap;line-height:1.05}
+ .delta-intro #who .who-title{font-size:clamp(37px,10.5vw,62px);white-space:nowrap;line-height:1.05;text-shadow:0 2px 18px #13274b44}
  .delta-intro #about{margin-top:0}
  .delta-intro #about .about-grid{
   display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:580px;

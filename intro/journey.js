@@ -140,16 +140,31 @@ export function initScrollScenes(planet) {
     else planet.resume()
   }
 
-  // A phone has no pinned hero/rising matte. Keep its transition short,
-  // keep every line of company information readable at any scroll position,
-  // and let the existing hero observer pause the globe as it leaves view.
+  // Keep the original curve and letter decode on phones, without the
+  // long pinned desktop scene or scroll-dependent hidden body copy.
   if (matchMedia('(max-width: 767px)').matches) {
     title.textContent = source
     if (!reduced) {
-      gsap.fromTo(title, { y: 12, opacity: .7 }, {
-        y: 0, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: '.who-run', start: 'top 95%', end: 'top 60%', scrub: true }
+      buildSlots()
+      // Decode quickly as the title arrives, then leave it legible.
+      // Reverse scrolling runs the same original scrambling mechanic back.
+      const run = document.querySelector('.who-run')
+      const decode = (progress) => scramble(.05 + .36 * progress)
+      ScrollTrigger.create({
+        trigger: run,
+        start: 'top 95%',
+        end: 'top 45%',
+        scrub: true,
+        onUpdate: self => decode(self.progress),
+        onLeave: () => decode(1),
+        onLeaveBack: () => decode(0)
       })
+      gsap.fromTo(rise, { yPercent: 14 }, {
+        yPercent: 0, ease: 'none',
+        scrollTrigger: { trigger: run, start: 'top bottom', end: 'top 50%', scrub: true }
+      })
+      document.fonts.ready.then(() => { lockSlots(); ScrollTrigger.refresh() })
+      window.addEventListener('resize', lockSlots)
     }
     return
   }
