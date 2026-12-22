@@ -39,7 +39,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   const decoded=image.decode().catch(()=>{});
   return {image,decoded};
  });
- let selected=2,request=0,animation=null;
+ let selected=2,request=0,animation=null,choosing=false;
  truck.dataset.fleetSelected='2';
  function place(){
   const p=photos[selected],cached=imageCache[selected];
@@ -48,7 +48,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   // This keeps the white/black border, heading and entire lower grid stable.
   const sceneBox=scene.getBoundingClientRect(),truckBox=truck.getBoundingClientRect(),titleBox=title.getBoundingClientRect();
   const portrait=matchMedia('(orientation:portrait)').matches;
-  const controlling=(selected===0&&document.querySelector('main').classList.contains('car-active'))||(selected===1&&document.querySelector('main').classList.contains('dump-active'))||(selected===3&&document.querySelector('main').classList.contains('reefer-active'));
+  const controlling=(selected===0&&document.querySelector('main').classList.contains('car-active'))||(selected===1&&document.querySelector('main').classList.contains('dump-active'))||(selected===3&&document.querySelector('main').classList.contains('reefer-active'))||(selected===4&&document.querySelector('main').classList.contains('exc-active'));
   const whiteHeight=portrait?Math.max(1,sceneBox.bottom-titleBox.bottom-6):sceneBox.height*p.h;
   const maxHeight=Math.min(whiteHeight,sceneBox.height*p.h);
   const maxWidth=truck.clientWidth*(controlling?.9:p.w)+(portrait?truck.clientWidth*.04:0);
@@ -67,15 +67,16 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    c.setAttribute('aria-pressed',String(i===selected));
    if(i===selected)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');
   });
-  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready)&&!(selected===1&&window.deltaDumpControl?.ready)&&!(selected===3&&window.deltaReeferControl?.ready);
+  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready)&&!(selected===1&&window.deltaDumpControl?.ready)&&!(selected===3&&window.deltaReeferControl?.ready)&&!(selected===4&&window.deltaExcControl?.ready);
   // Never show the tractor's sensor values for another subject. Its own
   // control interface will be added in the subsequent, separately approved stage.
-  start.disabled=pending;
-  if(pending)start.title='Настройки этого объекта появятся на следующем этапе';
+  start.disabled=pending||choosing;
+  if(choosing)start.title='Загрузка изображения объекта';
+  else if(pending)start.title='Настройки этого объекта появятся на следующем этапе';
   else start.removeAttribute('title');
  }
  function show(i,animate=true){
-  selected=i;truck.dataset.fleetSelected=String(i);
+  choosing=false;selected=i;truck.dataset.fleetSelected=String(i);
   if(animation){animation.cancel();animation=null;}
   const cached=imageCache[i];
   if(cached){
@@ -89,11 +90,13 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
   mark();window.dispatchEvent(new CustomEvent('delta-fleet-selection',{detail:{selected}}));
  }
  async function choose(i){
-  if(i===selected){request++;return;}
+  if(i===selected){request++;choosing=false;mark();return;}
   const ticket=++request,cached=imageCache[i];
   if(cached){
+   choosing=true;mark();
    await cached.decoded;
-   if(ticket!==request||!cached.image.naturalWidth)return;
+   if(ticket!==request)return;
+   if(!cached.image.naturalWidth){choosing=false;mark();return;}
   }
   if(ticket===request)show(i);
  }
