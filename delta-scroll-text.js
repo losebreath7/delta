@@ -8,7 +8,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const initialized = new WeakSet();
 const animations = new Map();
 const selectors = [
-  '.delta-inquiry h2',
+  // The inquiry title is static so it is readable on direct navigation.
   '.delta-inquiry .inquiry-kicker',
   '.delta-inquiry .inquiry-copy',
   '.delta-coverage .coverage-office-label',
