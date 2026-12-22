@@ -42,7 +42,9 @@ export async function canvasRoute(stage){
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
   c.setTransform(dp,0,0,dp,w*dp/2,h*dp/2);
   if(x<.85){
-   const zoom=ease(clamp(x/.85)),focus=ease(clamp((x-.3)/.55));
+   // Even perceived zoom speed on the still-image fallback. Keep the
+   // exact first frame and the 4.45x match with the Caspian shot.
+   const zoom=(4.45**ease(clamp(x/.85))-1)/3.45,focus=ease(clamp((x-.3)/.55));
    const width=Math.max(w,h*room.width/room.height)*(1+3.45*zoom);
    const height=width*room.height/room.width;
    const shift=height*.095*zoom;

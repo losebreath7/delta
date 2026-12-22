@@ -4,8 +4,8 @@
  if (document.documentElement.dataset.deltaFlight) return;
  document.documentElement.dataset.deltaFlight = 'ready';
 
- const approachEnd=.23, overviewEnd=.45, faceEnd=.66, eyeEnd=.85;
- const enter=poses[0], overview=[-.78,2.50,4.76,-1.62,-.13], face=poses[4];
+ const approachEnd=.23, overviewEnd=.422, faceEnd=.65, eyeEnd=.85;
+ const enter=poses[0], overview=[-.68,2.38,4.63,-1.46,-.17], face=poses[4];
  const orbitToFace=glide(overview,face,0,4);
  const blank=sky.children.find(x=>x.isMesh)?.material;
  const starsMat=field.material;
@@ -215,8 +215,8 @@
  // Share tangents at each shot, so map, turn and approach are one continuous move.
  function track(aspect){
   const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,3.98,0,.005];
-  const knots=[0,.14,approachEnd,.33,overviewEnd,.496,.538,.581,.623,faceEnd];
-  const points=[enter,[0,2.46,7.05,-.015,.008],map,[-.54,2.59,4.24,-.78,-.07],overview,
+  const knots=[0,.14,approachEnd,.321,overviewEnd,.458,.506,.558,.61,faceEnd];
+  const points=[enter,[0,2.46,7.05,0,.008],map,[-.42,2.60,4.16,-.65,-.072],overview,
    ...[.28,.45,.62,.80].map(u=>orbitToFace.at(u)),face];
   for(let i=1;i<points.length;i++){
    points[i]=points[i].slice();
@@ -226,6 +226,8 @@
   const slopes=points.map((pose,i)=>pose.map((v,j)=>{
    if(i===0||i===points.length-1)return 0;
    const a=(v-points[i-1][j])/(knots[i]-knots[i-1]),b=(points[i+1][j]-v)/(knots[i+1]-knots[i]);
+   // Round the map corner before the dolly reaches its closest point.
+   if(i===2&&j===3)return -.95;
    return a*b>0?2*a*b/(a+b):0;
   }));
   return x=>{
@@ -507,15 +509,78 @@
   return {scale:ppm/w,anchorX,anchorY,lead:5-43*(1-smooth(segment(z,.24,1))),approach:z};
  }
  let manualX=0,manualY=0,viewX=0,viewY=0;
+ // The same-origin parent runs its frame callback first. Receive its
+ // scroll sample synchronously, before this frame's camera calculation.
+ function steer(x,y){
+  manualX=Number.isFinite(x)?Math.max(-1.05,Math.min(1.05,x)):0;
+  manualY=Number.isFinite(y)?Math.max(-.34,Math.min(.34,y)):0;
+ }
+ window.deltaRoomInput=(progress,active,x,y)=>{
+  scrollProgress=clamp01(progress);
+  scrollActive=active;
+  steer(x,y);
+ };
  addEventListener('message',e=>{
-  if(e.source!==parent||e.origin!==location.origin||e.data?.type!=='delta-center-progress')return;
-
-  manualX=Number.isFinite(e.data.lookX)?Math.max(-1.05,Math.min(1.05,e.data.lookX)):0;
-  manualY=Number.isFinite(e.data.lookY)?Math.max(-.34,Math.min(.34,e.data.lookY)):0;
+  if(e.source===parent&&e.origin===location.origin&&e.data?.type==='delta-center-progress')steer(e.data.lookX,e.data.lookY);
  });
  // Paint the enhanced map once in advance, including its loaded textures.
  // Reset to that same pose on a fast upward jump before suspending rendering.
  let warmMap=true;
+ // The room groups rigid parts by material, across all twelve desks and
+ // their reflections. A single visible part used to draw the entire batch.
+ // Only compact these static root batches. Keyboard shaders use instance IDs.
+ const batchesInView=[];
+ const clipMatrix=new T.Matrix4(), frustum=new T.Frustum();
+ const part=new T.Matrix4();
+ S.updateMatrixWorld(true);
+ for(const mesh of S.children){
+  if(!mesh.isInstancedMesh||mesh.count<3||mesh.userData.moving||mesh.instanceColor)continue;
+  const geometry=mesh.geometry;
+  if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+  const bounds=[];
+  for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,part);
+   const sphere=geometry.boundingSphere.clone().applyMatrix4(part.premultiply(mesh.matrixWorld));
+   sphere.radius+=.015;
+   bounds.push(sphere);
+  }
+  // Retain full bounds even when the first shot sees only one desk.
+  mesh.computeBoundingSphere();
+  const original=mesh.instanceMatrix.array.slice();
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  batchesInView.push({mesh,bounds,original,order:bounds.map((_,i)=>i)});
+ }
+ const viewMatrix=new T.Matrix4();
+ function cullOffice(){
+  C.updateMatrixWorld();
+  clipMatrix.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);
+  if(clipMatrix.equals(viewMatrix))return;
+  viewMatrix.copy(clipMatrix);
+  frustum.setFromProjectionMatrix(clipMatrix);
+  for(const {mesh,bounds,original,order} of batchesInView){
+   const buffer=mesh.instanceMatrix.array;
+   let count=0,dirty=false;
+   for(let i=0;i<bounds.length;i++){
+    if(!frustum.intersectsSphere(bounds[i]))continue;
+    if(order[count]!==i){
+     order[count]=i;
+     buffer.set(original.subarray(i*16,i*16+16),count*16);
+     dirty=true;
+    }
+    count++;
+   }
+   mesh.count=count;
+   mesh.visible=count>0;
+   if(dirty)mesh.instanceMatrix.needsUpdate=true;
+  }
+ }
+ // The same culling runs on both sides of the close-up, including macro().
+ const beforeOffice=S.onBeforeRender;
+ S.onBeforeRender=function(...args){
+  beforeOffice.apply(this,args);
+  cullOffice();
+ };
+ let lastScreen=-1;
  function render(now=0){
   requestAnimationFrame(scrollFrame);
   if(!scrollActive&&scrollReady){
@@ -529,8 +594,13 @@
   if(!scrollWasActive){renderedScroll=scrollProgress;velocity=0;}
   else {
    // The page already eases wheel gestures. Keep the entrance responsive.
-   const time=Math.min(170,elapsed)*.001,omega=17+18*(1-smooth(scrollProgress/(routeSplit()*.14)));
-   const error=renderedScroll-scrollProgress, slope=velocity+omega*error,e=Math.exp(-omega*time);
+   const time=Math.min(170,elapsed)*.001;
+   const section=scrollProgress/routeSplit();
+   const omega=17+10*(1-smooth((section-.78)/.07))+8*(1-smooth(section/.14));
+   const error=renderedScroll-scrollProgress;
+   // Cancel residual forward momentum on a change of scroll direction.
+   if(error*velocity>0&&section<.85)velocity=0;
+   const slope=velocity+omega*error,e=Math.exp(-omega*time);
    renderedScroll=clamp01(scrollProgress+(error+slope*time)*e);
    velocity=(velocity-omega*slope*time)*e;
    if(Math.abs(scrollProgress-renderedScroll)<.000002&&Math.abs(velocity)<.005){renderedScroll=scrollProgress;velocity=0;}
@@ -543,10 +613,14 @@
   const feel=1-Math.exp(-Math.min(160,elapsed)/105);
   viewX+=(manualX*manualFade-viewX)*feel;
   viewY+=(manualY*manualFade-viewY)*feel;
-  document.documentElement.dataset.deltaPhase=phase(x);
+  const label=phase(x);
+  if(document.documentElement.dataset.deltaPhase!==label)document.documentElement.dataset.deltaPhase=label;
   tune(dt);
-  if(x<eyeEnd){refresh(now);animatePeople(now);dots.forEach(f=>f(now));}
-  if(x<faceEnd)demoTelemetry(now);
+  if(x<eyeEnd)animatePeople(now);
+  if(x<faceEnd){
+   if(now-lastScreen>65){refresh(now);lastScreen=now;}
+   dots.forEach(f=>f(now));demoTelemetry(now);
+  }
   planetAt(x);
   lens.near=x>.85?.0005:.01;
   if(x<=faceEnd){
@@ -557,7 +631,9 @@
    shoot();
   } else {
    const d=segment(x,faceEnd,eyeEnd);
-   dive=x>=eyeEnd?1:smooth(d-.078*Math.sin(Math.PI*d)**2);
+   // macro() already eases the perspective and the focus. A second
+   // quintic made the zoom speed spike in the middle of the pupil.
+   dive=d*(.87+.13*d);
    // Tie the cosmic camera to scroll too, so tracking backwards retraces the reveal.
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
    eyeShot.value=dive;

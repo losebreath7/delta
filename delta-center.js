@@ -85,7 +85,7 @@ if(section){
   if(failed)return;
   failed=true;clearLook();
   try{
-   const {canvasRoute}=await import('./delta-route-canvas.js?v=25');
+   const {canvasRoute}=await import('./delta-route-canvas.js?v=26');
    flatRoute=await canvasRoute(stage);lastInset=-1;
    frame.hidden=true;frame.onDeltaPaint=null;
    section.style.height=innerWidth<=767?'3000svh':'2700svh';
@@ -170,7 +170,9 @@ if(section){
   if(!loaded||failed)return;
   const precision=.000001;
   if(force||Math.abs(lastProgress-current)>precision||lastActive!==currentActive||lastX!==lookX||lastY!==lookY){
-   frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt,unifiedArt:unified?.ready===true},location.origin);
+   if(enhanced&&frame.contentWindow?.deltaRoomInput){
+    frame.contentWindow.deltaRoomInput(current,currentActive,lookX,lookY);
+   }else frame.contentWindow?.postMessage({type:'delta-center-progress',progress:current,active:currentActive,lookX,lookY,outroArt,unifiedArt:unified?.ready===true},location.origin);
    lastProgress=current;lastActive=currentActive;lastX=lookX;lastY=lookY;
   }
  }
@@ -284,7 +286,7 @@ if(section){
     const doc=frame.contentDocument;
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=25',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=26',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
