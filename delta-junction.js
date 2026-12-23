@@ -29,15 +29,17 @@ export function junction(layer,frame,phone){
   const straighten=ramp(p,.285,.435),follow=ramp(p,.12,.435);
   const road=mix(14*ppm,lane.height*k,straighten);
   const scale=road/244;
-  const x=mix(w*.5-3.3*ppm,(flat.x+flat.width/2)*k,follow);
+  // Do not pan right before the road has turned away from the screen edge.
+  const targetX=mix(w*.5-3.3*ppm,(flat.x+flat.width/2)*k,ramp(p,.23,.435));
   const y=mix(h*.5+5*ppm,top+(flat.y+flat.height/2)*k,follow);
   const length=mix(17.2*ppm/.952,flat.width*k,straighten);
   // Follow a 427-unit centreline radius in the 784 x 663 source drawing.
   // Exit the left lane towards the middle of the original wide carriageway.
   const r=427+244*3.3/14*(1-straighten);
   const ahead=h*.46*(1-cover)+.14*h*(1-ramp(p,.073,.161));
-  const ax=678-r*Math.cos(angle)+1520*ramp(p,.302,.435);
+  const ax=678-r*Math.cos(angle)+1520*ramp(p,.275,.397);
   const ay=114+r*Math.sin(angle)-ahead/scale;
+  const x=Math.min(targetX,scale*(ax-251+w*.5*244/(14*ppm)));
   const left=x-scale*ax,up=y-scale*ay;
   c.translate(left,up);c.scale(scale,scale);
   c.save();c.translate(784,663);c.rotate(Math.PI);
