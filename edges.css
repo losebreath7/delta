@@ -1,0 +1,11 @@
+:root{--edge-top:#000;--edge-bottom:#000;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+@media (pointer:coarse),(max-width:767px){
+ html,body{background-color:var(--edge-bottom)!important}
+ .delta-safe{position:fixed;left:0;right:0;z-index:2147483645;pointer-events:none}
+ .delta-safe.top{top:0;height:var(--safe-t);background:var(--edge-top)}
+ .delta-safe.bottom{bottom:0;height:var(--safe-b);background:var(--edge-bottom)}
+ .delta-compact-drive.delta-road-enabled .delta-dock #delta-hero-reveal-frame{
+  top:var(--safe-t);height:calc(100% - var(--safe-t) - var(--safe-b));bottom:auto
+ }
+ .delta-compact-drive .delta-dock.is-present .delta-hero-reveal-section:not(.monitor-handoff){background:linear-gradient(white 40%,black 40%)!important}
+}

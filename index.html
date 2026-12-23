@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Системы контроля DELTA: преимущества, сферы применения и каталог оборудования." name="description"/><link rel="preload" href="intro/planet/land.geojson" as="fetch" crossorigin>
+<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta name="theme-color" content="#000000"><link rel="stylesheet" href="edges.css?v=1"><meta content="Системы контроля DELTA: преимущества, сферы применения и каталог оборудования." name="description"/><link rel="preload" href="intro/planet/land.geojson" as="fetch" crossorigin>
 <link rel="modulepreload" href="intro/planet/vendor/three.module.js">
 <style>
 #delta-boot[hidden]{display:none}#delta-boot{position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-content:center;justify-items:center;gap:24px;color:#ccd5e5;font:14px Arial,sans-serif;touch-action:none;transition:opacity .28s}
@@ -36,7 +36,7 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
 <link rel="stylesheet" href="delta-sector-panels.css?v=24">
 <link rel="stylesheet" href="partners/delta-suppliers.css?v=16">
 <link rel="stylesheet" href="footer/contact-footer.css?v=3">
-</head><body><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
+</head><body><div class="delta-safe top" aria-hidden="true"></div><div class="delta-safe bottom" aria-hidden="true"></div><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
 <script>
 (()=>{
  const el=document.getElementById('delta-boot'),root=document.documentElement;
@@ -54,7 +54,7 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const main=document.querySelector('.body-inner');
    if(main)main.inert=false;
-   root.classList.remove('booting');el.style.opacity=0;el.style.pointerEvents='none';
+   root.classList.remove('booting');window.dispatchEvent(new Event('delta:edge-change'));el.style.opacity=0;el.style.pointerEvents='none';
    setTimeout(()=>el.remove(),300);
   }));
  };
@@ -329,7 +329,7 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
 </div></section>
 
 
-<div class="delta-dock"><section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="truck-preview.html?embed=handoff-v2" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section></div>
+<div class="delta-dock"><section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="truck-preview.html?embed=handoff-v3" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section></div>
 <section aria-label="Каталог оборудования" class="delta-catalog" hidden="" id="catalog">
 <div aria-hidden="true" class="catalog-background"><div class="liquid-ether"><canvas class="liquid-ether__canvas"></canvas></div></div>
 <div class="catalog-content">
@@ -545,6 +545,6 @@ window.addEventListener('message',event=>{
   });
 })();
 </script>
-<script src="delta-center.js?v=32" type="module"></script>
+<script src="delta-center.js?v=33" type="module"></script>
 <script src="footer/footer.js"></script>
 </body></html>

@@ -1,6 +1,7 @@
+import {updateEdges} from './delta-edges.js?v=1';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
-import {monitorHandoff} from './delta-monitor-handoff.js?v=3';
+import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
 import {junction} from './delta-junction.js?v=25';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
@@ -277,7 +278,7 @@ if(section){
 
 
   stage.style.setProperty('--center-end',String(clamp((progress-.985)/.015)));
-  if(!reduced){const p=span01(current,roadEnd(),1);handoff.update(p,nativeReady,rootTop);}
+  if(!reduced){const p=span01(current,roadEnd(),1);handoff.update(p,nativeReady,rootTop);updateEdges(progress/storySplit(),1196*span01(progress,storySplit(),1),p);}
   send();requestAnimationFrame(update);
  }
  if(!reduced){

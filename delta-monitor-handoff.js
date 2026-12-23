@@ -42,7 +42,10 @@ export function monitorHandoff(stage,nativeFrame,phone){
   // From the pinned story all the way to the following section's natural
   // top, the very same iframe is drawn at viewport coordinates.
   const overlay=available&&nativeReady&&p>=.885&&remaining>1&&screen.bottom>rootTop;
-  if(dock)dock.classList.toggle('is-present',overlay||remaining<=1);
+  if(dock&&dock.classList.contains('is-present')!==(overlay||remaining<=1)){
+   dock.classList.toggle('is-present',overlay||remaining<=1);
+   window.dispatchEvent(new Event('delta:edge-change'));
+  }
   if(!overlay){
    if(section.classList.contains('monitor-handoff')){
     section.classList.remove('monitor-handoff');
@@ -59,14 +62,17 @@ export function monitorHandoff(stage,nativeFrame,phone){
   if(!b){hideNativeTruck(false);return;}
   section.classList.add('monitor-handoff');
   if(!dock)frame.style.translate='0 '+(rootTop-next.top)+'px';
-  if(dock?phase>=.999:p>=.999){
+  // Once controls appear, stop the camera from resetting user selections.
+  if(phase>=.86||(final&&phase>.48)||api.engaged&&phase>.45){
    if(!final){api.settle();final=true;previous='';}
    // At the exact docked frame the visitor may interact immediately, even
    // while the following document section is catching up.
-   frame.style.pointerEvents=phone?'none':'auto';frame.removeAttribute('tabindex');
+   frame.style.pointerEvents='auto';frame.removeAttribute('tabindex');
    hideNativeTruck(true);return;
   }
-  final=false;frame.style.pointerEvents='none';frame.tabIndex=-1;
+  final=false;
+  frame.style.pointerEvents=phase>=.45?'auto':'none';
+  if(phase>=.45)frame.removeAttribute('tabindex');else frame.tabIndex=-1;
   const smooth=phase*phase*(3-2*phase);
   const position=phase>=.91?1:clamp(phase/.91);
   const key=[phase.toFixed(5),b.x,b.y,b.w,next.top,rootTop].join(':');
@@ -74,7 +80,7 @@ export function monitorHandoff(stage,nativeFrame,phone){
    previous=key;
    // The exact same side profile as the native animation is drawn once;
    // camera motion reframes its measured starting box to the approved layout.
-   api.paint({x:b.x-frame.getBoundingClientRect().x,y:b.y-rootTop,w:b.w,phase,position,smooth});
+   api.paint({x:b.x-frame.getBoundingClientRect().x,y:b.y-rootTop-(dock?frame.offsetTop:0),w:b.w,phase,position,smooth});
   }
   hideNativeTruck(true);
   // At the end retain the painted frame, not the native truck, while the

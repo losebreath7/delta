@@ -439,7 +439,16 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
   truck.style.removeProperty('transform');
   for(const el of [title,intro,fleet,actions]){el.style.removeProperty('opacity');el.style.removeProperty('translate');}
  };
- window.deltaMonitorHandoff={get ready(){return ready},settle:reset,paint({x,y,w,phase,position}){
+ let engaged=false;
+ function engage(){
+  if(!root.classList.contains('monitor-bridge'))return;
+  engaged=true;reset();
+ }
+ // Do not move the pressed element between pointerdown and click.
+ main.addEventListener('click',engage,true);
+ main.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')engage()},true);
+ window.deltaMonitorHandoff={get ready(){return ready},get engaged(){return engaged},settle:reset,paint({x,y,w,phase,position}){
+  engaged=false;
   if(main.classList.contains('active')){
    main.classList.remove('active');document.querySelector('#control').hidden=document.querySelector('#pins').hidden=true;
   }
@@ -462,9 +471,23 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  const modal=()=>document.querySelector('dialog[open]');
  addEventListener('wheel',e=>{if(e.ctrlKey||modal()||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();relay(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1),'wheel')},{passive:false});
  let finger=null;
- addEventListener('touchstart',e=>{finger=!modal()&&e.touches.length===1?e.touches[0]:null},{passive:true});
- addEventListener('touchmove',e=>{if(!finger||e.touches.length!==1)return;const t=e.touches[0],dy=finger.screenY-t.screenY,dx=t.screenX-finger.screenX;finger=t;if(Math.abs(dy)<=Math.abs(dx))return;if(e.cancelable)e.preventDefault();relay(dy,'touch')},{passive:false});
- addEventListener('touchend',()=>{finger=null},{passive:true});
+ addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  finger=!modal()&&e.touches.length===1?{x:t.screenX,y:t.screenY,drag:false}:null;
+ },{passive:true});
+ addEventListener('touchmove',e=>{
+  if(!finger||e.touches.length!==1){finger=null;return}
+  const t=e.touches[0],dy=finger.y-t.screenY,dx=t.screenX-finger.x;
+  if(!finger.drag){
+   if(Math.hypot(dx,dy)<8)return;
+   if(Math.abs(dy)<=Math.abs(dx)){finger=null;return}
+   finger.drag=true;
+  }
+  finger.x=t.screenX;finger.y=t.screenY;
+  if(e.cancelable)e.preventDefault();
+  relay(dy,'touch');
+ },{passive:false});
+ for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{finger=null},{passive:true});
  addEventListener('keydown',e=>{if(e.defaultPrevented||modal()||e.target.closest?.('input,textarea,select'))return;const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];if(dy){e.preventDefault();relay(dy,'wheel')}});
 }
 </script>
