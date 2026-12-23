@@ -21,6 +21,8 @@
   body, body *, body ::before, body ::after, input::placeholder, textarea::placeholder {
     font-family: "Exo 2" !important;
   }
+  .delta-intro :is(.who-title, .who-message, .about-title),
+  .delta-intro :is(.who-title, .who-message, .about-title) *,
   .delta-footer-slogan, .delta-footer-slogan *, .hero-copy .kicker, .hero-copy .kicker *,
   main h1, main h1 *, body > h1, body > h1 * {
     font-family: Onder !important;
