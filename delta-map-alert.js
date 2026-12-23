@@ -9,7 +9,7 @@ export function fuelCard(){
  g.lineWidth=3;g.strokeStyle='#ff626c';g.stroke();
  g.fillStyle='#ff5763';g.beginPath();g.arc(42,44,19,0,Math.PI*2);g.fill();
  function label(value,x,y,font,color){
-  g.font=font+'px Arial, sans-serif';g.fillStyle=color;g.fillText(value,x,y,532-x);
+  g.font=font+'px "Exo 2"';g.fillStyle=color;g.fillText(value,x,y,532-x);
  }
  label('!',37,55,'bold 30','#fff');
  label('Возможный слив топлива',78,56,'bold 35','#fff');

@@ -3,6 +3,12 @@
  if (typeof scrollEmbed === 'undefined' || !scrollEmbed || typeof scrollFrame !== 'function') return;
  if (document.documentElement.dataset.deltaFlight) return;
  document.documentElement.dataset.deltaFlight = 'ready';
+ // The WebGL document has its own FontFaceSet.
+ const type=document.createElement('link');
+ type.rel='stylesheet';
+ type.href='delta-type.css?v=1';
+ type.onload=()=>document.fonts.load('bold 34px "Exo 2"').catch(()=>{});
+ document.head.append(type);
 
  const approachEnd=.23, overviewEnd=.422, faceEnd=.65, eyeEnd=.85;
  const enter=poses[0], face=poses[4];
@@ -277,7 +283,7 @@
   c.save();c.resetTransform();
   const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
   const text=(s,x,y,size,color='#f5fbff')=>{
-   c.fillStyle=color;c.font='bold '+size+'px Arial, sans-serif';c.fillText(s,x,y,716);
+   c.fillStyle=color;c.font='bold '+size+'px "Exo 2"';c.fillText(s,x,y,716);
   };
   box(0,0,768,429,'#08192c');
   box(0,0,768,70,'#132f4d');

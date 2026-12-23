@@ -1,0 +1,53 @@
+@font-face {
+  font-family: "Onder";
+  src: url("intro/fonts/ONDER-REGULAR.TTF") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 122%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_extralight.otf") format("opentype"); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_light.otf") format("opentype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_medium.otf") format("opentype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_extrabold.otf") format("opentype"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_black.otf") format("opentype"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
+/* Important declarations in a layer take priority over legacy component fonts. */
+@layer brand {
+  body, body *, body ::before, body ::after, input::placeholder, textarea::placeholder {
+    font-family: "Exo 2" !important;
+  }
+  .delta-footer-slogan, .delta-footer-slogan *, .hero-copy .kicker, .hero-copy .kicker *,
+  main h1, main h1 *, body > h1, body > h1 * {
+    font-family: Onder !important;
+    font-weight: 500 !important;
+  }
+  .hero-copy .kicker {
+    font-size:clamp(7px,.61vw,10px) !important;
+    letter-spacing:0 !important;
+    line-height:2.2 !important;
+  }
+  @media(max-width:767px){.hero-copy .kicker{font-size:6px !important}}
+
+  delta-ink, delta-row { font-family:inherit !important; }
+  .split-line-p {
+    background-image:linear-gradient(90deg,var(--color-final) 30%,#0016cb 40%,transparent 50%) !important;
+  }
+}
+delta-ink {opacity:0}
+delta-ink[data-playing] {opacity:1;animation:none}
+delta-row {
+  background:linear-gradient(90deg,currentColor 30%,#0016cb 40%,transparent 50%) 70% 0 / 350% 100% no-repeat;
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  text-shadow:none;
+}
+@media print, (forced-colors:active), (prefers-reduced-motion:reduce) {
+  delta-ink {opacity:1}
+  delta-row {background:none;-webkit-text-fill-color:currentColor}
+}
