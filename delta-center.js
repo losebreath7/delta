@@ -359,7 +359,7 @@ if(section){
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      frame.contentWindow.deltaMapAlert=mapAlert;
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=39',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=40',document.baseURI).href;
      script.onerror=useCanvas;
      doc.head.append(script);
     }

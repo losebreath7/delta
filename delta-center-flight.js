@@ -25,54 +25,61 @@
 
  const blank=sky.children.find(x=>x.isMesh)?.material;
  const starsMat=field.material;
- const skyShader=`
- varying vec2 coord;
- uniform vec2 resolution;
- uniform float time,progress;
- uniform sampler2D dust;
- void main(){
-   vec2 q=(coord-.5)*resolution/max(resolution.x,resolution.y);
-   // The distant dust lane moves more slowly than the foreground star field.
-   float push=smoothstep(.82,2.7,time);
-   float a=.34+.065*push;
-   vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*q;
-   vec2 uv=r*(1.-.19*push)+vec2(.13-.032*push,.034);
-   vec3 farDust=texture2D(dust,clamp(.5+uv*vec2(.72,1.16),.001,.999)).rgb;
-   vec3 nearDust=texture2D(dust,clamp(.5-uv*vec2(.98,1.48)+vec2(.15,-.023),.001,.999)).rgb;
-   float scatter=nearDust.b*.055+farDust.r*.095;
-   float v=r.y+.018+.035*sin(8.*r.x+push*.32)+scatter;
-   float band=exp(-abs(v)*12.);
-   float lane=exp(-abs(v-.018*sin(r.x*19.)-.037)*59.);
-   vec3 col=vec3(.003,.007,.024);
-   col+=vec3(.024,.061,.126)*band;
-   col+=farDust*vec3(.15,.23,.37)+nearDust*vec3(.13,.135,.215);
-   col+=vec3(.19,.084,.048)*farDust.r*band;
-   col*=1.-lane*.62;
-   col*=1.-.55*smoothstep(.32,.68,length(q));
-   gl_FragColor=vec4(col,1.);
- }`;
- if(blank?.uniforms?.dust){blank.fragmentShader=skyShader;blank.needsUpdate=true;}
- if(starsMat?.fragmentShader){
-  starsMat.vertexShader=starsMat.vertexShader.replace('78.*mag','67.*mag').replace('1.,45.','1.35,12.');
-  starsMat.fragmentShader=`varying float value;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float c=exp(-r*r*68.);float h=exp(-r*16.);gl_FragColor=vec4(mix(vec3(.66,.77,1.),vec3(1.,.90,.75),clamp((value-.54)*1.35,0.,1.)),value*(c+.23*h)*.86);}`;
+ // A dark optical background. All visible stars are separate points in depth.
+ if(blank){
+  blank.fragmentShader=`
+   varying vec2 coord;
+   uniform vec2 resolution;
+   void main(){
+    vec2 p=(coord-.5)*resolution/max(resolution.x,resolution.y);
+    float falloff=exp(-5.*dot(p+vec2(.13,-.08),p+vec2(.13,-.08)));
+    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    gl_FragColor=vec4(vec3(.002,.004,.012)+vec3(.007,.013,.025)*falloff+(grain-.5)/255.,1.);
+   }`;
+  blank.needsUpdate=true;
+ }
+ if(starsMat){
+  // Stable celestial coordinates. The near field crosses the view faster than distant stars.
+  starsMat.vertexShader=`
+   attribute float mag;
+   uniform float time;
+   uniform vec2 resolution;
+   varying vec3 tint;
+   varying float power;
+   void main(){
+    vec3 q=position;
+    float seed=fract(q.x*51.7+q.y*24.8);
+    float travel=smoothstep(.81,1.98,time);
+    q.xy*=1.46;
+    q.z=q.z*1.35-4.+travel*13.;
+    q.x+=.62*travel;q.y-=.26*travel;
+    vec4 p=vec4(mat3(viewMatrix)*q,1.);
+    float d=max(.01,-p.z);
+    gl_Position=projectionMatrix*p;
+    gl_Position.z=.999997*gl_Position.w;
+    float nearField=1.-smoothstep(3.,34.,d);
+    float shine=pow(mag*.5,1.8);
+    float scale=clamp(min(resolution.x,resolution.y)/840.,.83,1.8);
+    gl_PointSize=scale*(2.5+shine*5.2+nearField*(.9+shine*2.7));
+    power=(.12+.25*seed+shine*.87)*smoothstep(1.,5.,d)*(1.-.72*smoothstep(29.,52.,d));
+    tint=mix(vec3(.61,.77,1.),vec3(1.,.94,.83),smoothstep(.16,.98,seed));
+   }`;
+  starsMat.fragmentShader=`
+   varying vec3 tint;
+   varying float power;
+   void main(){
+    vec2 p=gl_PointCoord-.5;
+    float r=dot(p,p);
+    float psf=exp(-r*36.)+.095*exp(-r*13.);
+    gl_FragColor=vec4(tint,psf*power);
+   }`;
   starsMat.needsUpdate=true;
+  field.frustumCulled=false;
  }
  // Keep the employee's actual face and lid geometry. Only replace the projected
  // corneal detail during the close-up, then open the aperture onto the same sky.
  const eyePortal=portal.children.find(o=>o.isMesh)?.material;
  const eyeShot={value:0};
- if(blank?.uniforms?.dust){
-  blank.uniforms.eyeShot=eyeShot;
-  blank.fragmentShader=blank.fragmentShader.replace('uniform float time,progress;', 'uniform float time,progress,eyeShot;').replace('gl_FragColor=vec4(col,1.);', `
-   vec2 pos=(coord-.5)*resolution/min(resolution.x,resolution.y);
-   float handoff=smoothstep(.72,.93,eyeShot)*(1.-smoothstep(3.0,3.55,time));
-   vec2 k0=pos-vec2(-.21,.19),k1=pos-vec2(-.12,.24),k2=pos-vec2(.19,-.16),k3=pos-vec2(.061,.108);
-   float stars=exp(-dot(k0,k0)*183000.)*.81+exp(-dot(k1,k1)*208000.)*.54
-              +exp(-dot(k2,k2)*171000.)*.70+exp(-dot(k3,k3)*218000.)*.36;
-   col+=vec3(.69,.82,1.)*stars*handoff;
-   gl_FragColor=vec4(col,1.);
-  `);
- }
  if(eyePortal?.uniforms?.space){
   eyePortal.uniforms.eyeShot=eyeShot;
   eyePortal.fragmentShader=`
@@ -83,14 +90,9 @@
    float hash(float x){return fract(sin(x*17.17)*43758.5453);}
    float noise(float x){float i=floor(x);return mix(hash(i),hash(i+1.),smoothstep(0.,1.,fract(x)));}
    float glint(vec2 p,vec2 c,vec2 w){vec2 q=(p-c)/w;return exp(-dot(q,q));}
-   float spark(vec2 p,vec2 center,vec2 end,float flight,float stretch,float strength){
-    vec2 k=mix(center,end,flight);
-    vec2 shape=mix(vec2(.087,.033)*stretch,vec2(.0023,.0023),flight);
-    float core=glint(p,k,shape),scatter=glint(p,k,shape*2.35);
-    return strength*(.91*core+.13*scatter);
-   }
    void main(){
     vec2 p=(gl_FragCoord.xy-origin)/max(radius,1.);
+    if(eyeShot<.726 && dot(p,p)>1.24)discard;
     // The thin lens mask fits under the actual upper and lower lid.
     vec2 q=p-vec2(.016,.008);
     float r=length(q*vec2(1.,1.014));
@@ -112,21 +114,13 @@
     vec3 sky=texture2D(space,coord).rgb;
     float emerging=smoothstep(.54,.79,eyeShot);
     vec3 core=sky*emerging; // true black before any stars enter
-    float travel=smoothstep(.56,.84,eyeShot);
-    vec2 sp=(gl_FragCoord.xy-resolution*.5)/min(resolution.x,resolution.y);
-    // Two soft monitor reflections separate into smaller points in the same frame.
-    float old=1.-smoothstep(.0,.93,travel);
+    float old=1.-smoothstep(.50,.672,eyeShot);
     vec2 curved=q+vec2(.32*q.x*q.y,.17*q.x*q.x);
     float primary=glint(curved,vec2(-.192,.211),vec2(.090,.033));
     float weak=glint(curved,vec2(.161,-.13),vec2(.044,.014));
     float pane=glint(curved,vec2(.302,.163),vec2(.054,.096));
     float slit=glint(curved,vec2(-.318,.153),vec2(.118,.058));
     float reflection=(primary*.52+weak*.26+pane*.29+slit*.26)*old;
-    float scatterGate=smoothstep(.02,.24,travel)*(1.-smoothstep(.82,1.,travel));
-    float flecks=spark(sp,vec2(-.056,.060),vec2(-.21,.19),travel,1.,.92)
-                +spark(sp,vec2(-.049,.057),vec2(-.12,.24),travel,.90,.68)
-                +spark(sp,vec2(.041,-.037),vec2(.19,-.16),travel,.59,.65)
-                +spark(sp,vec2(-.047,.062),vec2(.061,.108),travel,.53,.42);
     vec3 surface=mix(iris,core,pupilCut)+vec3(.77,.89,1.)*reflection;
     float irisMask=(1.-smoothstep(.79,1.00,r))*cover*smoothstep(.356,.545,eyeShot);
     // Occlusion from the upper lid and a broken wet highlight on the lower rim.
@@ -143,7 +137,6 @@
     float skyAlpha=max(pupilCut*cover*emerging,smoothstep(.726,.814,eyeShot));
     float alpha=skyAlpha+irisMask*(1.-skyAlpha);
     vec3 composed=(sky*skyAlpha+surface*irisMask*(1.-skyAlpha))/max(alpha,.00001);
-    composed+=vec3(.66,.80,1.)*flecks*scatterGate*max(pupilCut*cover,skyAlpha);
     if(alpha<.001)discard;
     gl_FragColor=vec4(composed,alpha);
    }`;
@@ -779,7 +772,6 @@
  const lead=actors.filter(a=>a.id===3);
  function refinePerformance(x,now){
   const k=now*.001;
-  if(locks)locks.visible=x>.455&&x<.755;
   const settle=1-smooth(segment(x,.59,.69));
   const focus=smooth(segment(x,.51,.605)),breath=.0016*Math.sin(k*1.35+.3*Math.sin(k*.7));
   const beat=(k+.26*Math.sin(k*.91))%4.36;
@@ -804,7 +796,6 @@
   const life=lead[0].state.value;
   headRig.closure.value=shut;
   const h=headsetGroup;
-  if(locks)locks.material.opacity=.68*smooth(segment(x,.46,.575))*(1-smooth(segment(x,.707,.746)));
   h.rotation.set(life.y,-life.x,0,'YXZ');
   // Same transform order as the skinned mesh: breathe and lean before rotating.
   h.position.set(0,life.z-1.255,-.021-life.z*.62-response.lean).applyEuler(h.rotation);
@@ -1022,8 +1013,8 @@
    [2.448,1.592,4.16,narrow?-.012:.142,-.327],
    [2.585,1.465,narrow?4.128:3.966,narrow?.135:.35,-.291],
    [2.78,1.44,3.816,narrow?.76:.92,-.244],
-   [2.74,1.405,3.486,1.84,-.128],
-   [2.565,1.455,3.342,2.18,-.147],[2.425,1.449,3.366,2.294,-.17],face];
+   [2.764,1.405,3.486,1.84,-.128],
+   [2.546,1.455,3.354,2.18,-.147],[2.425,1.449,3.366,2.294,-.17],face];
   for(let i=1;i<points.length;i++){
    points[i]=points[i].slice();
    const a=points[i-1][3],v=points[i][3]-a;
@@ -1068,13 +1059,21 @@
  let evaluatePose=track(C.aspect),poseAspect=C.aspect,velocity=0;
  function poseAt(x){if(poseAspect!==C.aspect){poseAspect=C.aspect;evaluatePose=track(poseAspect)}return evaluatePose(x)}
  function eyeFlight(now,dt){
-  if(dive>=.95){macro(now,dt);return}
+  // Once the aperture covers the viewport, render the sky directly.
+  if(dive>=.814){
+   R.getDrawingBufferSize(uni.resolution.value);
+   uni.time.value=spaceTime;
+   lens.aspect=C.aspect;lens.rotation.z=spaceTime*.014;lens.updateProjectionMatrix();
+   R.render(sky,lens);return;
+  }
   v=dolly(dive);
   C.position.set(...v);
   C.rotation.set(v[4],v[3],0,'YXZ');
   const d=C.position.distanceTo(pupil);
   C.near=Math.min(.025,d*.12);
-  C.zoom=1+9*ease((dive-.55)/.45)*Math.max(1,C.aspect/1.8);
+  // Accelerate continuously in log magnification instead of engaging a late zoom.
+  const push=segment(dive,.385,.83);
+  C.zoom=Math.exp(Math.log(10*Math.max(1,C.aspect/1.8))*push*push*(2.-push));
  C.updateProjectionMatrix();C.updateMatrixWorld()
  let center=pupil.clone().project(C)
  R.getDrawingBufferSize(uni.resolution.value)
@@ -1084,12 +1083,15 @@
  uni.fade.value=ease((dive-.32)/.135)
  uni.progress.value=ease((dive-.47)/.48)
  shoot()
- if(dive>.32){
+ if(dive>.356){
   if(target.width!==w||target.height!==hgt)target.setSize(w,hgt)
   spaceTime+=dt*.001;uni.time.value=spaceTime
   lens.aspect=C.aspect;lens.position.z=5-uni.progress.value*16-Math.min(spaceTime*.38,12)
   lookOffset.lerp(skyOffset,1-Math.exp(-dt*.002));lens.position.x=lookOffset.x*1.45*uni.progress.value;lens.position.y=lookOffset.y*1.15*uni.progress.value;lens.rotation.z=spaceTime*.014;lens.updateProjectionMatrix()
-  R.setRenderTarget(target);R.render(sky,lens);R.setRenderTarget(null);R.autoClear=false;R.render(portal,ortho);R.autoClear=true
+  if(dive>.54){
+   R.setRenderTarget(target);R.render(sky,lens);R.setRenderTarget(null);
+  }
+  R.autoClear=false;R.render(portal,ortho);R.autoClear=true
  }
 }
 
@@ -1098,10 +1100,6 @@
  // All textures are local; no map API, requests during the descent, or key required.
  let worldBody=null,planetSignal=false;
  if(blank){blank.transparent=false;blank.depthWrite=false;blank.needsUpdate=true;}
- if(starsMat?.vertexShader){
-  starsMat.vertexShader=starsMat.vertexShader.replace('gl_Position=projectionMatrix*p;', 'gl_Position=projectionMatrix*p; if(p.z<0.)gl_Position.z=.999997*gl_Position.w;');
-  starsMat.needsUpdate=true;
- }
  const earthHome=new URL('assets/delta-earth/',location.href);
  const globeFrame=(lat,lon,roll)=>{
   const a=lat*Math.PI/180,b=lon*Math.PI/180;
@@ -1196,7 +1194,7 @@
  // and gives the full globe a readable beat before the last push to the coast.
  // A single log-distance track from inside the pupil down to the sea.
  const bridgeJoin=.949,orbitStart=.760,descentSlope=13.6*(bridgeJoin-orbitStart)/.099;
- const approachKeys=[[0,52],[.12,24],[.24,10.6],[.38,5.25],[.48,3.55],[.58,2.28],[.66,1.26],[.735,.56],[.815,.188],[.895,.049],[.96,.012],[1,.0042]];
+ const approachKeys=[[0,46],[.12,18],[.24,7.5],[.38,4.35],[.48,3.18],[.58,2.28],[.66,1.26],[.735,.56],[.815,.188],[.895,.049],[.96,.012],[1,.0042]];
  function orbitalAltitude(t){
   let i=0;while(i<approachKeys.length-2&&t>approachKeys[i+1][0])i++;
   const [a,y]=approachKeys[i],[b,z]=approachKeys[i+1];
@@ -1468,7 +1466,21 @@
   beforeOffice.apply(this,args);
   cullOffice();
  };
- let lastScreen=-1;
+ // Prepare the transition programs and their framebuffer before the close-up.
+ let warmed=false;
+ function warmEye(){
+  if(warmed||!worldBody)return;
+  warmed=true;
+  R.getDrawingBufferSize(uni.resolution.value);
+  target.setSize(uni.resolution.value.x,uni.resolution.value.y);
+  R.initRenderTarget?.(target);
+  if(R.compileAsync&&R.extensions.has("KHR_parallel_shader_compile")){
+   Promise.all([R.compileAsync(portal,ortho),R.compileAsync(sky,lens)]).catch(()=>{});
+  }else{
+   R.compile(portal,ortho);R.compile(sky,lens);
+  }
+ }
+ let lastScreen=-1,eyeSettled=false;
  function render(now=0){
   requestAnimationFrame(scrollFrame);
   if(!scrollActive&&scrollReady){
@@ -1510,16 +1522,21 @@
   const label=phase(x);
   if(document.documentElement.dataset.deltaPhase!==label)document.documentElement.dataset.deltaPhase=label;
   tune(dt);
-  if(x>.49)prepareLandscape();
-  if(x<eyeEnd){
+  if(x>.28)prepareLandscape();
+  if(locks)locks.visible=x>.455&&x<.755;
+  if(locks)locks.material.opacity=.68*smooth(segment(x,.46,.575))*(1-smooth(segment(x,.707,.746)));
+  if(x<.815){
    if(x<=faceEnd)dive=0;
-   respond(x);animatePeople(now);refinePerformance(x,now);
+   // Pose is fully settled by .69. Preserve it when jumping directly to the eye.
+   if(x<.69||!eyeSettled){respond(x);animatePeople(now);refinePerformance(x,now)}
+   eyeSettled=x>=.69;
   }
   if(x<faceEnd){
    if(now-lastScreen>65){refresh(now);lastScreen=now;}
    dots.forEach(f=>f(now));demoTelemetry(now);showAlarm(x);
   }
   planetAt(x);
+  if(x<.49)warmEye();
   if(uploads.length&&!R.getContext().isContextLost())R.initTexture(uploads.shift());
   lens.near=.01-.0095*smooth(segment(x,.923,.944));
   if(x<=faceEnd){
