@@ -27,5 +27,30 @@
 @keyframes coverage-flow{to{stroke-dashoffset:-100}}
 @keyframes coverage-pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(3.1);opacity:0}}
 @media(max-width:1100px){.coverage-heading h2{font-size:5rem}.coverage-office{width:26rem;padding:2rem 0 0}.coverage-office h3{font-size:2.7rem}.coverage-office address{font-size:1.4rem}}
-@media(max-width:767px){.delta-coverage{padding:3.2rem 2rem 4.2rem}.coverage-heading{margin:0 0 .6rem}.coverage-eyebrow{font-size:1rem;margin-bottom:1.4rem}.coverage-heading h2{font-size:3.3rem;line-height:1.08;letter-spacing:-.04em}.coverage-map{margin:-.5rem 0 0}.coverage-svg{width:calc(100% + 2rem);margin-left:-1rem}.coverage-city-label{font-size:24px;stroke-width:5px}.coverage-city.normal .coverage-city-label{display:none}.coverage-outline{stroke-width:2.5}.coverage-office-leader{display:none}.coverage-office{position:relative;right:auto;bottom:auto;width:100%;max-width:38rem;margin:1.5rem auto 0;padding:2rem 0 0}.coverage-office h3{font-size:2.8rem}.coverage-office-label{font-size:.95rem}.coverage-office address{font-size:1.4rem}.coverage-find{font-size:1.4rem;padding:1.1rem 1.7rem;gap:1.7rem;margin-top:1.7rem}.delta-header nav{gap:.6rem}.delta-header img{width:6.5rem}.delta-header button{font-size:.75rem}}
+@media(max-width:767px){.delta-coverage{padding:3.2rem 2rem 4.2rem}.coverage-heading{margin:0 0 .6rem}.coverage-eyebrow{font-size:1rem;margin-bottom:1.4rem}.coverage-heading h2{font-size:3.3rem;line-height:1.08;letter-spacing:-.04em}.coverage-map{margin:-.5rem 0 0}.coverage-svg{width:calc(100% + 2rem);margin-left:-1rem}.coverage-city-label{font-size:24px;stroke-width:5px}.coverage-city.normal .coverage-city-label{display:inline}.coverage-outline{stroke-width:2.5}.coverage-office-leader{display:none}.coverage-office{position:relative;right:auto;bottom:auto;width:100%;max-width:38rem;margin:1.5rem auto 0;padding:2rem 0 0}.coverage-office h3{font-size:2.8rem}.coverage-office-label{font-size:.95rem}.coverage-office address{font-size:1.4rem}.coverage-find{font-size:1.4rem;padding:1.1rem 1.7rem;gap:1.7rem;margin-top:1.7rem}.delta-header nav{gap:.6rem}.delta-header img{width:6.5rem}.delta-header button{font-size:.75rem}}
 @media(prefers-reduced-motion:reduce){.coverage-signal,.coverage-hub-pulse{animation:none!important}.coverage-signal{stroke-dasharray:none;opacity:.55}.coverage-hub-pulse.second{display:none}.coverage-find{transition:none}}
+
+/* Map composition: preserve desktop heading; show every place on the phone. */
+.coverage-heading-last{display:block}
+.coverage-city.hub .coverage-city-core{fill:#fff;filter:drop-shadow(0 0 7px #5687f4)}
+.coverage-city.hub .coverage-city-halo{fill-opacity:.24;stroke-width:1.6}
+.coverage-city.hub .coverage-city-label{fill:#fff;font-weight:650}
+.coverage-city .coverage-label-mobile{display:none}
+#coverage .coverage-office address{white-space:nowrap;font-size:clamp(12px,1.05vw,16px)}
+@media(max-width:767px){
+ #coverage{box-sizing:border-box;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.4svh,30px);padding:clamp(24px,4svh,44px) var(--delta-pad) clamp(24px,4svh,44px)}
+ #coverage .coverage-heading{margin:0;flex:none}
+ #coverage .coverage-heading h2{font-size:clamp(30px,min(8.3vw,5.6svh),42px);line-height:1.06;text-wrap:initial}
+ #coverage .coverage-heading h2 span{display:block}
+ #coverage .coverage-map{margin:0;flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:clamp(10px,1.8svh,20px);width:100%}
+ #coverage .coverage-svg{width:calc(100% + 2rem);margin-left:-1rem}
+ #coverage .coverage-city-label{font-size:25px;stroke-width:4px;stroke:#0a1a34;fill:#eff4ff}
+ #coverage .coverage-city.hub .coverage-city-label{font-size:26px;font-weight:700;fill:white}
+ #coverage .coverage-city .coverage-label-desktop{display:none}
+ #coverage .coverage-city .coverage-label-mobile{display:inline}
+ #coverage .coverage-office{margin:clamp(14px,2.8svh,28px) auto 0;padding:clamp(16px,2.8svh,28px) 0 0}
+ #coverage .coverage-office-label{margin-bottom:clamp(10px,2svh,18px)}
+ #coverage .coverage-office h3{margin-bottom:clamp(10px,1.8svh,16px)}
+ #coverage .coverage-office address{font-size:clamp(11px,3.35vw,15px);line-height:1.4}
+ #coverage .coverage-find{margin-top:clamp(12px,2.4svh,20px)}
+}
