@@ -725,9 +725,10 @@
   const h=headsetGroup;
   if(locks)locks.material.opacity=.68*smooth(segment(x,.46,.575))*(1-smooth(segment(x,.707,.746)));
   h.rotation.set(life.y,-life.x,0,'YXZ');
-  h.position.set(0,1.255,.021).applyEuler(h.rotation).negate();
-  h.position.y+=1.255+life.z;
-  h.position.z+=.021-life.z*.62-response.lean;
+  // Same transform order as the skinned mesh: breathe and lean before rotating.
+  h.position.set(0,life.z-1.255,-.021-life.z*.62-response.lean).applyEuler(h.rotation);
+  h.position.y+=1.255;
+  h.position.z+=.021;
  }
  const face=dolly(0);
  // Sweep fine locks over the actual scalp grid. Shared head transform keeps
@@ -866,6 +867,70 @@
   lashMesh.geometry=geo;lashMesh.material=mat;
   lashMesh.onBeforeRender=renderer=>renderer.getDrawingBufferSize(mat.uniforms.viewport.value);
  }
+ // Keep the scanned scalp, eyelashes and microphone tip on the original rig.
+ function fitHeadphones(h){
+  const casing=flat(0x171d28),trim=flat(0x445065);
+  const band=new T.MeshStandardMaterial({color:0x263344,roughness:.65,metalness:.18});
+  const rubber=new T.MeshStandardMaterial({color:0x22232b,roughness:.92});
+  for(const item of h.children.slice()){
+   const type=item.geometry?.type;
+   if(type==='CylinderGeometry'||type==='TorusGeometry'||type==='TubeGeometry'||
+      (type==='BoxGeometry'&&Math.abs(item.position.x)>.07))h.remove(item);
+  }
+  // The crown sits at 1.512 m. Bend a flat padded strap around the temples.
+  const contour=[[.103,1.399],[.101,1.434],[.094,1.467],[.08,1.495],[.055,1.514],[.027,1.522]];
+  const path=new T.CatmullRomCurve3([...contour.map(([x,y])=>[-x,y]),[0,1.524],...contour.slice().reverse()].map(([x,y])=>new T.Vector3(x,y,.002)));
+  function ribbon(from,to,height,offset,width,mat){
+   const verts=[],tri=[];
+   for(let i=0;i<=72;i++){
+    const u=from+(to-from)*i/72,p=path.getPoint(u),t=path.getTangent(u);
+    for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+     const d=offset+height*a;
+     verts.push(p.x-t.y*d,p.y+t.x*d,p.z+b*width);
+    }
+    if(i)for(let k=0;k<4;k++){
+     const a=4*i+k,b=4*i+(k+1)%4;
+     tri.push(a-4,b-4,a,a,b-4,b);
+    }
+   }
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(tri);g.computeVertexNormals();
+   mat.side=T.DoubleSide;mesh(h,g,mat,0,0,0);
+  }
+  ribbon(0,1,.0032,0,.012,casing);
+  ribbon(.055,.945,.0012,.0033,.009,band);
+  ribbon(.26,.74,.004,-.0067,.0124,rubber);
+  for(const side of [-1,1]){
+   const cup=group(h,side*.098,1.371,.002);
+   function shell(x,r,d,material){
+    const o=mesh(cup,new T.CylinderGeometry(r,r,d,56),material,x*side,0,0);
+    o.rotation.z=Math.PI/2;o.scale.x=.83;
+   }
+   // Oval ear cushion surrounds the ear. Its inner opening clears the pinna.
+   const pad=mesh(cup,new T.TorusGeometry(.035,.010,16,64),rubber,-side*.006,0,0);
+   pad.rotation.y=Math.PI/2;pad.scale.x=.85;
+   shell(.002,.042,.012,casing);
+   shell(.009,.039,.004,trim);
+   shell(.012,.036,.005,band);
+   shell(.015,.031,.003,casing);
+   box(h,side*.103,1.418,.002,.013,.046,.023,band,.005);
+   box(h,side*.111,1.422,.002,.004,.03,.014,trim,.0015);
+   box(h,side*.114,1.414,.002,.002,.006,.003,flat(0x91ceff));
+  }
+  const boom=new T.CatmullRomCurve3([[-.109,1.36,-.022],[-.103,1.329,-.075],[-.067,1.315,-.119],[-.041,1.325,-.139]].map(p=>new T.Vector3(...p)));
+  mesh(h,new T.TubeGeometry(boom,36,.0024,10),trim,0,0,0);
+ }
+ fitHeadphones(headsetGroup);
+ // Recess the support beneath each channel selector, including its floor reflection.
+ for(const batch of S.children){
+  if(!batch.isInstancedMesh)continue;
+  if(batch.geometry!==geos[[.156,.041,.092,.008]])continue;
+  const m=new T.Matrix4(),shift=new T.Matrix4().makeTranslation(0,-.004,-.026);
+  for(let i=0;i<batch.count;i++){
+   batch.getMatrixAt(i,m);batch.setMatrixAt(i,m.multiply(shift));
+  }
+  batch.instanceMatrix.needsUpdate=true;
+ }
+
  function track(aspect){
   const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,4.35,0,.005];
   // Round the headset on the near side and approach the eye without crossing the nose.
