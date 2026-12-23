@@ -35,7 +35,7 @@ export function junction(layer,frame,phone){
   // Follow a 427-unit centreline radius in the 784 x 663 source drawing.
   // Exit the left lane towards the middle of the original wide carriageway.
   const r=427+244*3.3/14*(1-straighten);
-  const ahead=h*(1-cover)+.30*h*(1-ramp(p,.073,.161));
+  const ahead=h*.46*(1-cover)+.14*h*(1-ramp(p,.073,.161));
   const ax=678-r*Math.cos(angle)+1520*ramp(p,.302,.435);
   const ay=114+r*Math.sin(angle)-ahead/scale;
   const left=x-scale*ax,up=y-scale*ay;
@@ -69,7 +69,7 @@ export function junction(layer,frame,phone){
   }
   const hitch=Math.sin(tilt*Math.PI);
   last=key;
-  pose={x,y,length,heading:Math.PI*.5-angle,cabYaw:-.175*hitch,trailerYaw:.12*hitch};
+  pose={left,up,scale,x,y,length,heading:Math.PI*.5-angle,cabYaw:-.175*hitch,trailerYaw:.12*hitch};
   return pose;
  };
 }

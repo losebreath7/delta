@@ -143,10 +143,9 @@ export function initScrollScenes() {
     onLeaveBack: () => scramble(0)
   })
   window.addEventListener('resize', lockSlots)
-  if (matchMedia('(max-width: 767px)').matches) return
-
   wipe(splitBreaks(document.querySelector('.about-title')))
   wipe(splitWords(document.querySelector('.about-desc')))
+  if (matchMedia('(max-width: 767px)').matches) return
   document.querySelectorAll('.stat').forEach((item) => {
     gsap.fromTo(item, { y: 80, autoAlpha: 0 }, {
       y: 0,

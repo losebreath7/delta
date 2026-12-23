@@ -2,7 +2,7 @@ import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
-import {junction} from './delta-junction.js?v=25';
+import {junction} from './delta-junction.js?v=26';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -78,6 +78,7 @@ if(section){
    // Stack the next scene below the opaque industry image. The latter
    // travels out through the top edge; the backgrounds are never blended.
    underlay.hidden=p<=0;
+   if(p<=0||p>=.215)stage.style.removeProperty('--field-edge');
    stage.classList.toggle('is-source-joining',p>0);
    stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
@@ -90,7 +91,22 @@ if(section){
     truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
    }
   }
-  sectors.paint(distance,cover,view);
+  // Clip the two fields to the upper outline of the rotated 784 x 663 junction.
+  // Keep the photograph behind the bend until the cab begins steering.
+  let fieldLift=cover;
+  if(truckPose && p<.215){
+   const {left,up,scale}=truckPose,h=stage.clientHeight,w=stage.clientWidth;
+   const lift=ramp(p,.153,.215);
+   const dy=Math.min(0,up+420*scale+2-h)*(1-lift)-h*lift;
+   fieldLift=-dy/h;
+   const pt=(x,y)=>(left+x*scale)+' '+(up+y*scale-dy+1);
+   const edge='M0 0 H'+w+' V'+(up+419*scale-dy+1)+' H'+(left+678*scale)+
+    ' C'+pt(510,419)+' '+pt(372,283)+' '+pt(372,114)+
+    ' L'+pt(128,114)+' Q'+pt(128,180)+' '+pt(86,180)+' H0 Z';
+   stage.style.setProperty('--delta-outgoing-y',dy+'px');
+   stage.style.setProperty('--field-edge','path("'+edge+'")');
+  }
+  sectors.paint(distance,fieldLift,view);
   if(p<=0||!nativeReady){
    const w=stage.clientWidth,h=stage.clientHeight,ppm=view.scale*w;
    truckPose={x:w*view.anchorX-3.3*ppm,y:h*view.anchorY+view.lead*ppm,
