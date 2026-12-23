@@ -804,11 +804,7 @@ function moreAction(k){
  case 'warm':m.warm=!m.warm;msg=m.warm?'Топливо нагрето до +28,6 °C':'Топливо охлаждено до +18,6 °C';break
  case 'lid':m.lid=!m.lid;m.stamp=time();msg=m.lid?'Люк открыт':'Люк закрыт';break
  case 'pump':if(m.on)m.total+=Math.floor((Date.now()-m.start)/1000);m.start=Date.now();m.on=!m.on;msg=m.on?'Насос включён':'Насос остановлен';break
- case 'mode':m.high=!m.high;msg=m.high?'Тяга увеличена':'Обычный режим';break
- case 'tank':m.tank=1-m.tank;m.loss=m.losses?.[m.tank]||false;paint3();return
- case 'refuel':case 'loss':m.loss=k==='loss';(m.losses??=[false,false])[m.tank]=m.loss;m.tanks[m.tank]+=m.loss?-150:150;msg='Бак '+(1+m.tank)+(m.loss?' · слив 150 л':' · заправка 150 л');break
- case 'warning':m.warning=!m.warning;msg=m.warning?'Перегрев охлаждающей жидкости':'Температура в норме';break
- case 'lens':m.cam=1-m.cam;msg=m.cam?'Камера в кабине':'Камера обзора пути';break
+
  case 'station':m.station=(m.station+1)%3;msg='Прибытие · '+stops[m.station];break
  case 'axle':m.hot=!m.hot;msg=m.hot?'Обнаружен перегрев буксы № 6':'Температура букс в норме';break
  case 'brake':m.brake=!m.brake;msg=m.brake?'Падение давления в магистрали':'Давление восстановлено';break
@@ -838,11 +834,12 @@ function change3(k){if(current>=5)return moreAction(k);
 function paint3(message=''){
  const i=current,n=rigIndex,m=machines[i],titles=rigs[i],box=summary.firstElementChild,foot=summary.lastElementChild
  box.classList.toggle('semi',i===2)
- const alerts=i===5?[false,false,false,m.lid,false]:i===6?[m.warning,m.loss,false,m.warning,false]:i===7?[false,m.hot,m.brake,m.weight>68]:i===8?[false]:i===2?[tractor.loss.some(Boolean),tractor.incident,tractor.loads.some((x,k)=>x>tractor.limits[k]),tractor.doors.some(Boolean),tractor.away]:i===3?[m.delta<0,m.hot,m.wet,false,m.door,m.away]:[m.delta<0,false,false,false]
+ const alerts=i===5?[false,false,false,m.lid,false]:i===6?[m.warning,m.loss,false,m.warning||m.loss,false]:i===7?[false,m.hot,m.brake,m.weight>68]:i===8?[false]:i===2?[tractor.loss.some(Boolean),tractor.incident,tractor.loads.some((x,k)=>x>tractor.limits[k]),tractor.doors.some(Boolean),tractor.away]:i===3?[m.delta<0,m.hot,m.wet,false,m.door,m.away]:[m.delta<0,false,false,false]
  buttons3.forEach((b,j)=>{b.className='pin'+(j===n?' on':'')+(alerts[j]?' alert':'');b.setAttribute('aria-pressed',j===n)})
  stage.classList.toggle('show',n>=0);foot.hidden=n<0||titles.length===1
  if(n<0){box.innerHTML='<h2>'+fleet[i]+'</h2><p>Выберите точку на изображении или параметр в списке.</p><div class=trucklist>'+titles.map((x,j)=>btn('<small>'+num(j+1)+'</small>'+x,'go3('+j+')')).join('')+'</div>';return}
  const [x,y]=markers[i][n];stage.style.setProperty('--tx',x+'%');stage.style.setProperty('--ty',y+'%')
+ if(i===6)return locomotivePanel(n,box,foot)
  if(i===4)return excavatorPanel(n,box,foot)
  if(i===2)return semiPanel(n,box,foot)
  let value='',g='',rows='',actions=''
@@ -875,28 +872,6 @@ function paint3(message=''){
  value=m.on?'Работает':'Остановлен'
  g=path('M34 59H145V89H34M255 59H365M255 89H365',grey,4)+wheel(200,74,57)+ '<g>'+ (m.on?'<animateTransform attributeName="transform" type="rotate" from="0 200 74" to="360 200 74" dur="2s" repeatCount="indefinite"/>':'')+Array.from({length:6},(_,j)=>'<g transform="rotate('+60*j+' 200 74)">'+path('M200 74Q235 52 204 29',blue,7)+'</g>').join('')+'</g>'
  rows=row('Время работы за сутки','<b class=pumpclock>'+elapsed(m)+'</b>')+row('Питание',m.on?'Включено':'Выключено');action(m.on?'Остановить насос':'Включить насос','pump')
- }
- }else if(i===6){
- const rpm=m.high?980:740,rate=m.high?198:126,temp=m.warning?106:m.high?86:78
- if(n===0||n===2){
- value=n===0?rpm+' об/мин':rate+' л/ч'
- g=n===0?bar3(48,rpm/1200,'Обороты',rpm+' об/мин')+bar3(103,temp/120,'Охлаждение',temp+' °C'):chart([92,108,124,126,126,rate,rate],235)
- rows=row('Режим',m.high?'Повышенная тяга':'Обычный')+row(n===0?'Расход топлива':'Остаток в баках',n===0?rate+' л/ч':fmt(m.tanks[0]+m.tanks[1])+' л')
- action(m.high?'Снизить тягу':'Увеличить тягу','mode')
- }else if(n===1){
- const v=m.tanks[m.tank];value=fmt(v)+' л'
- g=m.tanks.map((v,j)=>bar3(46+58*j,v/3500,'Бак '+(j+1),fmt(v)+' л')).join('')
- rows=row('Выбран бак № '+(m.tank+1),Math.round(v/35)+' %')+row('Всего',fmt(m.tanks[0]+m.tanks[1])+' л')
- action('Показать слив','loss',v<150);action('Заправить','refuel',v>3350);action('Бак '+(2-m.tank),'tank')
- }else if(n===3){
- value=m.warning?'Перегрев':'Нет предупреждений'
- g=path('M76 12H324V120H76ZM200 120V139M153 139H247',grey,3)+path(m.warning?'M165 92L200 29L235 92ZM200 52V72M200 78V83':'M170 63L192 85L234 41',color,4)
- rows=row('Охлаждающая жидкость',temp+' °C')+row('Обороты двигателя',rpm+' об/мин')
- action(m.warning?'Восстановить режим':'Показать перегрев','warning')
- }else{
- value=m.cam?'Кабина':'Обзор пути'
- g=path('M24 43V12H62M338 12H376V43M24 107V138H62M338 138H376V107',grey)+(m.cam?[128,272].map(x=>wheel(x,54,19)+path('M'+(x-37)+' 116v-15q37 -40 74 0v15')).join(''):path('M105 140L189 20M295 140L211 20')+Array.from({length:7},(_,j)=>path('M'+(180-j*13)+' '+(29+j*17)+'H'+(220+j*13),grey,3)).join(''))
- rows=row('Видеозапись','Включена')+row('Камера',m.cam?'02 / 02':'01 / 02');action(m.cam?'Обзор пути':'В кабину','lens')
  }
  }else if(i===7&&n!==0){
  if(n===1){
@@ -973,7 +948,7 @@ function paint3(message=''){
  rows=row('Режим',modes[m.power])+row('Остаток топлива',m.f[0]+' л')
  action(modes[(m.power+1)%3],'power')
  }
- if(i===8||i===7&&n===0||i===5&&n>=2||i===6&&n!==1||i===3&&[1,2,3].includes(n)||i===4&&n>0||i===2&&n===1)message=''
+ if(i===8||i===7&&n===0||i===5&&n>=2||i===3&&[1,2,3].includes(n)||i===4&&n>0||i===2&&n===1)message=''
  drawPanel(box,'<div class="row head"><span>'+num(n+1)+' / '+num(titles.length)+'</span><button aria-label="Закрыть" class=round onclick="showMenu()">×</button></div><h2>'+titles[n]+'</h2><div class="value '+(alerts[n]?'danger':'')+'">'+value+'</div>'+(g.startsWith('<svg')?g:svg(g,'0 0 400 150'))+rows+'<div class=actions>'+actions+'</div><div role=status class="note '+(alerts[n]?'warn':'')+'">'+message+'</div>')
  foot.lastElementChild.textContent=titles[(n+1)%titles.length]+' →'
 }
@@ -1295,6 +1270,7 @@ function dumpPanel(n,box,foot){
 setInterval(()=>{const e=document.getElementById('dumpTime');if(e)e.textContent=clockFeed()},1000)
 </script>
 <script src="excavator.js"></script>
+<script src="locomotive.js"></script>
 <script>
 const initial=Number(new URLSearchParams(location.search).get("object"))
 choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
