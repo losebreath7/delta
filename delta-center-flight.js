@@ -310,15 +310,29 @@
   for(let x=650;x<2430;x+=16){
    c.fillStyle='#5680b3';c.fillRect(x,984,2,x%80===10?16:6);
   }
-  c.save();c.translate(0,15);c.fillStyle='#0a295d';c.fill(outline);c.strokeStyle='#3e79df';c.stroke(outline);c.restore();
-  const g=c.createLinearGradient(0,80,0,938);
-  g.addColorStop(0,'#0a1c38');g.addColorStop(.64,'#174594');g.addColorStop(1,'#0c2252');
-  c.fillStyle=g;c.shadowColor='#2878ff';c.shadowBlur=27;c.fill(outline);
-  c.strokeStyle='#78bdff';c.lineWidth=3;c.stroke(outline);c.shadowBlur=0;
-  c.save();c.clip(outline);c.fillStyle='#87bfff60';
-  const tile=document.createElement("canvas");tile.width=tile.height=12;
-  const pen=tile.getContext("2d");pen.fillStyle="#87bfff60";pen.fillRect(0,0,2,2);
-  c.fillStyle=c.createPattern(tile,"repeat");c.fillRect(700,84,1640,900);
+  // The relief, graticule and station haloes are baked once into the wall.
+  for(let i=20;i>0;i-=4){
+   c.save();c.translate(0,i);c.fillStyle='#06132d';c.fill(outline);
+   c.strokeStyle=i===20?'#478bf4':'#193d76';c.stroke(outline);c.restore();
+  }
+  const g=c.createLinearGradient(900,80,2090,938);
+  g.addColorStop(0,'#07162b');g.addColorStop(.58,'#12356a');g.addColorStop(1,'#081c3f');
+  c.fillStyle=g;c.shadowColor='#2878ff';c.shadowBlur=22;c.fill(outline);
+  c.strokeStyle='#8fdfff';c.lineWidth=3;c.stroke(outline);c.shadowBlur=0;
+  c.save();c.clip(outline);
+  const tile=document.createElement('canvas');tile.width=40;tile.height=24;
+  const pen=tile.getContext('2d');
+  pen.strokeStyle='#9cdfff2b';pen.lineWidth=.85;
+  pen.stroke(path([[0,0],[20,12],[0,24],[40,24],[20,12],[40,0],[0,0]]));
+  pen.fillStyle='#bbecff80';pen.fillRect(19,11,2,2);
+  c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(680,84,1700,920);
+  for(const [,x,y] of hubs){
+   for(let j=0;j<19;j++){
+    const dx=Math.cos(j*2.4)*9*Math.sqrt(j),dy=Math.sin(j*2.4)*5*Math.sqrt(j);
+    const height=5+26*Math.pow(Math.sin(j*7.7+x),4);
+    c.fillStyle='#80eaff80';c.fillRect(x+dx,y+dy,2,-height);
+   }
+  }
   for(const [,x,y] of hubs){
    const glow=c.createRadialGradient(x,y,1,x,y,98);
    glow.addColorStop(0,'#28dcff9a');glow.addColorStop(1,'#247cff00');
@@ -335,7 +349,7 @@
     signals[i].position.set(((h*h*x+2*h*u*m+u*u*X)/3072-.5)*12.96,2.67+(.5-(h*h*y+2*h*u*n+u*u*Y)/1024)*4.36,.23);
    };
    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(m,n,X,Y);
-   c.strokeStyle='#54ccff';c.lineWidth=2.6;c.shadowBlur=9;c.shadowColor='#2680ff';c.stroke();
+   c.strokeStyle=i%3?'#57ceff':'#a7faff';c.lineWidth=i%3?2:3;c.shadowBlur=9;c.shadowColor='#2680ff';c.stroke();
   }
   for(const [i,[name,x,y]] of hubs.entries()){
    c.shadowBlur=14;c.shadowColor='#80edff';c.fillStyle='white';
@@ -346,6 +360,18 @@
    const dx=left?-10:12;
    c.strokeText(name,x+dx,y+dy);c.fillText(name,x+dx,y+dy);
   }
+  c.textAlign='left';c.font='20px monospace';
+  for(const x of [608,2456]){
+   for(let i=0;i<81;i++){
+    c.fillStyle=i%10?'#365073':'#79e5ff';
+    c.fillRect(x,96+i*10,i%10?6:20,2);
+   }
+  }
+  for(const [x,y,a,b] of [[670,98,1,1],[2402,98,-1,1],[670,956,1,-1],[2402,956,-1,-1]]){
+   c.fillStyle='#7dcfff';c.fillRect(x,y,a*53,3);c.fillRect(x,y,3,b*39);
+  }
+  c.fillStyle='#9ec7e5';c.fillText('KZ   /   GNSS',698,144);
+  c.fillText('43°14′ N    76°53′ E    /    АЛМАТЫ',1810,936);
   brand(c,51,32,260);c.font='bold 30px Arial';c.textAlign='center';
   c.fillText(C.aspect<.8?'МОНИТОРИНГ ОБЪЕКТОВ':'КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1536,64,C.aspect<.8?480:1120);
   c.font='26px monospace';c.fillStyle='#92cbff';c.fillText('UTC +5',2900,63);
@@ -361,36 +387,42 @@
     for(let j=0;j<3;j++){
      const n=index*3+j,blue=n%2?'#51e3f7':'#679dff';
      ctx.save();ctx.translate(14,j*277+2);
-     ctx.fillStyle='#2e527a';ctx.fillRect(0,0,484,2);
-     ctx.fillStyle=blue;ctx.fillRect(0,0,48,5);
-     ctx.fillStyle='#d5eaff';ctx.font='bold 31px Arial';
-     ctx.fillText(['Объекты в сети','Транспорт','Оборудование','Датчики','События за час','Доступность'][n],0,46);
-     ctx.fillStyle='white';ctx.font='bold 66px Arial';ctx.fillText(['1 284','846','438','2 434','42','99,8 %'][n],0,128);
+     const p=time*.00045+n;
+     const label=(s,x,y,size,color='#b5d4eb')=>{
+      ctx.fillStyle=color;ctx.font='bold '+size+'px Arial';ctx.fillText(s,x,y);
+     };
+     ctx.fillStyle='#305172';ctx.fillRect(0,0,484,2);
+     ctx.fillStyle=blue;ctx.fillRect(0,0,66,5);
+     label(['Объекты в сети','Транспорт','Оборудование','Датчики','События за час','Доступность'][n],0,43,30,'#edfaff');
+     label('0'+(n+1),445,41,23,blue);
+     label(['1 284','846','438','2 434','42','99,8 %'][n],0,115,62,'white');
      if(n===1||n===2||n===5){
       const frac=n===1?846/1284:n===2?438/1284:.998;
-      dial(ctx,366,132,100,frac,blue);
-      ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.fillStyle=whiteInk;
-      ctx.fillText(n===5?'24 ч':(frac*100).toFixed(1).replace('.',',')+'%',366,141);
-      ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='25px Arial';
-      ctx.fillText(n===5?'За сутки':'Доля объектов',0,176);
-      for(let j=0;j<25;j++){
-       ctx.fillStyle=j<Math.round(25*frac)?blue:'#183251';ctx.fillRect(j*9,205,6,24);
+      dial(ctx,378,154,96,frac,blue);
+      ctx.textAlign='center';label(n===5?'24 ч':(frac*100).toFixed(1).replace('.',',')+'%',378,163,27,'white');
+      ctx.textAlign='left';label(n===5?'За сутки':'Доля объектов',2,154,23);
+      for(let i=0;i<32;i++){
+       ctx.fillStyle=i<Math.round(32*frac)?blue:'#183251';ctx.fillRect(i*8,179,5,26);
+       ctx.fillStyle='#5785ae';ctx.fillRect(i*8,212,2,i%4?4:9);
       }
-      ctx.restore();continue;
-     }
-     ctx.fillStyle='#132945';
-     for(let i=0;i<4;i++)ctx.fillRect(0,151+31*i,484,2);
-     const phase=Math.floor(time/live[index].period);
-     ctx.strokeStyle=blue;ctx.lineWidth=4;ctx.beginPath();
-     for(let i=0;i<=60;i++){
-      const u=i+phase+n*13,h=43+18*Math.sin(.28*u)+11*Math.cos(.58*u)+8*Math.sin(u*5.7);
-      ctx.lineTo(i*8,244-h);
-      if(n%2&&i%2===0){ctx.fillStyle=blue;ctx.fillRect(i*8,244,7,-h)}
-     }
-     if(!(n%2)){
-      ctx.stroke();ctx.lineTo(480,244);ctx.lineTo(0,244);
-      const fade=ctx.createLinearGradient(0,158,0,244);fade.addColorStop(0,'#326cffc0');fade.addColorStop(1,'#326cff05');
-      ctx.fillStyle=fade;ctx.fill();
+      label('0',0,247,18);label('100 %',203,247,18);
+     }else{
+      label('−60 мин',280,104,20);label('Сейчас',407,104,20,blue);
+      for(let i=0;i<=4;i++){ctx.fillStyle='#183558';ctx.fillRect(0,134+27*i,484,1)}
+      for(let j=0;j<2;j++){
+       ctx.beginPath();
+       for(let i=0;i<=80;i++){
+        const u=i*.19+p+j*2.6,h=41+18*Math.sin(u)+12*Math.cos(u*2.67)+9*Math.sin(u*9)+15*j;
+        ctx.lineTo(i*6,244-h);
+        if(n===3&&i%2===0){ctx.fillStyle=j?'#59e2ff99':'#3764de';ctx.fillRect(i*6+j*4,244,4,-h)}
+       }
+       if(n!==3){
+        ctx.strokeStyle=j?'#73efff':'#547dff';ctx.lineWidth=3;ctx.stroke();
+        ctx.lineTo(480,244);ctx.lineTo(0,244);
+        const fill=ctx.createLinearGradient(0,139,0,244);fill.addColorStop(0,'#319aff65');fill.addColorStop(1,'#326cff00');
+        ctx.fillStyle=fill;ctx.fill();
+       }
+      }
      }
      ctx.restore();
     }
@@ -499,9 +531,12 @@
    }
   };
   rect(0,0,768,429,'#020b19');
+  for(let x=12;x<768;x+=24)for(let y=10;y<429;y+=24)rect(x,y,2,2,'#163049');
   function head(label,id,color=cyanInk){
+   for(let i=0;i<4;i++)rect(693+i*13,48-6*i,7,6+i*6,color);
+   for(let i=0;i<61;i++)rect(24+12*i,418,2,i%5?3:8,'#5085aa');
    rect(24,69,720,2,'#294462');rect(24,68,74,4,color);
-   text(label,24,49,36,whiteInk,520);text(id,558,47,26,color);
+   text(label,24,49,36,whiteInk,520);text(id,533,47,26,color,138);
   }
   function grid(x,y,w,h){
    for(let j=0;j<=4;j++)rect(x,y+j*h/4,w,2,'#163050');
@@ -509,18 +544,27 @@
   }
   return {c,rect,text,curve,head,grid,done(){c.restore();t.needsUpdate=true}};
  }
+ function fuelPlot({c,rect,text,curve,grid},drop){
+  grid(248,156,382,122);
+  const ink=drop?redInk:cyanInk;
+  if(drop)rect(439,156,97,122,'#ff657322');
+  curve([[248,170],[310,171],[398,169],[439,171],...(drop?[[462,183],[506,254],[541,267],[630,267]]:[[512,169],[630,170]])],ink,5,278);
+  for(const [x,y] of [[439,171],[630,drop?267:170]]){
+   c.beginPath();c.arc(x,y,7,0,7);c.fillStyle='white';c.fill();
+  }
+  text('218 л',651,180,25,muted);if(drop)text('200 л',651,275,25,ink);
+  text('−6 мин',248,308,21,muted);text('−3 мин',407,308,21,muted);text('Сейчас',558,308,21,ink);
+ }
  function incidentScreen(t,phase){
   const {c,rect,text,curve,head,grid,done}=display(t);
   const ok=phase===3,ink=ok?cyanInk:redInk;
   head('Караганда','№ 047',ink);
-  text('Возможный слив топлива',24,129,48);
-  text('−18 л',24,221,68,redInk,214);text('за 3 минуты',27,265,30,muted,205);
-  grid(248,168,388,122);
-  curve([[248,177],[310,178],[398,176],[439,179],[462,191],[506,265],[541,278],[635,277]],redInk,6,290);
-  text('218 л',651,187,27,muted);text('200 л',651,284,27,redInk);
-  rect(24,331,720,78,ok?'#0c394a':phase===1?'#48192b':'#285fed');
-  rect(24,331,6,78,ink);
-  text(ok?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',51,383,39);
+  text('Возможный слив топлива',24,126,44);
+  text('−18 л',24,219,66,redInk,197);text('за 3 минуты',27,263,29,muted,195);
+  fuelPlot({c,rect,text,curve,grid},true);
+  rect(24,335,720,66,ok?'#0c394a':phase===1?'#48192b':'#285fed');
+  rect(24,335,6,66,ink);
+  text(ok?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',51,380,36);
   if(phase===2){
    c.translate(686,365);c.beginPath();c.moveTo(0,0);c.lineTo(9,33);c.lineTo(16,21);c.lineTo(31,18);c.closePath();
    c.fillStyle='white';c.fill();
@@ -563,27 +607,38 @@
      c.drawImage(screens[0].map.image,728,88,1620,902,8,90,558,311);
      text('В сети',569,157,30,muted);text('1 284',566,227,54);
      text('Транспорт',570,311,29,muted);text('846',567,372,50,cyanInk);
+     rect(548,105,2,285,'#294462');
+     for(let j=0;j<19;j++)rect(571+j*9,250,6,11,j<13?cyanInk:royal);
     }else if(kind===1){
      dial(c,181,249,143,846/1284,cyanInk);
-     text('846',119,270,63);
+     text('846',119,260,63);
+     text('из 1 284',128,300,26,muted);
+     for(let i=0;i<35;i++)rect(377+i*10,232,3,i%5?6:14,muted);
+     for(let i=0;i<21;i++)rect(518+i*10,365,6,-14-24*(1+Math.sin(i*.47)),royal);
      text('Транспорт',377,142,36);text('65,9 %',377,193,39,cyanInk);
      rect(377,212,350,10,royal);rect(377,212,231,10,cyanInk);
      text('Оборудование',377,300,35);text('438',377,367,55,royal);
     }else if(kind===2){
      const data=Array.from({length:56},(_,i)=>Math.round(51+17*Math.sin(k+i*.2)+7*Math.cos(i*.51+k)));
      text(data.at(-1)+' км/ч',24,155,60);text('за 30 минут',502,148,31,muted);
-     grid(24,186,715,196);curve(data.map((v,i)=>[24+i*13,382-v*2.52]),cyanInk,5,382);
+     grid(24,186,715,196);
+     curve(data.map((v,i)=>[24+i*13,382-data.slice(Math.max(0,i-8),i+1).reduce((a,b)=>a+b)/Math.min(i+1,9)*2.52]),royal,4);
+     text('Средняя',330,147,24,royal);rect(303,136,18,4,royal);
+     curve(data.map((v,i)=>[24+i*13,382-v*2.52]),cyanInk,5,382);
     }else if(kind===3){
      text('2 434',24,164,72);text('На связи',245,159,36,cyanInk);
      grid(24,207,714,178);
+     for(let i=0;i<12;i++)for(let j=0;j<4;j++)rect(523+i*18,105+j*18,12,12,(i*3+j)%7?royal:cyanInk);
      for(let i=0;i<42;i++)rect(24+i*17,385,11,-94-42*Math.sin(i*.27+k)-20*Math.cos(i*2.7),i>34?cyanInk:royal);
     }else{
-     text(alarmFuel?'200 л':'218 л',25,172,78,alarmFuel?redInk:cyanInk);
-     text('Караганда',385,156,37);
-     const level=alarmFuel?200:218;
-     for(let j=0;j<36;j++)rect(26+j*20,225,15,84,j<Math.round(36*level/218)?cyanInk:'#203448');
-     text(alarmFuel?'Было 218 л':'Уровень топлива',24,382,32,muted);
-     text(alarmFuel?'−18 л за 3 минуты':'Без изменений',412,382,32,alarmFuel?redInk:cyanInk);
+     const level=alarmFuel?200:218,color=alarmFuel?redInk:cyanInk;
+     text('Караганда',24,125,39);
+     dial(c,116,237,100,level/218,color);
+     text(level+' л',62,250,39,whiteInk,115);
+     fuelPlot({c,rect,text,curve,grid},alarmFuel);
+     for(let j=0;j<48;j++)rect(26+j*15,348,11,14,j<Math.round(48*level/218)?cyanInk:'#203448');
+     text(alarmFuel?'Было 218 л':'Уровень топлива',24,398,27,muted);
+     text(alarmFuel?'−18 л за 3 минуты':'Без изменений',435,398,27,color);
     }
     done();
    };
@@ -938,10 +993,10 @@
   const knots=[0,.14,approachEnd,.321,.383,.438,.478,.52,.545,.577,.61,.632,faceEnd];
   const points=[enter,[0,2.46,7.05,0,.008],map,[-.42,2.60,4.16,-.65,-.072],
    [-.24,2.19,4.88,-1.13,-.25],[1.41,1.88,4.87,-.57,-.36],
-   [2.345,1.592,4.16,narrow?-.062:.09,-.327],
-   [2.585,1.465,narrow?4.128:3.966,narrow?.093:.28,-.291],
-   [2.78,1.44,3.816,narrow?.71:.81,-.244],
-   [2.74,1.405,3.486,1.905,-.128],
+   [2.448,1.592,4.16,narrow?-.012:.142,-.327],
+   [2.585,1.465,narrow?4.128:3.966,narrow?.135:.35,-.291],
+   [2.78,1.44,3.816,narrow?.76:.92,-.244],
+   [2.74,1.405,3.486,1.84,-.128],
    [2.565,1.455,3.342,2.18,-.147],[2.425,1.449,3.366,2.294,-.17],face];
   for(let i=1;i<points.length;i++){
    points[i]=points[i].slice();
@@ -952,14 +1007,36 @@
    if(i===0)return 0;
    if(i===points.length-1)return (dolly(.0001)[j]-v)*.87/(.0001*(eyeEnd-faceEnd));
    const a=(v-points[i-1][j])/(knots[i]-knots[i-1]),b=(points[i+1][j]-v)/(knots[i+1]-knots[i]);
-   // Round the map corner before the dolly reaches its closest point.
-   if(i===2&&j===3)return -.95;
-   return a*b>0?2*a*b/(a+b):0;
+   // Carry momentum across each change of direction, including the wall turn.
+   const tangent=(a*(knots[i+1]-knots[i])+b*(knots[i]-knots[i-1]))/(knots[i+1]-knots[i-1]);
+   const monotone=a*b>0?2*a*b/(a+b):0;
+   return i===2&&j===3?-2.2:.78*tangent+.22*monotone;
   }));
-  return x=>{
+  function sample(x){
    let i=0;while(i<knots.length-2&&x>knots[i+1])i++;
    const h=knots[i+1]-knots[i],t=segment(x,knots[i],knots[i+1]),t2=t*t,t3=t2*t;
    return points[i].map((v,j)=>(2*t3-3*t2+1)*v+(t3-2*t2+t)*h*slopes[i][j]+(-2*t3+3*t2)*points[i+1][j]+(t3-t2)*h*slopes[i+1][j]);
+  }
+  // Bake a symmetric spatial filter once per aspect ratio. Its radius falls
+  // to zero at both ends, preserving the exact eye position and tangent.
+  const steps=650;
+  const samples=Array.from({length:steps+1},(_,i)=>sample(faceEnd*i/steps));
+  const keys=samples.map((pose,i)=>{
+   const u=i/steps;
+   const radius=Math.min(i,steps-i,(42-12*smooth(segment(u,.61,.8)))*smooth((1-u)/.095));
+   if(radius<2)return pose;
+   const result=[0,0,0,0,0];
+   let total=0;
+   for(let j=-Math.floor(radius);j<=radius;j++){
+    const weight=1+Math.cos(Math.PI*j/radius);
+    total+=weight;
+    for(let k=0;k<5;k++)result[k]+=weight*samples[i+j][k];
+   }
+   return result.map(v=>v/total);
+  });
+  return x=>{
+   const f=segment(x,0,faceEnd)*steps,i=Math.min(steps-1,Math.floor(f));
+   return keys[i].map((v,j)=>T.MathUtils.lerp(v,keys[i+1][j],f-i));
   };
  }
  let evaluatePose=track(C.aspect),poseAspect=C.aspect,velocity=0;
@@ -1363,14 +1440,20 @@
   if(!scrollWasActive){renderedScroll=scrollProgress;velocity=0;}
   else {
    // The page already eases wheel gestures. Keep the entrance responsive.
-   const time=Math.min(170,elapsed)*.001;
-   const section=scrollProgress/routeSplit();
-   const omega=17+10*(1-smooth((section-.78)/.07))+8*(1-smooth(section/.14));
+   const sectionNow=renderedScroll/routeSplit();
+   const roomWeight=1-smooth(segment(sectionNow,.69,.84));
+   // A delayed frame should not skip the arc around the operator.
+   const time=Math.min(170-120*roomWeight,elapsed)*.001;
+
+   const omega=17+roomWeight*(8*(1-smooth(sectionNow/.18))-3);
    const error=renderedScroll-scrollProgress;
-   // Cancel residual forward momentum on a change of scroll direction.
-   if(error*velocity>0)velocity=0;
-   const slope=velocity+omega*error,e=Math.exp(-omega*time);
-   renderedScroll=clamp01(scrollProgress+(error+slope*time)*e);
+   // Keep the critically damped velocity continuous on reversal.
+   if(!roomWeight&&error*velocity>0)velocity=0;
+   const maxRate=routeSplit()*(.52-.31*smooth(segment(sectionNow,.19,.42))+.31*smooth(segment(sectionNow,.59,.69)));
+   const limit=2*maxRate/omega;
+   const driveError=error+roomWeight*.68*(T.MathUtils.clamp(error,-limit,limit)-error);
+   const slope=velocity+omega*driveError,e=Math.exp(-omega*time);
+   renderedScroll=clamp01(renderedScroll-driveError+(driveError+slope*time)*e);
    velocity=(velocity-omega*slope*time)*e;
    if(Math.abs(scrollProgress-renderedScroll)<.000002&&Math.abs(velocity)<.005){renderedScroll=scrollProgress;velocity=0;}
   }
