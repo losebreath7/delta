@@ -28,7 +28,7 @@ export function junction(layer,frame,phone){
  const exit=c.createPattern(strip,'repeat-x');
  let art,last,pose,skin;
  function reset(){canvas.hidden=true;last=null;pose=null}
- function paint(p,ppm,d,view){
+ function paint(p,ppm,d,view,camera){
   if(d<=185){reset();return null}
   const doc=phone?document:frame.contentDocument,w=layer.clientWidth,h=layer.clientHeight;
   const dp=Math.min(devicePixelRatio,1.6);
@@ -56,10 +56,16 @@ export function junction(layer,frame,phone){
    last=key;pose=null;return null;
   }
   const k=phone?1:w/frame.contentWindow.innerWidth,top=phone?0:parseFloat(frame.style.top)||0;
-  const width=Math.min(.79*w,1.08*h);
-  const flat=phone?{width,height:0,x:w*.46-width/2,y:h*.5}:doc.querySelector('.home-service-truck-sq').getBoundingClientRect();
+  const sprite=phone?layer.querySelector('.delta-phone-truck'):doc.querySelector('.home-service-truck-sq');
+  const flat=early?{x:0,y:0,width:0,height:0}:sprite.getBoundingClientRect();
+  if(phone&&!early){
+   const bounds=layer.getBoundingClientRect();
+   flat.x-=bounds.left;flat.y-=bounds.top;
+  }
   const host=phone?layer:doc.querySelector('.home-service-road-big-img');
-  const lane=phone?{height:width*.44}:host.getBoundingClientRect();
+  const lane=phone?{height:parseFloat(layer.style.getPropertyValue('--phone-road')),
+    mid:parseFloat(layer.style.getPropertyValue('--phone-line'))}:host.getBoundingClientRect();
+  const fade=ramp(camera,.505,.61);
   if(p>=.435){
    if(!skin){
     skin=doc.createElement('div');
@@ -68,7 +74,7 @@ export function junction(layer,frame,phone){
     if(!phone)host.style.setProperty('background-image','none','important');
     host.append(skin);
    }
-   const q=ramp(p,.505,.61);
+   const q=fade;
    skin.style.opacity=String(1-q);
    if(q<1){
     const scale=lane.height/244;
@@ -82,14 +88,16 @@ export function junction(layer,frame,phone){
    }
    last=key;pose=null;return null;
   }
-  if(!flat.width||!lane.height)return pose;
+  if(!early&&(!flat.width||!lane.height))return pose;
   const tilt=ramp(p,.153,.331),angle=tilt*Math.PI/2;
   const straighten=ramp(p,.285,.435),follow=ramp(p,.12,.435);
-  const road=mix(14*unit,lane.height*k,straighten);
+  const road=early?14*unit:mix(14*unit,lane.height*k,straighten);
   const scale=road/244;
   // Do not pan right before the road has turned away from the screen edge.
   const targetX=mix(w*.5-3.3*ppm,(flat.x+flat.width/2)*k,ramp(p,.23,.435));
   const y=mix(h*.5+5*ppm,top+(flat.y+flat.height/2)*k,follow);
+  const mid=phone?lane.mid:top+(lane.y+lane.height/2)*k;
+  const offset=early?0:(mid-top-(flat.y+flat.height/2)*k)*straighten;
   const length=mix(17.2*ppm/.952,flat.width*k,straighten);
   // Follow a 427-unit centreline radius in the 784 x 663 source drawing.
   // Exit the left lane towards the middle of the original wide carriageway.
@@ -100,7 +108,7 @@ export function junction(layer,frame,phone){
   const ax=678-r*Math.cos(angle)+1520*ramp(p,.275,.397);
   const ay=114+r*Math.sin(angle)-ahead/scale;
   const x=Math.min(targetX,scale*(ax-251+w*.5*244/(14*ppm)));
-  const left=early?w*view.anchorX-251*scale:x-scale*ax,up=early?approach:y-scale*ay;
+  const left=early?w*view.anchorX-251*scale:x-scale*ax,up=early?approach:y+offset-scale*ay;
   c.translate(left,up);c.scale(scale,scale);
   // One continuous asphalt silhouette, including the long straight sections.
   const surface=new Path2D();
@@ -109,6 +117,10 @@ export function junction(layer,frame,phone){
   if(far>3200)surface.rect(3200,419.24,far-3200,243.76);
   if(near<-1800)surface.rect(near,180,-1800-near,244);
   c.save();c.clip(surface);
+  if(fade){
+   c.fillStyle=phone?'#101114':'#0c0c0c';
+   c.fillRect(near,-up/scale-2,w/scale+10,h/scale+6);
+  }
   c.fillStyle=grain;
   c.fillRect(near,-up/scale-2,w/scale+10,h/scale+6);
    // Arc length keeps the dash spacing continuous through the turn.
@@ -127,11 +139,23 @@ export function junction(layer,frame,phone){
    for(const y of [194,410]){
     c.beginPath();c.moveTo(90,y);c.lineTo(-4000,y);c.stroke();
    }
-  c.translate(678,419);c.fillStyle=exit;c.fillRect(0,0,Math.max(0,far-678),244);
+  c.translate(678,419);
+  if(fade){
+   c.fillStyle=phone?'#101114':'#0c0c0c';c.fillRect(0,0,Math.max(0,far-678),244);
+   c.globalAlpha=1-fade;
+  }
+  c.fillStyle=exit;c.fillRect(0,0,Math.max(0,far-678),244);
   c.restore();
+  // Project the same decoded frame that will continue inside the native scene.
+  const inSequence=p>=.331&&sprite.width>0&&sprite.height>0;
+  if(inSequence){
+   c.setTransform(dp,0,0,dp,0,0);
+   const height=length*flat.height/flat.width;
+   c.drawImage(sprite,x-length/2,y-height/2,length,height);
+  }
   const hitch=Math.sin(tilt*Math.PI);
   last=key;
-  pose={left,up,scale,x,y,length,heading:Math.PI*.5-angle,cabYaw:-.175*hitch,trailerYaw:.12*hitch};
+  pose={inSequence:Number(inSequence),left,up,scale,x,y,length,heading:Math.PI*.5-angle,cabYaw:-.175*hitch,trailerYaw:.12*hitch};
   return pose;
  }
  paint.reset=reset;return paint;
