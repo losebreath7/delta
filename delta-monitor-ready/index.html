@@ -797,44 +797,10 @@ machines.push({litres:16240,in:4200,out:1860,warm:false,lid:false,on:false,start
 const stops=['Алматы-1','Жетыген','Конаев'],locations=['43,31° · 77,12°','43,32° · 77,13°','43,33° · 77,15°','43,32° · 77,16°']
 function elapsed(m){const s=m.total+(m.on?Math.floor((Date.now()-m.start)/1000):0);return Math.floor(s/3600)+' ч '+num(Math.floor(s/60)%60)+' мин '+num(s%60)+' с'}
 setInterval(()=>{const e=summary.querySelector('.pumpclock');if(e)e.textContent=elapsed(machines[5])},1000)
-function moreAction(k){
- const m=machines[current];let msg=''
- switch(k){
- case 'plus':case 'minus':{let add=k==='plus';m.litres+=add?500:-500;m[add?'in':'out']+=500;msg=add?'Принято 500 л':'Выдано 500 л';break}
- case 'warm':m.warm=!m.warm;msg=m.warm?'Топливо нагрето до +28,6 °C':'Топливо охлаждено до +18,6 °C';break
- case 'lid':m.lid=!m.lid;m.stamp=time();msg=m.lid?'Люк открыт':'Люк закрыт';break
- case 'pump':if(m.on)m.total+=Math.floor((Date.now()-m.start)/1000);m.start=Date.now();m.on=!m.on;msg=m.on?'Насос включён':'Насос остановлен';break
-
- case 'station':m.station=(m.station+1)%3;msg='Прибытие · '+stops[m.station];break
- case 'axle':m.hot=!m.hot;msg=m.hot?'Обнаружен перегрев буксы № 6':'Температура букс в норме';break
- case 'brake':m.brake=!m.brake;msg=m.brake?'Падение давления в магистрали':'Давление восстановлено';break
- case 'load':case 'unload':m.weight=Math.round((m.weight+(k==='load'?15:-15))*10)/10;msg=m.weight>68?'Перегруз вагона':k==='load'?'Загружено 15 т':'Выгружено 15 т';break
- case 'locate':m.point=(m.point+1)%4;m.stamp=time();msg='Координаты обновлены · '+locations[m.point];break
- }
- events.unshift(time()+' · '+fleet[current]+' · '+msg);paint3(msg)
-}
-
-function change3(k){if(current>=5)return moreAction(k);
- const m=machines[current];let message=''
- switch(k){
- case 'tank':m.tank=1-m.tank;m.delta=m.changes?.[m.tank]||0;paint3();return
- case 'drain':case 'fill':m.delta=(k==='fill'?1:-1)*(current===3?10:40);m.f[m.tank]+=m.delta;(m.changes??=[0,0])[m.tank]=m.delta;message=(current===2?'Бак '+(m.tank+1)+' · ':'')+(m.delta<0?'Слив ':'Заправка ')+Math.abs(m.delta)+' л';break
- case 'cam':m.cam=(m.cam+1)%(current===2?2:4);message='Камера · '+(current===2?['Дорога','Кабина']:views)[m.cam];break
- case 'weight':m.weight=!m.weight;message=m.weight?'Перегруз оси прицепа на 1,2 т':'Нагрузка в норме';break
- case 'door':m.door=!m.door;m.when=time();message=m.door?'Двери открыты':'Двери закрыты';break
- case 'away':m.away=!m.away;message=m.away?'Груз покинул геозону':'Груз вернулся в геозону';break
- case 'hot':m.hot=!m.hot;message=m.hot?'Температура выше нормы':'Температура восстановлена';break
- case 'wet':m.wet=!m.wet;message=m.wet?'Влажность выше нормы':'Влажность восстановлена';break
- case 'light':m.light=!m.light;message=m.light?'Освещение включено':'Освещение выключено';break
- case 'angle':m.angle=(m.angle+1)%3;if(!m.angle)m.cycles++;message=['Цикл завершён','Ковш поднят','Разгрузка'][m.angle];break
- case 'power':m.power=(m.power+1)%3;message=modes[m.power];break
- }
- events.unshift(time()+' · '+fleet[current]+' · '+message);paint3(message)
-}
 function paint3(message=''){
  const i=current,n=rigIndex,m=machines[i],titles=rigs[i],box=summary.firstElementChild,foot=summary.lastElementChild
  box.classList.toggle('semi',i===2)
- const alerts=i===5?[false,false,false,m.lid,false]:i===6?[m.warning,m.loss,false,m.warning||m.loss,false]:i===7?[false,m.hot,m.brake,m.weight>68]:i===8?[false]:i===2?[tractor.loss.some(Boolean),tractor.incident,tractor.loads.some((x,k)=>x>tractor.limits[k]),tractor.doors.some(Boolean),tractor.away]:i===3?[m.delta<0,m.hot,m.wet,false,m.door,m.away]:[m.delta<0,false,false,false]
+ const alerts=i===6?[m.warning,m.loss,false,m.warning||m.loss,false]:i===2?[tractor.loss.some(Boolean),tractor.incident,tractor.loads.some((x,k)=>x>tractor.limits[k]),tractor.doors.some(Boolean),tractor.away]:i===4?[m.delta<0,false,false,false]:monitors.alerts(i)
  buttons3.forEach((b,j)=>{b.className='pin'+(j===n?' on':'')+(alerts[j]?' alert':'');b.setAttribute('aria-pressed',j===n)})
  stage.classList.toggle('show',n>=0);foot.hidden=n<0||titles.length===1
  if(n<0){box.innerHTML='<h2>'+fleet[i]+'</h2><p>Выберите точку на изображении или параметр в списке.</p><div class=trucklist>'+titles.map((x,j)=>btn('<small>'+num(j+1)+'</small>'+x,'go3('+j+')')).join('')+'</div>';return}
@@ -842,115 +808,7 @@ function paint3(message=''){
  if(i===6)return locomotivePanel(n,box,foot)
  if(i===4)return excavatorPanel(n,box,foot)
  if(i===2)return semiPanel(n,box,foot)
- let value='',g='',rows='',actions=''
- const blue='#74afff',grey='#425571',color=alerts[n]?'#ff8089':blue
- const path=(d,c=blue,w=2)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" fill="none"/>`
- const label=(x,y,v,c='#bfcee6')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="Exo" font-size="15">${v}</text>`
- const action=(name,key,disabled=false)=>{actions+=btn(name,"change3('"+key+"')",actions?'':'primary').replace('<button',disabled?'<button disabled':'<button')}
- const chart=(numbers,max)=>trend(numbers,max,color)
- if(i>=5){
- const fmt=v=>v.toLocaleString('ru-RU')
- const bar3=(y,p,title,v)=>label(54,y+6,title)+path('M108 '+y+'H284',grey,10)+path('M108 '+y+'h'+176*Math.min(1,p),color,10)+label(343,y+6,v)
- const wheel=(x,y,r,c=blue)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#101825" stroke="${c}" stroke-width="2"/>`
- if(i===5){
- if(n<=1){
- value=n===0?fmt(m.litres)+' л':'<div class=label>Баланс за сутки</div>'+fmt(m.in-m.out)+' л'
- g=n===0?'<defs><clipPath id="cistern"><rect x="61" y="12" rx="45" width="278" height="115"/></clipPath></defs><rect x="61" y="12" rx="45" width="278" height="115" stroke="#698ab7" fill="#121c2f"/><rect x="61" y="'+(127-115*m.litres/20000)+'" width="278" height="115" clip-path="url(#cistern)" fill="#255cb4"/>'+label(200,76,fmt(m.litres/200)+' %','white')+path('M119 128V139H149V128M251 128V139H281V128',grey):bar3(48,m.in/Math.max(m.in,m.out),'Приём',fmt(m.in)+' л')+bar3(103,m.out/Math.max(m.in,m.out),'Выдача',fmt(m.out)+' л')
- rows=n===0?row('Объём ёмкости','20 000 л')+row('Свободно',fmt(20000-m.litres)+' л'):row('Остаток на начало суток',fmt(m.litres-m.in+m.out)+' л')+row('Остаток',fmt(m.litres)+' л')
- action('Принять 500 л','plus',m.litres>19500);action('Выдать 500 л','minus',m.litres<500)
- }else if(n===2){
- const baseline=18.6,now=m.warm?28.6:baseline,degree=x=>'+'+fmt(x)+' °C'
- value='<div class="label">Текущая температура</div>'+degree(now)
- g=chart([baseline,baseline,baseline,baseline,...(m.warm?[23,27,now]:[baseline,baseline,now])],35)
- message=''
- rows=row('Начальная температура',degree(baseline))+row('Плотность топлива',m.warm?'826 кг/м³':'833 кг/м³')
- action(m.warm?'Охладить топливо':'Повысить температуру','warm')
- }else if(n===3){
- value=m.lid?'Открыт':'Закрыт';g=path('M42 130Q60 90 146 86V66H254V86Q340 90 358 130M146 86H254',grey,3)+path(m.lid?'M138 62L247 6':'M138 62H262',color,7)+wheel(138,62,6)
- rows=row('Последнее изменение',m.stamp)+row('Датчик люка',m.lid?'Разомкнут':'Замкнут');action(m.lid?'Закрыть люк':'Открыть люк','lid')
- }else{
- value=m.on?'Работает':'Остановлен'
- g=path('M34 59H145V89H34M255 59H365M255 89H365',grey,4)+wheel(200,74,57)+ '<g>'+ (m.on?'<animateTransform attributeName="transform" type="rotate" from="0 200 74" to="360 200 74" dur="2s" repeatCount="indefinite"/>':'')+Array.from({length:6},(_,j)=>'<g transform="rotate('+60*j+' 200 74)">'+path('M200 74Q235 52 204 29',blue,7)+'</g>').join('')+'</g>'
- rows=row('Время работы за сутки','<b class=pumpclock>'+elapsed(m)+'</b>')+row('Питание',m.on?'Включено':'Выключено');action(m.on?'Остановить насос':'Включить насос','pump')
- }
- }else if(i===7&&n!==0){
- if(n===1){
- value='<div class=label>Максимальная температура</div>'+(m.hot?'96 °C':'42 °C')
- g=path('M52 56H348V94H52Z',grey)+[90,155,245,310].map((x,j)=>path('M'+x+' 33V117',grey)+[0,1].map(k=>{const b=j*2+k;return wheel(x,34+k*82,15,b===5?color:blue)+label(x,39+k*82,(b===5&&m.hot?96:[38,39,37,41,38,42,39,40][b])+'°')}).join('')).join('')
- rows=row('Контроль букс','8 датчиков')+row('Букса № 6',m.hot?'Перегрев':'В норме');action(m.hot?'Охладить буксу':'Показать перегрев','axle')
- }else if(n===2){
- value=m.brake?'Падение давления':'Исправна';g=chart([5,5,5,5,...(m.brake?[4.2,3.8,3.1]:[5,5,5])],6)
- rows=row('Тормозная магистраль',m.brake?'3,1 бар':'5 бар')+row('Состояние',m.brake?'Требуется проверка':'В норме');action(m.brake?'Восстановить давление':'Показать неисправность','brake')
- }else{
- value=fmt(m.weight)+' т';g=bar3(50,m.weight/85,'Загрузка',Math.round(m.weight/68*100)+' %')+bar3(98,68/85,'Предел','68 т')
- rows=row('Статус',m.weight>68?'Перегруз':'В пределах нормы')+row(m.weight>68?'Перегруз':'Можно загрузить',fmt(Math.round(Math.abs(68-m.weight)*10)/10)+' т')
- action('Загрузить 15 т','load',m.weight>68);action('Выгрузить 15 т','unload',m.weight<15)
- }
- }else{
- const horse=i===8,j=horse?m.point:m.station,pts=horse?[[55,110],[147,55],[246,82],[341,29]]:[[65,107],[196,61],[332,45]]
- value=horse?locations[j]:stops[j]
- g=map().replace('M48 113L130 89 119 53 214 26 232 92 353 57','M'+pts.map(p=>p.join(' ')).join('L')).replace('translate(48 113)','translate('+pts[j].join(' ')+')').replace(/<rect x="28".*?\/>/,'')
- rows=horse?row('Связь','Спутниковая')+row('Координаты получены',m.stamp):row('Остановка',(j+1)+' из 3')+row('Координаты',['43,34° · 76,95°','43,68° · 77,12°','43,86° · 77,06°'][j])
- action(horse?'Обновить координаты':j===2?'К началу маршрута':'Следующая станция',horse?'locate':'station')
- }
- }else if(n===0){
-
- const cap=[0,0,400,90,320][i],v=m.f[m.tank]
- value=v+' л'
- if(i===2){
- g=m.f.map((a,j)=>`<rect x="${18+j*193}" y="20" width="170" height="88" rx="14" stroke="${j===m.tank?color:grey}" fill="#101825" stroke-width="2"/><rect x="${25+j*193}" y="${101-a*.18}" width="156" height="${a*.18}" fill="#3468bb" rx="6"/>`+label(103+j*193,138,'Бак '+(j+1)+' · '+a+' л')).join('')
- rows=row('Выбран бак № '+(m.tank+1),Math.round(v/cap*100)+' %')+row('Общий остаток',m.f[0]+m.f[1]+' л')
- }else{g=chart([Math.min(cap,v-m.delta+2),Math.min(cap,v-m.delta+1),v-m.delta,v-m.delta,v,v],cap+2);rows=row('Объём бака',cap+' л')+row('Заполнено',Math.round(v/cap*100)+' %')}
- const step=i===3?10:40
- action('Показать слив','drain',v<step);action('Заправить','fill',v+step>cap);if(i===2)action('Бак '+(2-m.tank),'tank')
- }else if(n===1&&i!==3){
- const title=(i===2?['Дорога','Кабина']:views)[m.cam];value=title
- g=path('M24 43V12H62M338 12H376V43M24 107V138H62M338 138H376V107',grey)
- if(i===4)g+='<circle cx="200" cy="75" r="66" fill="none" stroke="#30455b"/><path d="M200 75L154 29A65 65 0 0 1 246 29Z" fill="#235bc6" transform="rotate('+m.cam*90+' 200 75)"/>'+path('M175 49H225V101H175ZM185 40V111M215 40V111')+label(200,81,'360°')
- else g+=m.cam?'<circle cx="200" cy="47" r="21" stroke="#76afff" stroke-width="2" fill="none"/>'+path('M142 123V94Q150 68 200 76Q250 68 258 94V123M120 32L232 126'):path('M85 130L180 36H220L315 130M200 40V56M200 66V87M200 100V131')+path('M48 36H352',grey)
- rows=row('Камера',num(m.cam+1)+' / '+(i===2?'02':'04'))+row('Видеозапись','Включена')
- action(i===2?(m.cam?'К дороге':'В кабину'):'Следующая камера','cam')
- }else if(i===2&&n===2){
- const loads=m.weight?[6.4,8.2,6.2,6.2,10.2]:[6.4,8.2,6.2,6.2,6.2]
- value=m.weight?'Перегруз':'В норме'
- loads.forEach((v,j)=>{let x=22+75*j;g+=`<rect x="${x}" y="${119-v*9}" width="50" height="${v*9}" rx="4" fill="${v>9?color:blue}"/>`+label(x+25,112-v*9,String(v).replace('.',','))+label(x+25,142,'Ось '+(j+1))})
- rows=row('Масса автопоезда',m.weight?'37,2 т':'33,2 т')+row('Пятая ось',m.weight?'10,2 т':'6,2 т')
- action(m.weight?'Снять 4 т':'Добавить 4 т','weight')
- }else if((i===2&&n===3)||(i===3&&n===4)){
- value=m.door?'Открыты':'Закрыты'
- g=path('M110 128V12H290V128ZM99 133H301M131 134V146M269 134V146',grey,3)+[0,1].map(j=>{const x=j?289:111,dx=(j?-1:1)*(m.door?-62:88);return path('M'+x+' 16h'+dx+'v106h'+(-dx)+'Z M'+(x+dx*.75)+' 24v90',color,3)}).join('')
- rows=row('Последнее '+(m.door?'открытие':'закрытие'),m.when)+row('Датчик дверей',m.door?'Разомкнут':'Замкнут')
- action(m.door?'Закрыть двери':'Открыть двери','door')
- }else if(i<4&&n===titles.length-1){
- value=m.away?'За пределами зоны':'В геозоне'
- g=map().replace('translate(48 113)',m.away?'translate(353 57)':'translate(232 92)').replace('id="dot"','id="cargoDot"').replace('id="path"','id="cargoPath"')
- rows=row('Груз','Алматы')+row('Координаты',m.away?'43,2641° · 77,0421°':'43,2389° · 76,8897°')
- action(m.away?'Вернуться в зону':'Выехать из зоны','away')
- }else if(i===3&&n<=2){
- const temp=n===1,bad=temp?m.hot:m.wet
- value=temp?(bad?'+8,2 °C':'+3,4 °C'):(bad?'92 %':'74 %')
- g=chart(temp?[3,3.2,3.1,3.5,3.4,bad?6:3.3,bad?8.2:3.4]:[71,72,74,73,74,bad?84:72,bad?92:74],temp?10:100)
- rows=row('Заданный диапазон',temp?'+2…+6 °C':'65–80 %')+row('Грузовой отсек',bad?'Превышение':'В норме')
- action(bad?'Восстановить режим':temp?'Повысить температуру':'Повысить влажность',temp?'hot':'wet')
- }else if(i===3){
- value=m.light?'320 лк':'2 лк'
- g=path('M92 124V16H308V124ZM92 16L137 44H263L308 16M137 44V102H263V44M92 124L137 102M263 102L308 124',grey)+path('M173 31H227',m.light?'#fff':grey,6)+(m.light?'<path d="M173 34H227L291 118H109Z" fill="#87bcff44"/>':'')
- rows=row('Освещение',m.light?'Включено':'Выключено')+row('Двери',m.door?'Открыты':'Закрыты')
- action(m.light?'Выключить свет':'Включить свет','light')
- }else if(n===2){
- value=[38,75,125][m.angle]+'°'
- g=path('M45 134H355M286 119L232 24L181 63M302 119L235 7L166 49L181 63',grey,4)+'<g transform="rotate('+[0,37,87][m.angle]+' 171 60)">'+path('M171 60Q199 111 143 119H92L127 99L151 54ZM127 99L175 108',blue,4)+'</g>'
- rows=row('Ковш',['Набор грунта','Подъём','Разгрузка'][m.angle])+row('Циклов за смену',m.cycles)
- action(['Поднять ковш','Разгрузить','Вернуть ковш'][m.angle],'angle')
- }else{
- const rate=[4.2,17.8,24.6][m.power];value=String(rate).replace('.',',')+' л/ч'
- g=chart([12,18,16,19,18,rate,rate],28)
- rows=row('Режим',modes[m.power])+row('Остаток топлива',m.f[0]+' л')
- action(modes[(m.power+1)%3],'power')
- }
- if(i===8||i===7&&n===0||i===5&&n>=2||i===3&&[1,2,3].includes(n)||i===4&&n>0||i===2&&n===1)message=''
- drawPanel(box,'<div class="row head"><span>'+num(n+1)+' / '+num(titles.length)+'</span><button aria-label="Закрыть" class=round onclick="showMenu()">×</button></div><h2>'+titles[n]+'</h2><div class="value '+(alerts[n]?'danger':'')+'">'+value+'</div>'+(g.startsWith('<svg')?g:svg(g,'0 0 400 150'))+rows+'<div class=actions>'+actions+'</div><div role=status class="note '+(alerts[n]?'warn':'')+'">'+message+'</div>')
- foot.lastElementChild.textContent=titles[(n+1)%titles.length]+' →'
+ return monitors.render(i,n,box,foot)
 }
 </script>
 
@@ -1271,6 +1129,8 @@ setInterval(()=>{const e=document.getElementById('dumpTime');if(e)e.textContent=
 </script>
 <script src="excavator.js"></script>
 <script src="locomotive.js"></script>
+<link rel="stylesheet" href="monitors.css">
+<script src="monitors.js"></script>
 <script>
 const initial=Number(new URLSearchParams(location.search).get("object"))
 choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
