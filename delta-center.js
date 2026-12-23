@@ -108,6 +108,8 @@ if(section){
      ' C'+pt(127.8,156.51)+' '+pt(113.29,175.35)+' '+pt(92,180)+' H0 Z")';
    }
    fieldLift=truckPose?clamp(-dy/h):1;
+   // Feather only the right edge before it scrolls into the viewport.
+   stage.style.setProperty('--field-white',String(ramp(p,.085,.153)));
    stage.style.setProperty('--field-edge',edge);
    stage.style.setProperty('--field-motion','translate3d('+dx+'px,'+dy+'px,0) scale('+zoom+')');
    stage.style.setProperty('--delta-outgoing-y',(-fieldLift*h)+'px');
