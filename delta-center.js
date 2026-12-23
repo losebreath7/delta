@@ -2,7 +2,7 @@ import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
-import {junction} from './delta-junction.js?v=30';
+import {junction} from './delta-junction.js?v=31';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -111,7 +111,7 @@ if(section){
    }
    fieldLift=truckPose?clamp(-dy/h):1;
    // Feather only the right edge before it scrolls into the viewport.
-   stage.style.setProperty('--junction-cover',truckPose?'block':'none');
+   stage.style.setProperty('--junction-cover',truckPose&&p<.435?'block':'none');
    stage.style.setProperty('--field-white',String(ramp(p,.065,.153)));
    stage.style.setProperty('--field-edge',edge);
    stage.style.setProperty('--field-motion','translate3d('+dx+'px,'+dy+'px,0) scale('+zoom+')');

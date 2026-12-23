@@ -39,7 +39,7 @@ export function junction(layer,frame,phone){
   const pw=Math.round(w*dp),ph=Math.round(h*dp);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}
   c.setTransform(dp,0,0,dp,0,0);c.clearRect(0,0,w,h);
-  canvas.hidden=p>=.435;
+  canvas.hidden=phone?p>=.435:camera>=.61;
   canvas.style.opacity=String(ramp(d,185,245));
   // The junction is already in the landscape before the last tile stops.
   // Its right shoulder reaches the viewport bottom at metre 1094.
@@ -65,13 +65,33 @@ export function junction(layer,frame,phone){
   const host=phone?layer:doc.querySelector('.home-service-road-big-img');
   const lane=phone?{height:parseFloat(layer.style.getPropertyValue('--phone-road')),
     mid:parseFloat(layer.style.getPropertyValue('--phone-line'))}:host.getBoundingClientRect();
-  const fade=ramp(camera,.505,.61);
-  if(p>=.435){
+  const fade=ramp(camera,.505,phone ? .61 : .589);
+  // Continue projecting the live truck until the native backdrop has filled
+  // the view. Crossfade matching perspectives, never expose an empty road.
+  const blend=phone?0:ramp(camera,.589,.61);
+  if(!phone&&p>=.435){
+   host.style.setProperty('background-image','none','important');
+   if(camera>=.61){last=key;pose=null;return null}
+   canvas.style.opacity=String(1-blend);
+   c.fillStyle='#fff';c.fillRect(0,0,w,h);
+   const upper=top+lane.y*k,lower=upper+lane.height*k;
+   const limit=mix(lower,h+2,ramp(p,.39,.55));
+   c.fillStyle='#0c0c0c';c.fillRect(0,upper,w,limit-upper);
+   const scale=lane.height*k/244;
+   if(scale>0&&fade<1){
+    const origin=(flat.x+flat.width/2)*k-1520*scale;
+    c.save();c.translate(origin,upper);c.scale(scale,scale);
+    c.globalAlpha=1-fade;c.fillStyle=exit;
+    c.fillRect(-origin/scale,0,w/scale,244);c.restore();
+   }
+   if(sprite.width&&sprite.height)c.drawImage(sprite,flat.x*k,top+flat.y*k,flat.width*k,flat.height*k);
+   last=key;pose=null;return null;
+  }
+  if(phone&&p>=.435){
    if(!skin){
     skin=doc.createElement('div');
     skin.style.cssText='position:absolute;inset:0;pointer-events:none;background-repeat:repeat-x;background-size:auto 100%;z-index:5';
     skin.style.backgroundImage='url('+strip.toDataURL()+')';
-    if(!phone)host.style.setProperty('background-image','none','important');
     host.append(skin);
    }
    const q=fade;
@@ -109,6 +129,14 @@ export function junction(layer,frame,phone){
   const ay=114+r*Math.sin(angle)-ahead/scale;
   const x=Math.min(targetX,scale*(ax-251+w*.5*244/(14*ppm)));
   const left=early?w*view.anchorX-251*scale:x-scale*ax,up=early?approach:y+offset-scale*ay;
+  // Start at the actual lower shoulder. The extension has zero height
+  // at entry and reaches the viewport edge before the native handoff.
+  if(!phone&&p>.39){
+   const shoulder=up+663*scale;
+   const fill=ramp(p,.39,.55);
+   c.fillStyle='#0c0c0c';
+   c.fillRect(0,shoulder-2,w,2+Math.max(0,h+2-shoulder)*fill);
+  }
   c.translate(left,up);c.scale(scale,scale);
   // One continuous asphalt silhouette, including the long straight sections.
   const surface=new Path2D();
