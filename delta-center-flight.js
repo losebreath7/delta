@@ -32,20 +32,29 @@
  uniform sampler2D dust;
  void main(){
    vec2 q=(coord-.5)*resolution/max(resolution.x,resolution.y);
-   float a=.27+.017*progress+.003*min(time,20.);
-   vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*(q+vec2(.09,-.03));
-   vec3 cloud0=texture2D(dust,.5+r*1.31).rgb;
-   vec3 cloud1=texture2D(dust,.5+r*.77+vec2(-.18,.09)).rgb;
-   float bed=exp(-abs(r.y+.04*sin(r.x*9.))*13.)*exp(-abs(r.x)*1.95);
-   float lane=exp(-abs(r.y-.023*cos(r.x*19.))*47.)*.28;
-   vec3 col=vec3(.0025,.004,.012)+cloud0*vec3(.08,.091,.13)+cloud1*vec3(.049,.053,.070);
-   col+=bed*(1.-lane)*vec3(.014,.019,.036);
+   // The distant dust lane moves more slowly than the foreground star field.
+   float push=smoothstep(.82,2.7,time);
+   float a=.34+.065*push;
+   vec2 r=mat2(cos(a),-sin(a),sin(a),cos(a))*q;
+   vec2 uv=r*(1.-.19*push)+vec2(.13-.032*push,.034);
+   vec3 farDust=texture2D(dust,clamp(.5+uv*vec2(.72,1.16),.001,.999)).rgb;
+   vec3 nearDust=texture2D(dust,clamp(.5-uv*vec2(.98,1.48)+vec2(.15,-.023),.001,.999)).rgb;
+   float scatter=nearDust.b*.055+farDust.r*.095;
+   float v=r.y+.018+.035*sin(8.*r.x+push*.32)+scatter;
+   float band=exp(-abs(v)*12.);
+   float lane=exp(-abs(v-.018*sin(r.x*19.)-.037)*59.);
+   vec3 col=vec3(.003,.007,.024);
+   col+=vec3(.024,.061,.126)*band;
+   col+=farDust*vec3(.15,.23,.37)+nearDust*vec3(.13,.135,.215);
+   col+=vec3(.19,.084,.048)*farDust.r*band;
+   col*=1.-lane*.62;
+   col*=1.-.55*smoothstep(.32,.68,length(q));
    gl_FragColor=vec4(col,1.);
  }`;
  if(blank?.uniforms?.dust){blank.fragmentShader=skyShader;blank.needsUpdate=true;}
  if(starsMat?.fragmentShader){
-  starsMat.vertexShader=starsMat.vertexShader.replace('78.*mag','49.*mag').replace('1.,45.','1.,13.');
-  starsMat.fragmentShader=`varying float value;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float c=exp(-r*r*104.);float h=exp(-r*16.);gl_FragColor=vec4(mix(vec3(.66,.77,1.),vec3(1.,.90,.75),clamp((value-.54)*1.35,0.,1.)),value*(c+.15*h)*.69);}`;
+  starsMat.vertexShader=starsMat.vertexShader.replace('78.*mag','67.*mag').replace('1.,45.','1.35,12.');
+  starsMat.fragmentShader=`varying float value;void main(){vec2 p=gl_PointCoord-.5;float r=length(p);float c=exp(-r*r*68.);float h=exp(-r*16.);gl_FragColor=vec4(mix(vec3(.66,.77,1.),vec3(1.,.90,.75),clamp((value-.54)*1.35,0.,1.)),value*(c+.23*h)*.86);}`;
   starsMat.needsUpdate=true;
  }
  // Keep the employee's actual face and lid geometry. Only replace the projected
@@ -101,7 +110,7 @@
     iris*= (1.-.56*smoothstep(.78,.97,r))*(.46+.47*smoothstep(-.14,.49,-q.y)+.11*smoothstep(-.7,.52,q.x));
     iris*=mix(.45,1.,smoothstep(edge-.016,edge+.065,r));
     vec3 sky=texture2D(space,coord).rgb;
-    float emerging=smoothstep(.58,.88,eyeShot);
+    float emerging=smoothstep(.54,.79,eyeShot);
     vec3 core=sky*emerging; // true black before any stars enter
     float travel=smoothstep(.56,.84,eyeShot);
     vec2 sp=(gl_FragCoord.xy-resolution*.5)/min(resolution.x,resolution.y);
@@ -1108,7 +1117,7 @@
   blank.needsUpdate=true;
   const maps={surface:{value:blank},tile:{value:blank},clouds:{value:blank}};
   const loaded={surface:false,tile:false,clouds:false};
-  const u={...maps,detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
+  const u={...maps,sea:uniform.sea,detail:{value:0},cloudDepth:{value:0},groundHaze:{value:0},light:{value:new T.Vector3(-.44,.40,.77).normalize()}};
   const loader=new T.TextureLoader();
   for(const name of Object.keys(loaded)){
    const file=name==='tile'?'caspian':name;
@@ -1129,7 +1138,7 @@
   `;
   const rock=new T.ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:`
    varying vec2 uv0;varying vec3 n0,v0;
-   uniform sampler2D surface,tile,clouds;
+   uniform sampler2D surface,tile,clouds,sea;
    uniform vec3 light;
    uniform float detail,cloudDepth,groundHaze;
    void main(){
@@ -1139,7 +1148,7 @@
     vec2 area=(uv0-vec2(217./360.,124./180.))/vec2(28./360.,20./180.);
     float edge=min(min(area.x,1.-area.x),min(area.y,1.-area.y));
     if(edge>0. && detail>0.)globe=mix(globe,texture2D(tile,area).rgb,detail*smoothstep(.005,.145,edge));
-    float day=dot(n,light), lit=smoothstep(-.13,.37,day);
+    float day=dot(n,light), lit=smoothstep(-.12,.29,day);
     float diffuse=.57+.44*pow(max(day,0.),.65);
     vec3 alb=pow(max(globe,vec3(.001)),vec3(1.09));
     float ocean=(1.-smoothstep(.06,.20,globe.r))*smoothstep(.009,.17,globe.b-globe.r);
@@ -1147,13 +1156,23 @@
     if(cloudDepth>.001){
      float cover=smoothstep(.20,.79,texture2D(clouds,uv0+vec2(.008,-.009)).r);
      float shade=smoothstep(.23,.71,texture2D(clouds,uv0+vec2(.011,-.011)).r);
-     alb=mix(alb*(1.-shade*.16*cloudDepth),vec3(.87,.91,.94),cover*cloudDepth*.75);
+     alb=mix(alb*(1.-shade*.16*cloudDepth),vec3(.93,.96,1.),cover*cloudDepth*.84);
      water*=1.-cover*.83;
     }
     vec3 col=alb*(.093+lit*diffuse)+water*vec3(.82,.91,1.);
     float rim=pow(1.-clamp(dot(n,v),0.,1.),3.8);
-    col+=vec3(.07,.20,.43)*rim*(.17+.54*lit);
-    col=mix(col,vec3(.28,.43,.57),groundHaze*.12);
+    col+=vec3(.12,.37,.79)*rim*(.12+.85*lit);
+    col+=vec3(.38,.60,.82)*pow(rim,3.)*lit;
+    col+=vec3(.02,.065,.16)*ocean*lit*(1.-groundHaze);
+    // Keep sea detail anchored to the same geographic coordinates on descent.
+    if(groundHaze>.001){
+     vec2 seaUV=(uv0-vec2(.64,.74))*vec2(740.,510.);
+     mat2 rot=mat2(.8,.6,-.6,.8);
+     vec3 swell=texture2D(sea,rot*seaUV+.43).rgb;
+     vec3 ripples=texture2D(sea,seaUV*3.1+.19).rgb;
+     vec3 coast=vec3(.02,.104,.204)+swell*.48+ripples*.24;
+     col=mix(col,coast,groundHaze*.93);
+    }
     gl_FragColor=vec4(col,1.);
    }`,toneMapped:false});
   const air=new T.ShaderMaterial({uniforms:{light:u.light,strength:{value:1}},vertexShader:vertex,fragmentShader:`
@@ -1162,21 +1181,22 @@
    void main(){
     vec3 n=normalize(n0),v=normalize(v0);
     float g=abs(dot(n,v)), daylight=smoothstep(-.33,.58,dot(n,light));
-    float rim=smoothstep(.013,.18,g)*(1.-smoothstep(.195,.31,g));
-    gl_FragColor=vec4(vec3(.20,.45,.90),strength*rim*(.14+.45*daylight));
+    float rim=smoothstep(.01,.29,g)*smoothstep(.14,.29,g);
+    gl_FragColor=vec4(vec3(.24,.57,1.),strength*rim*(.09+.78*daylight));
    }`,side:T.BackSide,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending});
-  const geo=new T.SphereGeometry(1,96,64);
+  const geo=new T.SphereGeometry(1,160,112);
   const body=new T.Mesh(geo,rock),halo=new T.Mesh(geo,air),group=new T.Group();
   body.name='delta-world-sphere';halo.name='delta-world-atmosphere';
-  halo.renderOrder=11;halo.scale.setScalar(1.019);
+  halo.renderOrder=11;halo.scale.setScalar(1.046);
   group.add(body,halo);lens.add(group);if(lens.parent!==sky)sky.add(lens);
   group.visible=false;
   return {group,body,halo,u,loaded};
  }
  // Smooth monotonic interpolation in log-altitude keeps the descent continuous
  // and gives the full globe a readable beat before the last push to the coast.
- const bridgeJoin=.949,orbitStart=.850,descentSlope=13.6;
- const approachKeys=[[0,95],[.15,26],[.36,4.0],[.46,2.4],[.61,.64],[.73,.19],[.83,.061],[.918,.015],[1,.0042]];
+ // A single log-distance track from inside the pupil down to the sea.
+ const bridgeJoin=.949,orbitStart=.760,descentSlope=13.6*(bridgeJoin-orbitStart)/.099;
+ const approachKeys=[[0,52],[.12,24],[.24,10.6],[.38,5.25],[.48,3.55],[.58,2.28],[.66,1.26],[.735,.56],[.815,.188],[.895,.049],[.96,.012],[1,.0042]];
  function orbitalAltitude(t){
   let i=0;while(i<approachKeys.length-2&&t>approachKeys[i+1][0])i++;
   const [a,y]=approachKeys[i],[b,z]=approachKeys[i+1];
@@ -1196,27 +1216,27 @@
    windows.land=worldBody.u.surface;windows.cloudLayer=worldBody.u.clouds;
   }
   windows.drift.value=.008*Math.sin(performance.now()*.00017)+x*.018;
-  if(x<.38){worldBody.group.visible=false;return;}
+  if(x<orbitStart){worldBody.group.visible=false;return;}
   const {group,body,halo,u,loaded}=worldBody;
   if(!loaded.surface){group.visible=false;return;}
   if(!planetSignal){planetSignal=true;parent.postMessage({type:'delta-center-planet-ready'},location.origin);}
   const t=segment(x,orbitStart,bridgeJoin),portrait=C.aspect<.8;
   // Match framing across aspect ratios before handing over to the water shot.
-  const finalCrop=1-smooth(segment(t,.79,1))*(1-Math.min(1,1.85/Math.max(1,C.aspect)));
-  const alt=orbitalAltitude(t)*(portrait?1+.66*Math.sin(Math.PI*t)**2:1)*finalCrop;
-  const turn=smooth(segment(t,.15,.68));
-  const drift=(1-smooth(segment(t,.10,.65)))*.066;
-  group.visible=x>=.850;
-  group.position.set(drift*(1+alt),-.038*(1+alt)*(1-turn),-1-alt);
+  const finalCrop=1-smooth(segment(t,.89,1))*(1-Math.min(1,1.85/Math.max(1,C.aspect)));
+  const alt=orbitalAltitude(t)*(portrait?1+Math.min(1.8,.72/C.aspect-.44)*(1-smooth(segment(t,.59,.88))):1)*finalCrop;
+  const turn=smooth(segment(t,.24,.81));
+  const drift=smooth(segment(t,.06,.42))*(1-smooth(segment(t,.43,.78)))*(portrait?.026:.086);
+  group.visible=true;
+  group.position.set(drift*(1+alt),-.48*drift*(1+alt),-1-alt);
   body.quaternion.copy(wideGlobe).slerp(caspian,turn);
   halo.quaternion.copy(body.quaternion);
-  u.detail.value=loaded.tile?smooth(segment(t,.56,.77)):0;
-  u.cloudDepth.value=loaded.clouds?.67*(1-smooth(segment(t,.61,.90))):0;
-  u.groundHaze.value=smooth(segment(t,.73,1));
-  u.light.value.set(-.44+.38*turn,.40-.19*turn,.77+.15*turn).normalize();
-  halo.material.uniforms.strength.value=1-smooth(segment(t,.58,.87));
+  u.detail.value=loaded.tile?smooth(segment(t,.78,.89)):0;
+  u.cloudDepth.value=loaded.clouds?.92*(1-smooth(segment(t,.74,.96))):0;
+  u.groundHaze.value=uniform.sea.value?smooth(segment(t,.922,1)):0;
+  u.light.value.set(-.87+.81*turn,.36-.15*turn,.21+.71*turn).normalize();
+  halo.material.uniforms.strength.value=1-smooth(segment(t,.63,.83));
   halo.visible=t<.88;
-  document.documentElement.dataset.deltaEarthPhase=t<.49?'approach':t<.84?'orbit':'caspian';
+  document.documentElement.dataset.deltaEarthPhase=t<.65?'approach':t<.90?'orbit':'caspian';
  }
  // Map coordinates in metres. The five 74 x 222 m survey strips overlap
  // only on scrub at their boundaries. No industry is scaled to its viewport.
@@ -1265,10 +1285,15 @@
   float ink(float x,float width,float px){return 1.-smoothstep(max(0.,width-px),width+px,abs(x));}
   vec3 water(vec2 p){
     vec3 wide=texture2D(globeImage,.5+(coord-.5)*ratio).rgb;
-    if(zoom<.07)return wide;
+    float depth=smoothstep(.02,.85,log2(max(1.,1./ratio))*.28);
+    if(depth<=0.)return wide;
     vec2 uv=p/78.;
     vec3 detail=texture2D(sea,uv).rgb*.74+texture2D(sea,mat2(.76,.65,-.65,.76)*uv*1.41).rgb*.26;
-    return mix(wide,detail*vec3(1.02,1.05,.94),smoothstep(.07,.82,zoom));
+    vec3 swell=texture2D(sea,uv*.071).rgb*.63+texture2D(sea,uv*.018+.32).rgb*.37;
+    float low=grain(p*.0025+grain(p*.006)*.38);
+    vec3 shoal=vec3(.018,.138,.212)+swell*.48+vec3(.043,.115,.10)*low;
+    vec3 ocean=mix(wide,shoal,depth);
+    return mix(ocean,detail*vec3(1.02,1.05,.94),smoothstep(.09,.92,zoom));
   }
   vec3 terrain(vec2 p){
     float x=p.x,y=p.y;
@@ -1316,7 +1341,7 @@
    float abutment=smoothstep(121.-px,121.+px,y);
    float shadow=ink(p.x-2.7,7.9,1.25+px);
    float pier=ink(mod(y+16.,32.)-16.,1.,.6+px);
-   float visible=smoothstep(.35,3.8,14.*zoom);
+   float visible=smoothstep(.22,3.1,14.*zoom)*smoothstep(1.,1.55,1./ratio);
    col*=1.-shadow*(.30+.19*pier)*(1.-abutment)*visible;
    if(x<10.+px){
     float speck=grain(p*4.)-.5;
@@ -1349,7 +1374,7 @@
   const d=Math.min(driveLength,distance);
   const follow=portrait?smooth(segment(z,.60,.99))*(1-smooth(segment(d,1026,1094))):0;
   const anchorX=.5+.225*follow,anchorY=.5-.177*follow;
-  const offset=(1.-z)*h/ppm*1.48;
+  const offset=(1.-smooth(segment(z,.05,1)))*h/ppm*1.48;
   const key=[w,h,revision,z,d].join('/');
   if(paintKey!==key){
    paintKey=key;
@@ -1485,6 +1510,7 @@
   const label=phase(x);
   if(document.documentElement.dataset.deltaPhase!==label)document.documentElement.dataset.deltaPhase=label;
   tune(dt);
+  if(x>.49)prepareLandscape();
   if(x<eyeEnd){
    if(x<=faceEnd)dive=0;
    respond(x);animatePeople(now);refinePerformance(x,now);
@@ -1495,7 +1521,7 @@
   }
   planetAt(x);
   if(uploads.length&&!R.getContext().isContextLost())R.initTexture(uploads.shift());
-  lens.near=x>.85?.0005:.01;
+  lens.near=.01-.0095*smooth(segment(x,.923,.944));
   if(x<=faceEnd){
    dive=0;C.zoom=1;C.near=.025;C.updateProjectionMatrix();
    const pose=poseAt(x);
@@ -1511,8 +1537,6 @@
    // Tie the cosmic camera to scroll too, so tracking backwards retraces the reveal.
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
    eyeShot.value=dive;
-   prepareLandscape();
-
    if(x>=bridgeJoin&&worldBody?.loaded.surface&&revision===files.length)projection=bridgeAt(x,now,distance);
    else {paintKey=globeKey="";eyeFlight(now,0);}
   }
