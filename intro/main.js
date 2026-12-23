@@ -1,6 +1,6 @@
 import './space.js';
 import {createPlanet} from './planet/createPlanet.js?v=phone4';
-import {initScrollScenes} from './journey.js?v=phone3';
+import {initScrollScenes} from './journey.js?v=halo1';
 import {r as ScrollTrigger} from '../native/vendor-gsap-GRoENYFU.js';
 if(document.body.dataset.sceneReady!=='true')await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(document.body.dataset.sceneReady==='true'){observer.disconnect();resolve();}});observer.observe(document.body,{attributes:true,attributeFilter:['data-scene-ready']});});
 await document.fonts.ready;
@@ -16,7 +16,7 @@ canvas.addEventListener('pointerdown',()=>{document.querySelector('#planet-note'
 const heroWatch=new IntersectionObserver(([entry])=>{const covered=document.querySelector('#hero-rise')?.dataset.covered==='1';if(entry.isIntersecting&&!covered&&!document.hidden)planet.resume();else planet.pause();},{root:innerWidth<=767?document.querySelector('.body-inner'):null,threshold:.15});
 heroWatch.observe(document.querySelector('.hero'));
 document.addEventListener('visibilitychange',()=>{const r=canvas.getBoundingClientRect();if(document.hidden||r.bottom<=0||r.top>=innerHeight||document.querySelector('#hero-rise').dataset.covered==='1')planet.pause();else planet.resume();});
-initScrollScenes(planet);
+initScrollScenes();
 window.deltaLoaded?.("layout");
 ScrollTrigger.refresh();
 const dialog=document.querySelector('#certificates');

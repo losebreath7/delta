@@ -79,8 +79,7 @@ function wipe(lines) {
   })
 }
 
-export function initScrollScenes(planet) {
-  const rise = document.querySelector('#hero-rise')
+export function initScrollScenes() {
   const title = document.querySelector('#who-title')
   const source = title.dataset.text
   const glyphs = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ0123456789#%+-=<>[]'
@@ -117,121 +116,34 @@ export function initScrollScenes(planet) {
 
   function scramble(progress) {
     const count = slots.length
-    const fadeIn = smooth(0, 0.05, progress)
-    const fadeOut = 1 - smooth(0.93, 1, progress)
-    title.style.opacity = String(fadeIn * fadeOut)
-    const decode = smooth(0.08, 0.34, progress)
-    const scatter = smooth(0.66, 0.9, progress)
+    title.style.opacity = String(smooth(0, .1, progress))
+    const decode = smooth(.12, .97, progress)
     for (let index = 0; index < count; index += 1) {
       const slot = slots[index]
       const char = slot.dataset.char
       if (char === ' ') continue
-      const order = count <= 1 ? 0 : index / (count - 1)
-      const locked = decode >= order && scatter <= order
-      const next = locked ? char : glyphs[Math.abs(Math.floor(progress * 96 + index * 4.1)) % glyphs.length]
+      const order = (index + 1) / count
+      const locked = decode >= order
+      const next = locked ? char : glyphs[Math.abs(Math.floor(progress * 30 + index * 4.1)) % glyphs.length]
       if (slot.textContent !== next) slot.textContent = next
       slot.classList.toggle('is-scrambling', !locked)
     }
   }
 
-  function coverPlanet(covered) {
-    rise.dataset.covered = covered ? '1' : '0'
-    if (covered) planet.pause()
-    else planet.resume()
-  }
-
-  // Keep the original curve and letter decode on phones, without the
-  // long pinned desktop scene or scroll-dependent hidden body copy.
-  if (matchMedia('(max-width: 767px)').matches) {
-    title.textContent = source
-    if (!reduced) {
-      buildSlots()
-      // Decode quickly as the title arrives, then leave it legible.
-      // Reverse scrolling runs the same original scrambling mechanic back.
-      const run = document.querySelector('.who-run')
-      const decode = (progress) => scramble(.05 + .36 * progress)
-      ScrollTrigger.create({
-        trigger: run,
-        start: 'top 100%',
-        end: 'top 72%',
-        scrub: true,
-        onUpdate: self => decode(self.progress),
-        onLeave: () => decode(1),
-        onLeaveBack: () => decode(0)
-      })
-      gsap.fromTo(rise, { yPercent: 14 }, {
-        yPercent: 0, ease: 'none',
-        scrollTrigger: { trigger: run, start: 'top bottom', end: 'top 50%', scrub: true }
-      })
-      document.fonts.ready.then(() => { lockSlots(); ScrollTrigger.refresh() })
-      window.addEventListener('resize', lockSlots)
-    }
-    return
-  }
-
-  if (reduced) {
-    title.textContent = source
-    return
-  }
-
+  if (reduced) return
   buildSlots()
-  if (window.innerWidth > 767) {
-    gsap.fromTo(rise, {
-      yPercent: 30,
-      scaleX: 1.2,
-      scaleY: 0.7,
-      transformOrigin: '50% 100%'
-    }, {
-      yPercent: 0,
-      scaleX: 1.2,
-      scaleY: 0.7,
-      transformOrigin: '50% 100%',
-      duration: 1,
-      ease: 'expo.out',
-      delay: 0.3
-    })
-  }
-  document.fonts.ready.then(() => {
-    lockSlots()
-    ScrollTrigger.refresh()
-  })
-
+  // The text enters at the bottom and finishes decoding at the centre.
   ScrollTrigger.create({
-    trigger: '.intro-overlap-bg',
-    start: 'top 20%',
-    onEnter: () => coverPlanet(true),
-    onEnterBack: () => coverPlanet(true),
-    onLeaveBack: () => coverPlanet(false)
-  })
-  const run = document.querySelector('.who-run')
-  const narrow = () => matchMedia('(max-width: 1100px)').matches
-  const whoStart = () => {
-    if (narrow()) return 'top 78%'
-    const shift = Math.round(run.offsetHeight * 0.3 - window.innerHeight * 0.42)
-    return `top top-=${Math.max(shift, 0)}`
-  }
-  const heroStick = document.querySelector('.hero-stick')
-  gsap.to('.hero-copy, .hero-planet', {
-    y: () => narrow() ? 0 : -heroStick.offsetHeight,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '.hero-stick-wrap',
-      start: 'top top',
-      endTrigger: run,
-      end: whoStart,
-      scrub: true,
-      invalidateOnRefresh: true
-    }
-  })
-  ScrollTrigger.create({
-    trigger: run,
-    start: whoStart,
-    end: () => narrow() ? 'bottom 32%' : `bottom ${Math.round(window.innerHeight * 0.7)}`,
-    scrub: true,
-    onUpdate: (self) => scramble(self.progress),
+    trigger: title,
+    start: 'center bottom',
+    end: 'center center',
+    onUpdate: self => scramble(self.progress),
+    onRefresh: self => scramble(self.progress),
+    onLeave: () => scramble(1),
     onLeaveBack: () => scramble(0)
   })
-  window.addEventListener('resize', () => lockSlots())
+  window.addEventListener('resize', lockSlots)
+  if (matchMedia('(max-width: 767px)').matches) return
 
   wipe(splitBreaks(document.querySelector('.about-title')))
   wipe(splitWords(document.querySelector('.about-desc')))
