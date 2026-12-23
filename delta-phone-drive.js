@@ -10,7 +10,10 @@ export function phoneDrive(layer,stage){
   }
   copy.append(article);return article;
  });
- layer.append(canvas,copy);
+ const title=document.createElement('h2');
+ title.className='delta-phone-heading';
+ title.textContent=document.querySelector('.delta-benefits-heading')?.textContent.trim()||'НАШИ ПРЕИМУЩЕСТВА';
+ layer.append(canvas,title,copy);
  const logo=new Image(),profile=new Image();
  logo.src='assets/delta.svg';profile.src='delta-monitor-ready/opaque/truck.webp';
  const frames=[],order=[44,0,22,11,33,...Array.from({length:45},(_,i)=>44-i).filter(i=>i%11)];
@@ -39,9 +42,11 @@ export function phoneDrive(layer,stage){
   const key=[p,w,h,rev,profile.naturalWidth,logo.naturalWidth].join('/');
   if(key===last)return;last=key;
   const side=clamp((p-.505)/.145),q=ease(side);
-  const width=Math.min(.79*w,1.08*h);
+  const travel=clamp((p-.65)/.235);
+  const width=Math.min((.79-.14*q)*w,1.08*h);
+  title.style.opacity=String(ease(clamp((p-.56)/.09))*(1-ease(clamp((p-.86)/.025))));
   const line=h*(.5-.075*q);
-  const mid=w*(.46+.08*ease(clamp((p-.435)/.215)));
+  const mid=w*(.46-.11*q+.30*travel);
   const base=line+width*.094*(1-q);
   const ratio=614/2664,artH=width*809/2880;
   pose={x:mid-width/2,y:base-width*ratio,w:width};
@@ -65,7 +70,7 @@ export function phoneDrive(layer,stage){
     const l=cw*.31;ctx.drawImage(logo,cw*.392-l/2,ch*.505-l*41/421,l,l*82/421);ctx.globalAlpha=1;
    }
   }
-  const pos=clamp((p-.65)/.235)*articles.length;
+  const pos=travel*articles.length;
   articles.forEach((a,i)=>{
    const t=pos-i;
    a.hidden=t<0||t>=1;

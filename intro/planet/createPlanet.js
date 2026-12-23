@@ -15,6 +15,7 @@ const CONFIG = {
 }
 
 export function createPlanet(canvas, { errorEl } = {}) {
+  let firstFrame=false;
   let renderer
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' })
@@ -278,6 +279,10 @@ export function createPlanet(canvas, { errorEl } = {}) {
     }
     updateSatelliteLinks(time)
     renderer.render(scene, camera)
+    if(points&&entrance>=1&&!firstFrame){
+      firstFrame=true
+      window.deltaLoaded?.('planet')
+    }
     raf = requestAnimationFrame(render)
   }
 
@@ -359,9 +364,15 @@ export function createPlanet(canvas, { errorEl } = {}) {
     points = pointCloud(pos, weights, sizes, landPointSize())
     globe.remove(network)
     globe.add(network)
+    if(!running){
+      renderer.render(scene,camera)
+      firstFrame=true
+      window.deltaLoaded?.('planet')
+    }
   }).catch((error) => {
     if (errorEl) errorEl.hidden = false
     console.error(error)
+    window.deltaLoadFailed?.()
   })
 
   return {

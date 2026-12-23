@@ -99,3 +99,21 @@
 }
 
 html.delta-compact-drive.delta-road-enabled #situation-center:not(.center-static){height:3404svh}
+.delta-phone-heading{
+ position:absolute;z-index:6;left:6%;right:6%;top:7svh;text-align:center;
+ margin:0;color:#141822;font:900 clamp(24px,min(7.7vw,5.6svh),54px)/1.04 var(--delta-type);
+ letter-spacing:-.045em;text-wrap:balance;pointer-events:none;
+}
+.delta-dock{display:contents}
+/* Native sticky compositing tracks momentum without a JS counter-translation. */
+.delta-compact-drive.delta-road-enabled .delta-dock{
+ display:block;position:relative;height:340svh;margin-top:-240svh;pointer-events:none;z-index:12
+}
+.delta-compact-drive.delta-road-enabled .delta-dock .delta-hero-reveal-section{
+ position:sticky!important;top:0;height:100svh!important;opacity:0;pointer-events:none;background:transparent!important;
+}
+.delta-compact-drive.delta-road-enabled .delta-dock.is-present .delta-hero-reveal-section{opacity:1;pointer-events:auto}
+.delta-compact-drive.delta-road-enabled .delta-dock .delta-hero-reveal-section iframe{
+ position:absolute;inset:0;translate:none!important;will-change:auto
+}
+@media(orientation:landscape) and (max-height:520px){.delta-phone-heading{top:3svh;font-size:5.7svh}}

@@ -16,6 +16,8 @@ main{min-height:100svh;--split:58%}
 .scene{background:white;align-items:end;min-height:max(40svh,18.75vw)}
 .truck{position:relative;width:71%;margin-left:2.7%}
 .truck img{display:block;width:100%}
+.truck>img{aspect-ratio:2664/614;object-fit:cover}
+.truck.profile-backup::after{content:"";position:absolute;left:23%;top:17%;width:31%;height:34%;pointer-events:none;background:url("assets/delta.svg") center/contain no-repeat}
 h1{font:400 2.64vw/1.8 Onder,sans-serif;letter-spacing:0;color:#ebebeb;margin-left:2%;padding-top:2vw}
 .panel{padding:7svh 0 max(6svh,env(safe-area-inset-bottom))}
 .fleet{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4.7svh,60px) 0;width:54%;margin:3svh 0 0 10%;font-size:clamp(12px,.78vw,17px)}
@@ -248,7 +250,7 @@ html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
 
 <main>
 <section class="scene">
-<div class="truck"><img src="delta-monitor-ready/opaque/truck.webp" width="2664" height="614" style="height:auto" alt="Тягач DELTA с прицепом"><div id="pins" hidden></div></div>
+<div class="truck"><img src="delta-monitor-ready/opaque/truck.webp" onerror="this.onerror=null;this.parentElement.classList.add('profile-backup');this.src='assets/turn-000.avif'" width="2664" height="614" style="height:auto" alt="Тягач DELTA с прицепом"><div id="pins" hidden></div></div>
 <h1>КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1>
 </section>
 <section class="panel" aria-label="Выбор техники">

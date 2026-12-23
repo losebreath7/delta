@@ -1,5 +1,5 @@
 import './space.js';
-import {createPlanet} from './planet/createPlanet.js?v=phone3';
+import {createPlanet} from './planet/createPlanet.js?v=phone4';
 import {initScrollScenes} from './journey.js?v=phone3';
 import {r as ScrollTrigger} from '../native/vendor-gsap-GRoENYFU.js';
 if(document.body.dataset.sceneReady!=='true')await new Promise(resolve=>{const observer=new MutationObserver(()=>{if(document.body.dataset.sceneReady==='true'){observer.disconnect();resolve();}});observer.observe(document.body,{attributes:true,attributeFilter:['data-scene-ready']});});
@@ -17,6 +17,7 @@ const heroWatch=new IntersectionObserver(([entry])=>{const covered=document.quer
 heroWatch.observe(document.querySelector('.hero'));
 document.addEventListener('visibilitychange',()=>{const r=canvas.getBoundingClientRect();if(document.hidden||r.bottom<=0||r.top>=innerHeight||document.querySelector('#hero-rise').dataset.covered==='1')planet.pause();else planet.resume();});
 initScrollScenes(planet);
+window.deltaLoaded?.("layout");
 ScrollTrigger.refresh();
 const dialog=document.querySelector('#certificates');
 for(const link of document.querySelectorAll('.delta-intro a[href^="#"]'))link.addEventListener('click',event=>{

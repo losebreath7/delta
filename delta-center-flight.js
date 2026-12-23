@@ -592,7 +592,7 @@
   const ppm=ppm0*Math.exp(span*curve);
   const d=Math.min(driveLength,distance);
   const follow=portrait?smooth(segment(z,.60,.99))*(1-smooth(segment(d,1026,1094))):0;
-  const anchorX=.5+.117*follow,anchorY=.5-.177*follow;
+  const anchorX=.5+.225*follow,anchorY=.5-.177*follow;
   const offset=(1.-z)*h/ppm*1.48;
   const key=[w,h,revision,z,d].join('/');
   if(paintKey!==key){

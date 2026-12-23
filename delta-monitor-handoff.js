@@ -4,6 +4,7 @@ export function monitorHandoff(stage,nativeFrame,phone){
  const section=document.getElementById('delta-hero-reveal-section');
  const frame=document.getElementById('delta-hero-reveal-frame');
  if(!section||!frame)return {update(){},preload(){}};
+ const dock=phone?section.closest('.delta-dock'):null;
  const clamp=t=>Math.max(0,Math.min(1,t));
  let available=false,previous='',nativeHidden=false,api=null,final=false;
  const preload=()=>{if(phone&&frame.loading==='lazy')frame.loading='eager';if(!frame.getAttribute('src'))frame.src=frame.dataset.src;};
@@ -34,12 +35,14 @@ export function monitorHandoff(stage,nativeFrame,phone){
  function update(p,nativeReady,rootTop=0){
   if(p>.25&&!available)preload();
   const next=section.getBoundingClientRect();
+  const remaining=dock?dock.getBoundingClientRect().bottom-next.height-rootTop:next.top-rootTop;
   const screen=stage.getBoundingClientRect();
   api=getApi();available=!!api?.ready;
-  const phase=clamp((p-.885)/.115);
+  const phase=dock?clamp(1-remaining/(1.68*next.height)):clamp((p-.885)/.115);
   // From the pinned story all the way to the following section's natural
   // top, the very same iframe is drawn at viewport coordinates.
-  const overlay=available&&nativeReady&&p>=.885&&next.top>rootTop+1&&screen.bottom>rootTop;
+  const overlay=available&&nativeReady&&p>=.885&&remaining>1&&screen.bottom>rootTop;
+  if(dock)dock.classList.toggle('is-present',overlay||remaining<=1);
   if(!overlay){
    if(section.classList.contains('monitor-handoff')){
     section.classList.remove('monitor-handoff');
@@ -55,8 +58,8 @@ export function monitorHandoff(stage,nativeFrame,phone){
   const b=nativeBounds();
   if(!b){hideNativeTruck(false);return;}
   section.classList.add('monitor-handoff');
-  frame.style.translate='0 '+(rootTop-next.top)+'px';
-  if(p>=.999){
+  if(!dock)frame.style.translate='0 '+(rootTop-next.top)+'px';
+  if(dock?phase>=.999:p>=.999){
    if(!final){api.settle();final=true;previous='';}
    // At the exact docked frame the visitor may interact immediately, even
    // while the following document section is catching up.

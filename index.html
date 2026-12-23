@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 
-<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Системы контроля DELTA: преимущества, сферы применения и каталог оборудования." name="description"/><title>DELTA — системы контроля и оборудование</title><link href="native/original.css" rel="stylesheet"/><link href="native/embed-4.css" rel="stylesheet"/><link href="native/embed-2.css" rel="stylesheet"/><link href="native/embed-14.css" rel="stylesheet"/><link href="native/embed-6.css" rel="stylesheet"/><link href="native/embed-1.css" rel="stylesheet"/><link href="native/embed-5.css" rel="stylesheet"/><link href="native/embed-7.css" rel="stylesheet"/><link href="delta-native.css" rel="stylesheet"/><link href="catalog/catalog.css" rel="stylesheet"/><link href="partners/partners.css" rel="stylesheet"/><link href="coverage/coverage.css" rel="stylesheet"/><link href="footer/footer.css" rel="stylesheet"/><link href="inquiry/inquiry.css?v=2" rel="stylesheet"/><link href="intro/intro.css?v=phone3" rel="stylesheet"/><link href="delta-design-system.css?v=2" rel="stylesheet"/><link href="intro/orbit-v8.css?v=20" rel="stylesheet"/><link href="delta-catalog-gate.css" rel="stylesheet"/><style>
+<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Системы контроля DELTA: преимущества, сферы применения и каталог оборудования." name="description"/><link rel="preload" href="intro/planet/land.geojson" as="fetch" crossorigin>
+<link rel="modulepreload" href="intro/planet/vendor/three.module.js">
+<style>
+#delta-boot[hidden]{display:none}#delta-boot{position:fixed;inset:0;z-index:2147483647;background:#000;display:grid;place-content:center;justify-items:center;gap:24px;color:#ccd5e5;font:14px Arial,sans-serif;touch-action:none;transition:opacity .28s}
+#delta-boot img{width:min(54vw,264px)}
+#delta-boot progress{display:block;width:min(54vw,264px);height:3px;appearance:none;background:#202632;border:0;accent-color:#5687f4}
+#delta-boot progress::-webkit-progress-bar{background:#202632}
+#delta-boot progress::-webkit-progress-value{background:#5687f4;transition:width .25s ease}
+#delta-boot button{border:1px solid #5687f4;color:white;background:#101a2a;border-radius:22px;padding:12px 20px}
+html.booting,html.booting body,html.booting .body-inner{overflow:hidden!important}
+@media(prefers-reduced-motion:reduce){#delta-boot{transition:none}}
+</style>
+<title>DELTA — системы контроля и оборудование</title><link href="native/original.css" rel="stylesheet"/><link href="native/embed-4.css" rel="stylesheet"/><link href="native/embed-2.css" rel="stylesheet"/><link href="native/embed-14.css" rel="stylesheet"/><link href="native/embed-6.css" rel="stylesheet"/><link href="native/embed-1.css" rel="stylesheet"/><link href="native/embed-5.css" rel="stylesheet"/><link href="native/embed-7.css" rel="stylesheet"/><link href="delta-native.css" rel="stylesheet"/><link href="catalog/catalog.css" rel="stylesheet"/><link href="partners/partners.css" rel="stylesheet"/><link href="coverage/coverage.css" rel="stylesheet"/><link href="footer/footer.css" rel="stylesheet"/><link href="inquiry/inquiry.css?v=2" rel="stylesheet"/><link href="intro/intro.css?v=phone3" rel="stylesheet"/><link href="delta-design-system.css?v=2" rel="stylesheet"/><link href="intro/orbit-v8.css?v=20" rel="stylesheet"/><link href="delta-catalog-gate.css" rel="stylesheet"/><style>
 /* Isolated source scenes retain their own canvas, shaders and typography. */
 .delta-hero-reveal-section{position:relative!important;display:block!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;background:#07090c!important;padding:0!important;margin:0!important}
 /* The 15 source entries still drive the scroll scene; only the duplicate index UI is hidden. */
@@ -19,12 +31,41 @@
 #delta-promo-video .delta-promo-video__player{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;background:#05090f;pointer-events:none}
 @media(max-width:700px){#delta-promo-video{height:100svh;min-height:300px}}
 </style>
-<link rel="stylesheet" href="delta-phase1.css?v=17">
+<link rel="stylesheet" href="delta-phase1.css?v=18">
 <link rel="stylesheet" href="delta-outro.css?v=25">
 <link rel="stylesheet" href="delta-sector-panels.css?v=24">
 <link rel="stylesheet" href="partners/delta-suppliers.css?v=16">
 <link rel="stylesheet" href="footer/contact-footer.css?v=3">
-</head><body><div class="body-inner"><main class="main"><div class="delta-intro">
+</head><body><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
+<script>
+(()=>{
+ const el=document.getElementById('delta-boot'),root=document.documentElement;
+ const status=el.querySelector('span'),retry=el.querySelector('button'),bar=el.querySelector('progress');
+ root.classList.add('booting');el.hidden=false;
+ const slow=setTimeout(()=>{status.textContent='Загрузка занимает больше времени';retry.hidden=false},20000);
+ retry.onclick=()=>location.reload();
+ window.deltaLoadFailed=()=>{clearTimeout(slow);status.textContent='Не удалось загрузить планету';retry.hidden=false};
+ const stages=new Set();
+ window.deltaLoaded=key=>{
+  stages.add(key);bar.value=stages.size;
+  if(stages.size!==4)return;
+  clearTimeout(slow);
+  status.textContent='Готово';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   const main=document.querySelector('.body-inner');
+   if(main)main.inert=false;
+   root.classList.remove('booting');el.style.opacity=0;el.style.pointerEvents='none';
+   setTimeout(()=>el.remove(),300);
+  }));
+ };
+ addEventListener('load',()=>window.deltaLoaded('page'),{once:true});
+ document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelector('.body-inner').inert=true;
+  document.fonts.ready.then(()=>window.deltaLoaded('fonts'));
+ },{once:true});
+})();
+</script>
+<div class="body-inner"><main class="main"><div class="delta-intro">
 <a class="skip" href="#who">К содержанию</a>
 <section class="hero" id="top">
 <div class="hero-stick-wrap">
@@ -288,7 +329,7 @@
 </div></section>
 
 
-<section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="truck-preview.html?embed=handoff-v1" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section>
+<div class="delta-dock"><section aria-label="Контроль в каждой детали" class="delta-hero-reveal-section" id="delta-hero-reveal-section"><iframe id="delta-hero-reveal-frame" loading="lazy" data-src="truck-preview.html?embed=handoff-v2" title="DELTA — Контроль в каждой детали"></iframe><button aria-controls="catalog" aria-expanded="false" hidden="" id="delta-open-catalog" type="button">Открыть каталог</button></section></div>
 <section aria-label="Каталог оборудования" class="delta-catalog" hidden="" id="catalog">
 <div aria-hidden="true" class="catalog-background"><div class="liquid-ether"><canvas class="liquid-ether__canvas"></canvas></div></div>
 <div class="catalog-content">
@@ -365,7 +406,7 @@
     </section>
   </div>
   <div class="delta-contact-bottom"><span class="privacy-note">Политика конфиденциальности</span></div>
-</footer></div><script src="native/jquery.js"></script><script src="native/integration.js?v=21" type="module"></script><dialog aria-labelledby="catalog-product-name" class="catalog-dialog" data-lenis-prevent="" id="catalog-product-dialog"><button aria-label="Закрыть характеристики" class="catalog-dialog-close" type="button">×</button><div class="catalog-product-detail"><div class="catalog-detail-image"><img alt=""/></div><div class="catalog-detail-copy"><p class="catalog-detail-category"></p><h2 id="catalog-product-name"></h2><p class="catalog-detail-description"></p><dl class="catalog-detail-specs"></dl><button class="catalog-primary" data-modal-add="" type="button">Добавить в корзину</button></div></div></dialog><dialog aria-labelledby="catalog-cart-title" class="catalog-dialog catalog-basket" data-lenis-prevent="" id="catalog-cart-dialog"><button aria-label="Закрыть корзину" class="catalog-dialog-close" type="button">×</button><h2 id="catalog-cart-title">Корзина</h2><div class="catalog-cart-items"></div><p aria-live="polite" class="catalog-cart-total"></p><button class="catalog-primary" data-continue="" type="button">Продолжить выбор</button></dialog><script src="catalog/catalog.js" type="module"></script><script src="coverage/coverage.js?v=2" type="module"></script><script src="inquiry/inquiry.js" type="module"></script><dialog aria-labelledby="certificates-title" class="intro-cert-dialog" data-lenis-prevent="" id="certificates"><h2 id="certificates-title">Сертификаты</h2><p>Документы пока не добавлены.</p><button type="button">Закрыть</button></dialog><script src="intro/main.js?v=phone4" type="module"></script><script src="delta-scroll-text.js?v=4" type="module"></script><script>
+</footer></div><script src="native/jquery.js"></script><script src="native/integration.js?v=21" type="module"></script><dialog aria-labelledby="catalog-product-name" class="catalog-dialog" data-lenis-prevent="" id="catalog-product-dialog"><button aria-label="Закрыть характеристики" class="catalog-dialog-close" type="button">×</button><div class="catalog-product-detail"><div class="catalog-detail-image"><img alt=""/></div><div class="catalog-detail-copy"><p class="catalog-detail-category"></p><h2 id="catalog-product-name"></h2><p class="catalog-detail-description"></p><dl class="catalog-detail-specs"></dl><button class="catalog-primary" data-modal-add="" type="button">Добавить в корзину</button></div></div></dialog><dialog aria-labelledby="catalog-cart-title" class="catalog-dialog catalog-basket" data-lenis-prevent="" id="catalog-cart-dialog"><button aria-label="Закрыть корзину" class="catalog-dialog-close" type="button">×</button><h2 id="catalog-cart-title">Корзина</h2><div class="catalog-cart-items"></div><p aria-live="polite" class="catalog-cart-total"></p><button class="catalog-primary" data-continue="" type="button">Продолжить выбор</button></dialog><script src="catalog/catalog.js" type="module"></script><script src="coverage/coverage.js?v=2" type="module"></script><script src="inquiry/inquiry.js" type="module"></script><dialog aria-labelledby="certificates-title" class="intro-cert-dialog" data-lenis-prevent="" id="certificates"><h2 id="certificates-title">Сертификаты</h2><p>Документы пока не добавлены.</p><button type="button">Закрыть</button></dialog><script src="intro/main.js?v=phone5" type="module"></script><script src="delta-scroll-text.js?v=4" type="module"></script><script>
 // Load the two standalone renderers only near their viewport section.
 // Deferred loading prevents expensive WebGL contexts from competing with the
 // orbital camera while scrolling the other sections.
@@ -504,6 +545,6 @@ window.addEventListener('message',event=>{
   });
 })();
 </script>
-<script src="delta-center.js?v=31" type="module"></script>
+<script src="delta-center.js?v=32" type="module"></script>
 <script src="footer/footer.js"></script>
 </body></html>

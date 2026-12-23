@@ -88,7 +88,7 @@ export async function canvasRoute(stage){
   const z=clamp((x-.94)/.06);
   const k=ppm*Math.exp(-4.9*(1-ease(z)));
   const follow=w<h?ease(z)*(1-ease(clamp((d-1026)/68))):0;
-  const ax=.5+.117*follow,ay=.5-.177*follow;
+  const ax=.5+.225*follow,ay=.5-.177*follow;
   const origin=d-(1-z)*h/k*1.48;
   const top=origin-ay*h/k,bottom=top+h/k;
   c.translate((ax-.5)*w,(ay-.5)*h-origin*k);c.scale(k,k);

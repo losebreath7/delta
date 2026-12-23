@@ -1,6 +1,6 @@
-import {phoneDrive} from './delta-phone-drive.js?v=1';
+import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
-import {monitorHandoff} from './delta-monitor-handoff.js?v=2';
+import {monitorHandoff} from './delta-monitor-handoff.js?v=3';
 import {junction} from './delta-junction.js?v=25';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
@@ -103,7 +103,7 @@ if(section){
   if(failed)return;
   failed=true;clearLook();
   try{
-   const {canvasRoute}=await import('./delta-route-canvas.js?v=27');
+   const {canvasRoute}=await import('./delta-route-canvas.js?v=28');
    flatRoute=await canvasRoute(stage);lastInset=-1;
    frame.hidden=true;frame.onDeltaPaint=null;
    section.style.height=innerWidth<=767?'3000svh':'2700svh';
@@ -326,7 +326,7 @@ if(section){
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      frame.contentWindow.deltaMapAlert=mapAlert;
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=29',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=30',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}
