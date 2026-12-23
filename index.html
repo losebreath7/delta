@@ -29,7 +29,10 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
 /* Isolated full-viewport insert, no changes to the surrounding page. */
 #delta-promo-video{position:relative;display:block;width:100%;height:100vh;height:100svh;min-height:320px;overflow:hidden;background:#05090f;isolation:isolate;contain:layout paint}
 #delta-promo-video .delta-promo-video__player{display:block;width:100%;height:100%;object-fit:cover;object-position:center center;background:#05090f;pointer-events:none}
-@media(max-width:700px){#delta-promo-video{height:100svh;min-height:300px}}
+@media(max-width:767px){
+  #delta-promo-video{height:auto;min-height:0}
+  #delta-promo-video .delta-promo-video__player{height:auto;max-height:100svh;aspect-ratio:auto 16/9;object-fit:contain;object-position:center}
+}
 </style>
 <link rel="stylesheet" href="delta-phase1.css?v=18">
 <link rel="stylesheet" href="delta-outro.css?v=25">
