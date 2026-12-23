@@ -1,4 +1,4 @@
-import {alarmAt,fuelCard} from './delta-map-alert.js?v=1';
+import {alarmAt,fuelCard} from './delta-map-alert.js?v=2';
 // 2D route for browsers unable to create the situational centre's WebGL context.
 // Use the same metre grid, artwork, caption gates, truck and exit as the 3D view.
 export async function canvasRoute(stage){
@@ -6,7 +6,7 @@ export async function canvasRoute(stage){
  const names=['delta-center-poster','delta-earth/caspian','delta-route/caspian-water-v22','delta-route/shore-landing-v23',...Array.from({length:6},(_,i)=>'route/'+i)];
  const [room,lake,waves,landing,...tiles]=await Promise.all(names.map(async name=>{
   const image=new Image();
-  image.src=new URL('./assets/'+name+'.webp'+(name==='delta-center-poster'?'?v=3':''),import.meta.url);
+  image.src=new URL('./assets/'+name+'.webp'+(name==='delta-center-poster'?'?v=4':''),import.meta.url);
   await image.decode();return image;
  }));
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{alpha:false});

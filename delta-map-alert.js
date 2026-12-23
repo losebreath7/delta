@@ -4,17 +4,18 @@ export function fuelCard(){
  canvas.width=1120;canvas.height=368;
  const g=canvas.getContext('2d');
  g.scale(2,2);
- g.beginPath();g.roundRect(2,2,556,180,16);
- g.fillStyle='#08192c';g.fill();
- g.lineWidth=3;g.strokeStyle='#ff626c';g.stroke();
- g.fillStyle='#ff5763';g.beginPath();g.arc(42,44,19,0,Math.PI*2);g.fill();
- function label(value,x,y,font,color){
-  g.font=font+'px "Exo 2"';g.fillStyle=color;g.fillText(value,x,y,532-x);
+ g.fillStyle='#051326';g.fillRect(0,0,560,184);
+ g.strokeStyle='#db536d';g.lineWidth=2;g.strokeRect(1,1,558,182);
+ g.fillStyle='#ff5266';g.fillRect(0,0,7,184);
+ function label(s,x,y,size,ink,max){
+  g.font='bold '+size+'px "Exo 2",Arial,sans-serif';g.fillStyle=ink;g.fillText(s,x,y,max);
  }
- label('!',37,55,'bold 30','#fff');
- label('Возможный слив топлива',78,56,'bold 35','#fff');
- label('Объект № 047  ·  Караганда',26,106,'31','#c5dcf4');
- label('−18 л за 3 минуты',26,157,'bold 36','#ff7b82');
+ label('Караганда    /    № 047',25,39,26,'#bacde4',503);
+ label('Возможный слив топлива',25,91,36,'white',509);
+ label('−18 л',25,156,54,'#ff7381',155);
+ label('за 3 минуты',191,152,28,'#edf5ff',177);
+ g.beginPath();g.moveTo(388,119);g.lineTo(451,119);g.lineTo(475,151);g.lineTo(534,151);
+ g.lineWidth=5;g.strokeStyle='#ff7381';g.stroke();
  return canvas;
 }
 

@@ -279,9 +279,15 @@
    c.fillStyle=glow;c.fillRect(x-98,y-98,196,196);
   }
   c.restore();
-  for(const route of routes){
+  // Update the original point lights with the same control points as the route artwork.
+  const signals=S.children.filter(o=>o.material===led&&o.geometry?.parameters?.radius===.021);
+  for(const [i,route] of routes.entries()){
    const [x,y,X,Y,m]=route;
    const n=route[5]=(y+Y)/2-Math.min(134,Math.abs(X-x)*.39);
+   if(signals[i])dots[i]=time=>{
+    const u=(time/(14800+i*470)+i*.371)%1,h=1-u;
+    signals[i].position.set(((h*h*x+2*h*u*m+u*u*X)/3072-.5)*12.96,2.67+(.5-(h*h*y+2*h*u*n+u*u*Y)/1024)*4.36,.23);
+   };
    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(m,n,X,Y);
    c.strokeStyle='#54ccff';c.lineWidth=2.6;c.shadowBlur=9;c.shadowColor='#2680ff';c.stroke();
   }
@@ -298,6 +304,8 @@
   c.fillText('КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1536,64);
   c.font='26px monospace';c.fillStyle='#92cbff';c.fillText('UTC +5',2900,63);
   c.restore();map.needsUpdate=true;
+  // Position the continuous LED surface in front of the old panel joints.
+  for(const part of S.children)if(part.material===screens[0])part.position.z=.016;
   const panels=new Set();
   S.traverse(o=>{const t=o.material?.map;if(t?.image?.width===512&&t.image.height===828)panels.add(t)});
   [...panels].slice(0,2).forEach((t,index)=>{
@@ -312,6 +320,18 @@
      ctx.fillStyle='#d5eaff';ctx.font='bold 31px Arial';
      ctx.fillText(['Объекты в сети','Транспорт','Оборудование','Датчики','События за час','Доступность'][n],0,46);
      ctx.fillStyle='white';ctx.font='bold 66px Arial';ctx.fillText(['1 284','846','438','2 434','42','99,8 %'][n],0,128);
+     if(n===1||n===2||n===5){
+      const frac=n===1?846/1284:n===2?438/1284:.998;
+      dial(ctx,366,132,100,frac,blue);
+      ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.fillStyle=whiteInk;
+      ctx.fillText(n===5?'24 ч':(frac*100).toFixed(1).replace('.',',')+'%',366,141);
+      ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='25px Arial';
+      ctx.fillText(n===5?'За сутки':'Доля объектов',0,176);
+      for(let j=0;j<25;j++){
+       ctx.fillStyle=j<Math.round(25*frac)?blue:'#183251';ctx.fillRect(j*9,205,6,24);
+      }
+      ctx.restore();continue;
+     }
      ctx.fillStyle='#132945';
      for(let i=0;i<4;i++)ctx.fillRect(0,151+31*i,484,2);
      const phase=Math.floor(time/live[index].period);
@@ -333,7 +353,207 @@
    live[index].update=paint;paint(0);
   });
  }
+
+
+ // Repeated structural elements share geometry and draw calls.
+ function fitOut(){
+  const shell=flat(0x7794b5);
+  const steel=new T.MeshStandardMaterial({color:0x40516b,metalness:.48,roughness:.41});
+  const carbon=flat(0x0b121e),seam=flat(0x1b2c45),ice=flat(0xbdeaff),blue=flat(0x428cff);
+  const parts=new Map(),unit=new T.BoxGeometry();
+  function beam(mat,x,y,z,w,h,d,angle=0,parent){
+   const matrix=new T.Matrix4().makeRotationZ(angle).scale(new T.Vector3(w,h,d)).setPosition(x,y,z);
+   if(parent)matrix.premultiply(parent);
+   if(!parts.has(mat))parts.set(mat,[]);
+   parts.get(mat).push(matrix);
+  }
+  // The light wells run along the sightline to the map.
+  beam(carbon,0,5.015,6.5,13.2,.06,13);
+  for(let i=0;i<4;i++){
+   const z=1.7+3.2*i;
+   beam(seam,0,4.963,z,2.1,.05,3.12);
+   beam(carbon,0,4.93,z,1.67,.04,3.06);
+   for(const s of [-1,1]){
+    beam(steel,s*3.52,4.956,z,4.23,.062,3.07);
+    beam(seam,s*3.52,4.908,z,3.91,.042,2.93);
+    beam(ice,s*1.22,4.957,z,.094,.035,3.08);
+    beam(blue,s*1.34,4.954,z,.018,.036,3.08);
+    beam(ice,s*5.31,4.87,z,.062,.025,2.82);
+    for(let k=0;k<6;k++)beam(carbon,s*(3.25+k*.11),4.879,z,.055,.024,2.85);
+   }
+  }
+  for(const s of [-1,1]){
+   for(const z of [3.3,6.5,9.7,12.65]){
+    beam(carbon,s*6.46,2.25,z,.26,3.59,.32);
+    beam(shell,s*6.35,2.23,z,.12,3.5,.274);
+    beam(steel,s*6.27,2.23,z,.05,3.5,.15);
+    beam(ice,s*6.238,2.32,z,.018,2.91,.029);
+    beam(shell,s*5.86,4.34,z,1.63,.24,.29,-s*.674);
+    beam(carbon,s*5.77,4.24,z,1.51,.06,.18,-s*.674);
+    beam(ice,s*5.74,4.205,z,1.29,.02,.055,-s*.674);
+    beam(shell,s*3.28,4.792,z,4.03,.15,.28);
+    beam(carbon,s*3.28,4.71,z,3.71,.024,.15);
+    beam(blue,s*3.28,4.69,z,3.62,.018,.04);
+   }
+   beam(blue,s*.618,.012,6.5,.016,.009,12.7);
+   beam(steel,s*.675,.009,6.5,.051,.01,12.7);
+   if(s>0)for(let i=0;i<12;i++)beam(seam,0,.009,i+.5,1.11,.007,.012);
+  }
+  desk.color.set(0x1c2d43);floor.color.set(0x3a516c);
+  if(mats[0xb69976])mats[0xb69976].color.set(0x8097ae);
+  for(const z of [3.2,6.25,9.3])for(const x of [-4.94,-2,2,4.94]){
+   const p=new T.Matrix4().makeRotationY(x*.069).setPosition(x,0,z-Math.abs(x)*.13);
+   const detail=(...args)=>beam(...args,0,p);
+   detail(shell,0,.751,.52,2.64,.048,.025);
+   detail(blue,0,.722,.526,2.53,.009,.014);
+   for(const s of [-1,1]){
+    detail(shell,s*1.12,.39,.43,.32,.55,.055);
+    detail(carbon,s*1.12,.39,.462,.232,.52,.014);
+    detail(ice,s*1.12,.483,.471,.012,.232,.008);
+    for(let i=0;i<5;i++)detail(steel,s*1.12,.18+.028*i,.472,.17,.011,.01);
+    detail(shell,s*1.358,.758,0,.032,.126,.994);
+    detail(blue,s*1.376,.754,0,.007,.013,.88);
+    const q=p.clone().multiply(new T.Matrix4().makeRotationY(-s*.18).setPosition(s*.447,1.18,-.12));
+    beam(steel,0,0,-.038,.79,.34,.026,0,q);
+    beam(blue,0,-.169,-.056,.69,.008,.01,0,q);
+    beam(blue,0,-.222,.03,.69,.003,.012,0,q);
+   }
+  }
+  for(const [material,items] of parts){
+   const batch=new T.InstancedMesh(unit,material,items.length);
+   items.forEach((m,i)=>batch.setMatrixAt(i,m));S.add(batch);
+  }
+ }
+ fitOut();
+ // One data source for the wall, the paired instruments and the alert.
+ const cyanInk='#59e2ff',royal='#488aff',whiteInk='#f4faff',muted='#a3bfdf',redInk='#ff6677';
+ function dial(c,x,y,r,f,color){
+  c.save();c.translate(x,y);
+  for(let i=0;i<60;i++){
+   c.rotate(Math.PI/30);c.fillStyle=i<60*f?color:'#1a3557';
+   c.fillRect(-2,-r,4,i%5?10:17);
+  }
+  c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.arc(0,0,r-24,-1.57,-1.57+6.283*f);c.stroke();
+  c.restore();
+ }
+ function display(t){
+  const c=t.image.getContext('2d');
+  c.save();c.resetTransform();c.textAlign='left';
+  const rect=(x,y,w,h,ink)=>{c.fillStyle=ink;c.fillRect(x,y,w,h)};
+  const text=(s,x,y,px,ink=whiteInk,max=742-x)=>{
+   c.font='600 '+px+'px "Exo 2",Arial,sans-serif';c.fillStyle=ink;c.fillText(s,x,y,max);
+  };
+  const curve=(points,color,w=4,base)=>{
+   c.beginPath();for(const p of points)c.lineTo(...p);
+   c.strokeStyle=color;c.lineWidth=w;c.lineJoin='round';c.stroke();
+   if(base){
+    c.lineTo(points.at(-1)[0],base);c.lineTo(points[0][0],base);
+    const g=c.createLinearGradient(0,Math.min(...points.map(p=>p[1])),0,base);
+    g.addColorStop(0,color+'66');g.addColorStop(1,color+'00');c.fillStyle=g;c.fill();
+   }
+  };
+  rect(0,0,768,429,'#020b19');
+  function head(label,id,color=cyanInk){
+   rect(24,69,720,2,'#294462');rect(24,68,74,4,color);
+   text(label,24,49,36,whiteInk,520);text(id,558,47,26,color);
+  }
+  function grid(x,y,w,h){
+   for(let j=0;j<=4;j++)rect(x,y+j*h/4,w,2,'#163050');
+   for(let j=1;j<8;j++)rect(x+j*w/8,y,1,h,'#122a47');
+  }
+  return {c,rect,text,curve,head,grid,done(){c.restore();t.needsUpdate=true}};
+ }
+ function incidentScreen(t,phase){
+  const {c,rect,text,curve,head,grid,done}=display(t);
+  const ok=phase===3,ink=ok?cyanInk:redInk;
+  head('Караганда','№ 047',ink);
+  text('Возможный слив топлива',24,129,48);
+  text('−18 л',24,221,68,redInk,214);text('за 3 минуты',27,265,30,muted,205);
+  grid(248,168,388,122);
+  curve([[248,177],[310,178],[398,176],[439,179],[462,191],[506,265],[541,278],[635,277]],redInk,6,290);
+  text('218 л',651,187,27,muted);text('200 л',651,284,27,redInk);
+  rect(24,331,720,78,ok?'#0c394a':phase===1?'#48192b':'#285fed');
+  rect(24,331,6,78,ink);
+  text(ok?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',51,383,39);
+  if(phase===2){
+   c.translate(686,365);c.beginPath();c.moveTo(0,0);c.lineTo(9,33);c.lineTo(16,21);c.lineTo(31,18);c.closePath();
+   c.fillStyle='white';c.fill();
+  }
+  if(ok)curve([[664,369],[677,382],[702,354]],ink,6);
+  done();
+ }
+ function fitTerminals(){
+  // Recover the station and side from each baked monitor's world position.
+  // The reflected monitor has the same material and needs no extra painting.
+  const stations=[];
+  for(const z of [3.2,6.25,9.3])for(const x of [-4.94,-2,2,4.94]){
+   const id=stations.length/2+1;
+   for(const s of [-1,1]){
+    const center=new T.Vector3(s*.447,1.18,-.12).applyAxisAngle(new T.Vector3(0,1,0),x*.069);
+    center.add(new T.Vector3(x,0,z-Math.abs(x)*.13));
+    stations.push({id,s,center});
+   }
+  }
+  const terminalUpdates=stations.map(({id,s})=>{
+   const serial=2*id+(s>0?1:0);
+   return live.find(job=>job.period===950+13*serial||job.period===240+13*serial);
+  });
+  let alarmFuel=false,fuelUpdate;
+  for(const o of S.children){
+   const mat=o.material,t=mat?.map;
+   if(!o.isInstancedMesh||o.scale.y<0||t?.image?.width!==768||t.image.height!==429)continue;
+   const matrix=new T.Matrix4();o.getMatrixAt(0,matrix);
+   const p=new T.Vector3().setFromMatrixPosition(matrix);
+   const index=stations.findIndex(q=>q.center.distanceTo(p)<.09);
+   if(index<0||!terminalUpdates[index])continue;
+   const {id,s}=stations[index],special=id===3&&s<0;
+   const kind=special?4:(id+Math.floor((id-1)/4)+(s>0?1:0))%4;
+   const update=ms=>{
+    if(mat===rigDisplay&&mat.userData.incident)return;
+    const {c,rect,text,curve,head,grid,done}=display(t);
+    const k=ms*.0006+index,serial='D / '+String(id).padStart(2,'0');
+    head(['Карта маршрутов','Автопарк','Скорость','Датчики','Топливо'][kind],special?'№ 047':serial);
+    if(kind===0){
+     c.drawImage(screens[0].map.image,728,88,1620,902,8,90,558,311);
+     text('В сети',569,157,30,muted);text('1 284',566,227,54);
+     text('Транспорт',570,311,29,muted);text('846',567,372,50,cyanInk);
+    }else if(kind===1){
+     dial(c,181,249,143,846/1284,cyanInk);
+     text('846',119,270,63);
+     text('Транспорт',377,142,36);text('65,9 %',377,193,39,cyanInk);
+     rect(377,212,350,10,royal);rect(377,212,231,10,cyanInk);
+     text('Оборудование',377,300,35);text('438',377,367,55,royal);
+    }else if(kind===2){
+     const data=Array.from({length:56},(_,i)=>Math.round(51+17*Math.sin(k+i*.2)+7*Math.cos(i*.51+k)));
+     text(data.at(-1)+' км/ч',24,155,60);text('за 30 минут',502,148,31,muted);
+     grid(24,186,715,196);curve(data.map((v,i)=>[24+i*13,382-v*2.52]),cyanInk,5,382);
+    }else if(kind===3){
+     text('2 434',24,164,72);text('На связи',245,159,36,cyanInk);
+     grid(24,207,714,178);
+     for(let i=0;i<42;i++)rect(24+i*17,385,11,-94-42*Math.sin(i*.27+k)-20*Math.cos(i*2.7),i>34?cyanInk:royal);
+    }else{
+     text(alarmFuel?'200 л':'218 л',25,172,78,alarmFuel?redInk:cyanInk);
+     text('Караганда',385,156,37);
+     const level=alarmFuel?200:218;
+     for(let j=0;j<36;j++)rect(26+j*20,225,15,84,j<Math.round(36*level/218)?cyanInk:'#203448');
+     text(alarmFuel?'Было 218 л':'Уровень топлива',24,382,32,muted);
+     text(alarmFuel?'−18 л за 3 минуты':'Без изменений',412,382,32,alarmFuel?redInk:cyanInk);
+    }
+    done();
+   };
+   const job=terminalUpdates[index];job.update=update;
+   job.period=kind===2||kind===3?1080+index*17:60000;
+   if(special)fuelUpdate=update;
+   if(mat===rigDisplay)mat.userData.restore=()=>update(performance.now());
+   update(0);
+  }
+  return x=>{
+   const active=x>=.096;
+   if(active!==alarmFuel){alarmFuel=active;fuelUpdate?.(0)}
+  };
+ }
  instrumentWall();
+ const syncFuel=fitTerminals();
 
  // Keep route markers on the wall; telemetry is on the operator screens.
  const mint='#88fce1',warn='#ffd08a';
@@ -397,8 +617,8 @@
   const narrow=C.aspect<.8;
   const scale=narrow?Math.min(1.34,C.aspect*2.7):1;
   card.scale.setScalar(scale);
-  card.position.set((narrow?-95:-178)*unit,-(76+92*scale+16*(1-alpha))*unit,.003);
-  card.material.opacity=alpha*(narrow?1-smooth((x-.243)/.023):1);
+  card.position.set((narrow?-95:-226)*unit,-(76+92*scale+16*(1-alpha))*unit,.003);
+  card.material.opacity=Math.min(1,alpha*1.6)*(narrow?1-smooth((x-.243)/.023):1);
  }
  const smooth=x=>{x=clamp01(x);return x*x*x*(x*(x*6-15)+10)};
  const segment=(x,a,b)=>clamp01((x-a)/(b-a));
@@ -417,47 +637,20 @@
   response.click=click;
   response.dx=.032*reach;
   response.dz=-.023*reach;
-  drawIncident(x);
+  syncFuel(x);drawIncident(x);
  }
  // Redraw only on state changes. The terminal's normal refresh resumes on rewind.
  function drawIncident(x){
-  const phase=x<.255?0:x<.445?1:x<.497?2:3;
+  const phase=x<.12?0:x<.445?1:x<.497?2:3;
   const data=rigDisplay.userData;
   if((data.incident||0)===phase)return;
   data.incident=phase;
   if(!phase){rigDisplay.userData.restore();return;}
-  const accepted=phase===3;
-  const accent=accepted?'#4e86ff':'#ff5667';
-  const c=rigDisplay.map.image.getContext('2d');
-  c.save();c.resetTransform();
-  const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)};
-  const text=(s,x,y,size,color='#f5fbff')=>{
-   c.fillStyle=color;c.font='bold '+size+'px "Exo 2"';c.fillText(s,x,y,716);
-  };
-  box(0,0,768,429,'#08192c');
-  box(0,0,768,70,'#132f4d');
-  box(0,0,9,70,accent);
-  text('Объект № 047   ·   Караганда',29,47,34);
-  text('Возможный слив топлива',28,129,48);
-  text('−18 л за 3 минуты',30,186,41,'#ff838a');
-  if(phase>1){
-   for(let y=213;y<330;y+=36)box(31,y,704,2,'#254662');
-   c.beginPath();
-   for(const [x,y] of [[32,220],[159,220],[226,226],[353,223],[389,244],[437,301],[538,305],[601,302],[735,304]])c.lineTo(x,y);
-   c.strokeStyle='#ff6873';c.lineWidth=7;c.stroke();
-  }
-  box(26,337,716,76,accepted?'#285fed':'#92243a');
-  c.textAlign='center';
-  text(accepted?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',384,389,41);
-  if(phase===2){
-   c.translate(686,375);c.beginPath();c.moveTo(0,0);c.lineTo(9,33);c.lineTo(16,21);c.lineTo(31,18);c.closePath();
-   c.fillStyle='white';c.fill();
-  }
-  c.restore();rigDisplay.map.needsUpdate=true;
+  incidentScreen(rigDisplay.map,phase);
  }
 
  function track(aspect){
-  const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,3.98,0,.005];
+  const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,4.35,0,.005];
   // Pass the right shoulder, then round the headset into the original portrait.
   const narrow=aspect<.8;
   const knots=[0,.14,approachEnd,.321,.383,.438,.478,.52,.545,.577,.61,.632,faceEnd];
