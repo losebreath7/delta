@@ -2,7 +2,7 @@ import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
-import {junction} from './delta-junction.js?v=28';
+import {junction} from './delta-junction.js?v=29';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -69,37 +69,39 @@ if(section){
   const p=span01(progress,roadEnd(),1), split=storySplit();
   const distance=span01(progress,split,1)*1196;
   if(view)docRoot.classList.add('delta-road-live');
-  if(!view){sectors.paint(0,0,null);unified.paint(0);underlay.hidden=true;stage.classList.remove('is-source-joining');return}
+  if(!view){bend.reset();sectors.paint(0,0,null);unified.paint(0);underlay.hidden=true;stage.classList.remove('is-source-joining');return}
   if(p>0&&outroArt)docRoot.classList.add('delta-road-live');
-  const cover=nativeReady?ramp(p,.008,.113):0;
+  const ppm=projection(stage.clientWidth,stage.clientHeight);
   let truckPose=null;
   if(nativeReady){
    if(!phone)sizeNative();
-   underlay.hidden=p<=0;
-   stage.classList.toggle('is-source-joining',p>0);
+
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
    const play=!phone&&nativeOutro.contentWindow?.deltaSource?.play;
-   if(p>0&&phone){
-    phone.paint(Math.max(.435,p));
-    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
-   }else if(p>0&&play){
-    play(Math.max(.435,p));
-    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
+   if(p>0){
+    if(phone)phone.paint(Math.max(.435,p));
+    else play?.(Math.max(.435,p));
    }
+   truckPose=bend(p,ppm,distance,view);
+   const joining=p>0||!!truckPose;
+   underlay.hidden=!joining;
+   stage.classList.toggle('is-source-joining',joining);
   }
   // The field and its mask share the junction's world coordinates.
   // On the bend the camera tracks right, carrying the field off the left edge.
-  let fieldLift=cover;
-  if(nativeReady && p>0){
+  let fieldLift=0;
+  if(nativeReady && (p>0||truckPose)){
    const h=stage.clientHeight,w=stage.clientWidth;
    let dx=-2*w,dy=0,zoom=1,edge='none';
    if(truckPose){
     const {left,up,scale}=truckPose;
     const base=14*projection(w,h)/244;
-    zoom=scale/base;
+    if(p>0){
+     zoom=scale/base;
     dx=left+251*scale-w*.5*zoom;
     // Tuck the image under the road. Only the canvas draws the visible shoulder.
-    dy=Math.min(0,up+449*scale-h*zoom);
+    dy=up+449*scale-h*zoom;
+    }else dx=0;
     const spine=(left+251*scale-dx)/zoom;
     const top=(up+205*scale-dy)/zoom,bottom=(up+448*scale-dy)/zoom;
     edge='polygon(0 0,100% 0,100% '+bottom+'px,'+spine+'px '+bottom+'px,'+spine+'px '+top+'px,0 '+top+'px)';

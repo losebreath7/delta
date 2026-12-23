@@ -43,7 +43,8 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
 .delta-center-stage.is-source-joining .delta-native-underlay::after{
  content:"";position:absolute;inset:0;background:white;z-index:8;pointer-events:none;display:var(--junction-cover,none)
 }
-.delta-center-stage:not(.is-source-joining) .delta-bend{display:none}
+.delta-center-stage .delta-bend{z-index:2}
+.delta-center-stage.is-source-joining .delta-bend{z-index:4}
 .delta-center-stage.is-source-joining .delta-center-frame{mask-image:linear-gradient(to right,#000 94%,rgba(0,0,0,calc(1 - var(--field-white,0))) 96%)}
 .delta-center-stage.is-source-joining .delta-sector-track{mask-image:linear-gradient(to right,#000 97%,rgba(0,0,0,calc(1 - var(--field-white,0))) 99%)}
 .delta-center-stage.is-source-joining .delta-sector-track::after{
@@ -561,6 +562,6 @@ window.addEventListener('message',event=>{
   });
 })();
 </script>
-<script src="delta-center.js?v=40" type="module"></script>
+<script src="delta-center.js?v=41" type="module"></script>
 <script src="footer/footer.js"></script>
 </body></html>
