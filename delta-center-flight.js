@@ -368,7 +368,7 @@
     }
     tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
     tex.wrapS=name==='tile'?T.ClampToEdgeWrapping:T.RepeatWrapping;
-    tex.needsUpdate=true;maps[name].value=tex;loaded[name]=true;
+    tex.needsUpdate=true;maps[name].value=tex;loaded[name]=true;warmTexture(tex);
    },undefined,()=>{document.documentElement.dataset['deltaEarth'+name]='unavailable';});
   }
   const vertex=`
@@ -467,6 +467,13 @@
  const routeSplit=()=>innerWidth<=767?.365:.413;
  const driveLength=1094,finalRun=102;
  const bridgeScene=new T.Scene(),satelliteFrame=new T.WebGLRenderTarget(1,1);
+ // Upload at most one incoming map per animation frame before the road
+ // comes into view. Keep the original mipmaps and every source pixel.
+ const uploads=[];
+ function warmTexture(texture){
+  if(!R.initTexture||!texture.image?.decode)return;
+  texture.image.decode().then(()=>uploads.push(texture)).catch(()=>{});
+ }
  const satelliteSize=new T.Vector2(),cameraXY={value:new T.Vector2()};
  const globeImage={value:satelliteFrame.texture},zoom={value:1},ratio={value:1};
  const uniform={cameraXY,globeImage,zoom,ratio};
@@ -482,7 +489,7 @@
    const request=(attempt=0)=>loader.load(new URL('assets/'+name+'.webp',location.href).href,tex=>{
     tex.minFilter=T.LinearMipmapLinearFilter;
     tex.wrapS=tex.wrapT=T.MirroredRepeatWrapping;
-    uniform[slots[i]].value=tex;
+    uniform[slots[i]].value=tex;warmTexture(tex);
     revision++;
     document.documentElement.dataset.routeTextures=String(revision);
    },undefined,()=>{if(attempt<2)setTimeout(()=>request(attempt+1),500*(attempt+1));else parent.postMessage({type:"delta-center-unavailable"},location.origin)});
@@ -611,6 +618,7 @@
   manualY=Number.isFinite(y)?Math.max(-.34,Math.min(.34,y)):0;
  }
  window.deltaRoomInput=(progress,active,x,y)=>{
+  previousPaint=null;
   scrollProgress=clamp01(progress);
   scrollActive=active;
   steer(x,y);
@@ -621,6 +629,10 @@
  // Paint the enhanced map once in advance, including its loaded textures.
  // Reset to that same pose on a fast upward jump before suspending rendering.
  let warmMap=true;
+ let previousPaint=null;
+ R.domElement.addEventListener('webglcontextrestored',()=>{
+  paintKey=globeKey='';previousPaint=null;warmMap=true;
+ });
  // The room groups rigid parts by material, across all twelve desks and
  // their reflections. A single visible part used to draw the entire batch.
  // Only compact these static root batches. Keyboard shaders use instance IDs.
@@ -694,7 +706,7 @@
    const omega=17+10*(1-smooth((section-.78)/.07))+8*(1-smooth(section/.14));
    const error=renderedScroll-scrollProgress;
    // Cancel residual forward momentum on a change of scroll direction.
-   if(error*velocity>0&&section<.85)velocity=0;
+   if(error*velocity>0)velocity=0;
    const slope=velocity+omega*error,e=Math.exp(-omega*time);
    renderedScroll=clamp01(scrollProgress+(error+slope*time)*e);
    velocity=(velocity-omega*slope*time)*e;
@@ -717,6 +729,7 @@
    dots.forEach(f=>f(now));demoTelemetry(now);showAlarm(x);
   }
   planetAt(x);
+  if(uploads.length&&!R.getContext().isContextLost())R.initTexture(uploads.shift());
   lens.near=x>.85?.0005:.01;
   if(x<=faceEnd){
    dive=0;C.zoom=1;C.near=.025;C.updateProjectionMatrix();
@@ -739,7 +752,12 @@
    if(x>=bridgeJoin&&worldBody?.loaded.surface&&revision===files.length)projection=bridgeAt(x,now,distance);
    else {paintKey=globeKey="";macro(now,0);}
   }
-  frameElement?.onDeltaPaint?.(renderedScroll,projection);
+  // Avoid repeated DOM writes and layout reads while the camera is stationary.
+  const key=[renderedScroll,innerWidth,innerHeight,revision,!!projection].join('/');
+  if(previousPaint!==key||!scrollReady){
+   previousPaint=key;
+   frameElement?.onDeltaPaint?.(renderedScroll,projection);
+  }
   if(!scrollReady){scrollReady=true;parent.postMessage({type:'delta-center-ready'},location.origin)}
  }
  scrollFrame=render;

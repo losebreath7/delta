@@ -39,17 +39,38 @@ if(viewport.w>767 && window.scrollY<=service.tlMoveTruckIn.scrollTrigger.start){
  gsap.set('.home-service-main,.home-service-truck-cont,.home-service-main-inner',{autoAlpha:1});
 }
 let previousWidth=innerWidth, previousHeight=innerHeight, resizeFrame;
+const room=document.querySelector('#situation-center'),scroller=document.querySelector('.body-inner');
+let anchor,lastStageHeight=room?.firstElementChild.offsetHeight;
+function rememberPosition(){
+ if(previousWidth!==innerWidth||!room||room.firstElementChild.offsetHeight!==lastStageHeight)return;
+ const box=room.getBoundingClientRect();
+ const length=room.offsetHeight-room.firstElementChild.offsetHeight;
+ anchor=box.top>0?null:box.top>=-length?{fraction:-box.top/length}:{after:-box.top-length};
+}
+window.addEventListener('scroll',rememberPosition,{passive:true});
+scroller.addEventListener('scroll',rememberPosition,{passive:true});
 window.addEventListener('resize',()=>{
  cancelAnimationFrame(resizeFrame);
  resizeFrame=requestAnimationFrame(()=>{
    const changedLayout=(previousWidth>767)!==(innerWidth>767);
-   if(changedLayout || (!cityAnimation && previousWidth!==innerWidth)){location.reload();return}
+   if(innerWidth===previousWidth&&room?.firstElementChild.offsetHeight===lastStageHeight)return;
+   const prior=anchor;
+   if(changedLayout){
+    smoothScroll.reInit();
+    ScrollTrigger.defaults({scroller:innerWidth<=767?scroller:window});
+   }
    if(cityAnimation && (previousWidth!==innerWidth || previousHeight!==innerHeight)){
      cityAnimation.revert();
      cityAnimation=gsap.context(()=>service.animationScrubDesktop());
    }
-   previousWidth=innerWidth;previousHeight=innerHeight;
+   previousWidth=innerWidth;previousHeight=innerHeight;lastStageHeight=room?.firstElementChild.offsetHeight;
    smoothScroll.resize?.();ScrollTrigger.refresh();
+   if(prior&&room){
+    const y=innerWidth<=767?scroller.scrollTop:scrollY;
+    const length=room.offsetHeight-room.firstElementChild.offsetHeight;
+    const travel=prior.after!=null?length+prior.after:length*prior.fraction;
+    smoothScroll.scrollTo(y+room.getBoundingClientRect().top+travel,{immediate:true,force:true});
+   }
  });
 });
 for(const btn of document.querySelectorAll('[data-scene]')) btn.addEventListener('click',()=>{

@@ -1,6 +1,7 @@
+import {phoneDrive} from './delta-phone-drive.js?v=1';
 import * as mapAlert from './delta-map-alert.js?v=1';
-import {monitorHandoff} from './delta-monitor-handoff.js?v=1';
-import {junction} from './delta-junction.js?v=24';
+import {monitorHandoff} from './delta-monitor-handoff.js?v=2';
+import {junction} from './delta-junction.js?v=25';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -8,7 +9,10 @@ if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
  const underlay=stage.querySelector('.delta-native-underlay');
  const nativeOutro=underlay.querySelector('.delta-native-outro-frame');
- const handoff=monitorHandoff(stage,nativeOutro);
+ const compact=innerWidth<=767||matchMedia('(pointer:coarse)').matches;
+ const phone=compact?phoneDrive(underlay,stage):null;
+ if(phone)underlay.classList.add('phone-drive');
+ const handoff=monitorHandoff(stage,nativeOutro,phone);
  const unified=continuousTruck(stage);
  stage.addEventListener('delta-unified-ready',()=>send(true));
  let nativeReady=false,nativeStarted=false,nativeW=0,nativeH=0;
@@ -25,7 +29,13 @@ if(section){
  }
  function loadNative(){
   if(!nativeOutro||nativeStarted)return;
-  nativeStarted=true;sizeNative();
+  nativeStarted=true;
+  if(phone){
+   nativeReady=outroArt=true;
+   docRoot.classList.add('delta-outro-enabled');
+   phone.prepare();return;
+  }
+  sizeNative();
   // It must have layout while preloading, but stays transparent until the join.
   nativeOutro.hidden=false;
   const url=new URL(nativeOutro.dataset.src,location.href);
@@ -34,13 +44,17 @@ if(section){
   nativeOutro.src=url.href;
  }
  const matte=stage.querySelector('.delta-native-matte');
- const bend=junction(underlay,nativeOutro);
+ const bend=junction(underlay,nativeOutro,phone);
  let outroArt=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
  const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
  const sectors=createSectorPanels(stage,routeLabels);
- if(!reduced)docRoot.classList.add('delta-road-enabled');
+ if(!reduced){
+  docRoot.classList.add('delta-road-enabled');
+  // Reserve the final layout before swipe momentum or anchors are calculated.
+  if(phone)docRoot.classList.add('delta-road-live','delta-outro-enabled','delta-compact-drive');
+ }
  const storySplit=()=>innerWidth<=767?.365:.413;
  const roadEnd=()=>storySplit()+(1-storySplit())*1094/1196;
  function projection(w,h){return w<h?Math.max(w/77,h/184):Math.max(w/161,h/95)}
@@ -59,15 +73,18 @@ if(section){
   const cover=nativeReady?ramp(p,.008,.113):0;
   let truckPose=null;
   if(nativeReady){
-   sizeNative();
+   if(!phone)sizeNative();
    // Stack the next scene below the opaque industry image. The latter
    // travels out through the top edge; the backgrounds are never blended.
    underlay.hidden=p<=0;
    stage.classList.toggle('is-source-joining',p>0);
    stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
-   const play=nativeOutro.contentWindow?.deltaSource?.play;
-   if(p>0&&play){
+   const play=!phone&&nativeOutro.contentWindow?.deltaSource?.play;
+   if(p>0&&phone){
+    phone.paint(Math.max(.435,p));
+    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
+   }else if(p>0&&play){
     play(Math.max(.435,p));
     truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
    }
@@ -161,9 +178,9 @@ if(section){
     if(ax<8||ax<ay*1.12)return;
     touch.moved=true;surface.classList.add('delta-looking');
    }
-   if(e.cancelable)e.preventDefault();
+   if(ay>ax){clearLook();return;}
    offset(touch.x-t.clientX,touch.y-t.clientY,.007);touch.x=t.clientX;touch.y=t.clientY;
-  },{passive:false});
+  },{passive:true});
   stage.addEventListener('touchend',()=>{touch=null;surface.classList.remove('delta-looking');},{passive:true});
   stage.addEventListener('touchcancel',clearLook,{passive:true});
  }
@@ -192,17 +209,17 @@ if(section){
   if(canvas)canvas.style.transform=offset;
  }
  function update(){
-  const rect=section.getBoundingClientRect(),rootTop=scrollRoot?.getBoundingClientRect().top||0;
+  const rect=section.getBoundingClientRect(),rootTop=innerWidth<=767?(document.querySelector(".body-inner")?.getBoundingClientRect().top||0):0;
   const span=Math.max(1,section.offsetHeight-stage.offsetHeight),travel=rootTop-rect.top;
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
    revealRoom(travel,stage.offsetHeight);
    const h=stage.offsetHeight;
-   const base=(flatRoute?1.55:innerWidth<=767?4.24:5.18)*h;
+   const base=(flatRoute?1.55:phone?4.24:5.18)*h;
    // Match the extra 245svh in delta-outro.css only inside the operator pass.
    const extra=flatRoute?0:2.45*h;
    const intro=flatRoute?4*h:base+1.35*h+extra;
    const orbit=flatRoute?base:.85*base+extra;
-   const route=(innerWidth<=767?16.8:15)*h;
+   const route=(phone?16.8:15)*h;
    const cut=roadEnd(), start=storySplit();
    // Hermite ramp from rest to the original camera speed. Past the join
    // the map, portrait, orbit and driving distances are unchanged.
@@ -231,6 +248,12 @@ if(section){
    current=clamp(travel/span);
    currentActive=rect.bottom>rootTop&&travel>-stage.clientHeight;
   }
+  // Use more of the mobile exit for reading the six advantages.
+  if(phone&&current>roadEnd()){
+   const p=span01(current,roadEnd(),1);
+   const mapped=p<.49?p*.65/.49:p<.91?.65+(p-.49)*.235/.42:.885+(p-.91)*.115/.09;
+   current=roadEnd()+(1-roadEnd())*mapped;
+  }
   // Do not cancel a drag on a few pixels of residual trackpad scrolling.
   if((drag||touch||lookX||lookY)&&(!canLook()||(!drag&&!touch&&Math.abs(current-lookProgress)>.012)))clearLook();
   surface.classList.toggle('is-available',canLook());
@@ -247,7 +270,7 @@ if(section){
    if(current<roadEnd())exitView=null;
   }
   const progress=enhanced&&currentActive&&painted!==null?painted:current;
-  if(current>storySplit()+.16&&!reduced)loadNative();
+  if(current>storySplit()+.16&&!reduced&&!nativeStarted)loadNative();
   stage.style.setProperty('--center-copy-opacity',String(1-clamp(progress/storySplit()/(flatRoute?.85:.17))));
   const outro=enhanced?clamp((progress-(1-(1-roadEnd())*.032))/((1-roadEnd())*.032)):clamp((progress-.94)/.035);
   stage.style.setProperty('--center-globe-opacity',String(outro));
@@ -303,7 +326,7 @@ if(section){
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      frame.contentWindow.deltaMapAlert=mapAlert;
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=28',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=29',document.baseURI).href;
      doc.head.append(script);
     }
    } catch {}

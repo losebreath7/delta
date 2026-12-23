@@ -1,6 +1,6 @@
 // The original SVG extends well beyond its viewBox. Draw the original paths
 // in stage coordinates so the bend can enter from below on tall phones too.
-export function junction(layer,frame){
+export function junction(layer,frame,phone){
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:7;background:white';
  canvas.hidden=true; layer.append(canvas);
@@ -10,16 +10,17 @@ export function junction(layer,frame){
  return function paint(p,ppm,cover){
   canvas.hidden=p>=.435;
   if(canvas.hidden){last=null;return null}
-  const doc=frame.contentDocument,w=layer.clientWidth,h=layer.clientHeight;
+  const doc=phone?document:frame.contentDocument,w=layer.clientWidth,h=layer.clientHeight;
   const dp=Math.min(devicePixelRatio,1.6);
   key=[p,w,h,dp].join('/');
   if(last===key)return pose;
   if(!art)art=Array.from(doc.querySelectorAll('.home-service-road-center svg path'),el=>({
     path:new Path2D(el.getAttribute('d')),fill:el.getAttribute('fill'),color:el.getAttribute('stroke'),width:+el.getAttribute('stroke-width')
   }));
-  const k=w/frame.contentWindow.innerWidth,top=parseFloat(frame.style.top)||0;
-  const flat=doc.querySelector('.home-service-truck-sq').getBoundingClientRect();
-  const lane=doc.querySelector('.home-service-road-big-img').getBoundingClientRect();
+  const k=phone?1:w/frame.contentWindow.innerWidth,top=phone?0:parseFloat(frame.style.top)||0;
+  const width=Math.min(.79*w,1.08*h);
+  const flat=phone?{width,height:0,x:w*.46-width/2,y:h*.5}:doc.querySelector('.home-service-truck-sq').getBoundingClientRect();
+  const lane=phone?{height:width*.44}:doc.querySelector('.home-service-road-big-img').getBoundingClientRect();
   if(!flat.width||!lane.height)return pose;
   const pw=Math.round(w*dp),ph=Math.round(h*dp);
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}

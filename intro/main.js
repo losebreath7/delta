@@ -11,7 +11,7 @@ if(matchMedia('(max-width:767px)').matches){
 }
 const planet=createPlanet(canvas,{errorEl:document.querySelector('#planet-error')});
 planet.resize();
-window.addEventListener('resize',()=>{planet.resize();ScrollTrigger.refresh();});
+window.addEventListener('resize',()=>planet.resize());
 canvas.addEventListener('pointerdown',()=>{document.querySelector('#planet-note').style.opacity=0;});
 const heroWatch=new IntersectionObserver(([entry])=>{const covered=document.querySelector('#hero-rise')?.dataset.covered==='1';if(entry.isIntersecting&&!covered&&!document.hidden)planet.resume();else planet.pause();},{root:innerWidth<=767?document.querySelector('.body-inner'):null,threshold:.15});
 heroWatch.observe(document.querySelector('.hero'));

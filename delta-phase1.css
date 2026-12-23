@@ -75,3 +75,27 @@
  .delta-route-index ol{grid-template-columns:1fr}
 }
 
+/* One touch surface, including the partially visible entrance. */
+.delta-center-stage{touch-action:pan-y pinch-zoom;overflow:clip}
+.delta-center-stage .delta-center-frame,.delta-center-stage .delta-native-outro-frame{pointer-events:none!important}
+.delta-center-stage .delta-center-poster{pointer-events:none}
+@media (pointer:coarse),(max-width:767px){
+ .delta-center-stage .delta-center-grab-zone{pointer-events:auto;z-index:10;touch-action:pan-y pinch-zoom}
+ .delta-center-stage .delta-center-grab-hint{display:none}
+}
+.delta-native-underlay.phone-drive .delta-native-matte{
+ background:linear-gradient(to bottom,#fff 0 calc(var(--phone-line) - var(--phone-road)/2),#101114 calc(var(--phone-line) - var(--phone-road)/2) calc(var(--phone-line) + var(--phone-road)/2),color-mix(in srgb,#fff,#0c0c0c calc(var(--phone-fill)*100%)) calc(var(--phone-line) + var(--phone-road)/2))
+}
+.delta-phone-truck,.delta-phone-benefits{position:absolute;z-index:6;pointer-events:none}
+.delta-phone-benefits{top:var(--phone-line);bottom:0;left:7%;right:7%;color:white;font-family:Exo,Arial,sans-serif}
+.delta-phone-benefits article{position:absolute;top:min(8svh,12vw);width:100%}
+.delta-phone-benefits span{color:#8fa4c4;font-size:clamp(12px,3.8vw,18px)}
+.delta-phone-benefits h3{font:600 clamp(18px,min(6vw,4svh),36px)/1.12 Exo,Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase;margin:2svh 0}
+.delta-phone-benefits p{font-size:clamp(15px,min(4.5vw,2.4svh),22px);line-height:1.35;max-width:38ch;margin:0}
+@media(max-height:520px) and (orientation:landscape){
+ .delta-phone-benefits article{top:3svh}
+ .delta-phone-benefits h3{font-size:5svh;margin:1.2svh 0}
+ .delta-phone-benefits p{font-size:clamp(13px,3.8svh,18px);max-width:64ch}
+}
+
+html.delta-compact-drive.delta-road-enabled #situation-center:not(.center-static){height:3404svh}

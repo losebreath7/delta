@@ -1,13 +1,14 @@
 /* One live monitoring iframe, promoted above the sticky story only during
  * its final camera reframe. It never reloads or creates a duplicate truck. */
-export function monitorHandoff(stage,nativeFrame){
+export function monitorHandoff(stage,nativeFrame,phone){
  const section=document.getElementById('delta-hero-reveal-section');
  const frame=document.getElementById('delta-hero-reveal-frame');
  if(!section||!frame)return {update(){},preload(){}};
  const clamp=t=>Math.max(0,Math.min(1,t));
  let available=false,previous='',nativeHidden=false,api=null,final=false;
- const preload=()=>{if(!frame.getAttribute('src'))frame.src=frame.dataset.src;};
+ const preload=()=>{if(phone&&frame.loading==='lazy')frame.loading='eager';if(!frame.getAttribute('src'))frame.src=frame.dataset.src;};
  function hideNativeTruck(yes){
+  if(phone){phone.hide(yes);return;}
   let truck;
   try{truck=nativeFrame.contentDocument?.querySelector('.home-service-truck')}catch{}
   if(!truck||nativeHidden===yes)return;
@@ -20,6 +21,7 @@ export function monitorHandoff(stage,nativeFrame){
  }
  frame.addEventListener('load',()=>{available=false;api=null;previous='';hideNativeTruck(false);});
  function nativeBounds(){
+  if(phone)return phone.bounds();
   try{
    const sprite=nativeFrame.contentDocument?.querySelector('.home-service-truck-car');
    if(!sprite)return null;
@@ -30,7 +32,7 @@ export function monitorHandoff(stage,nativeFrame){
   }catch{return null;}
  }
  function update(p,nativeReady,rootTop=0){
-  if(p>.25)preload();
+  if(p>.25&&!available)preload();
   const next=section.getBoundingClientRect();
   const screen=stage.getBoundingClientRect();
   api=getApi();available=!!api?.ready;
@@ -58,7 +60,7 @@ export function monitorHandoff(stage,nativeFrame){
    if(!final){api.settle();final=true;previous='';}
    // At the exact docked frame the visitor may interact immediately, even
    // while the following document section is catching up.
-   frame.style.pointerEvents='auto';frame.removeAttribute('tabindex');
+   frame.style.pointerEvents=phone?'none':'auto';frame.removeAttribute('tabindex');
    hideNativeTruck(true);return;
   }
   final=false;frame.style.pointerEvents='none';frame.tabIndex=-1;
