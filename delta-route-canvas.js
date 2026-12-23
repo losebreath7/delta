@@ -6,7 +6,7 @@ export async function canvasRoute(stage){
  const names=['delta-center-poster','delta-earth/caspian','delta-route/caspian-water-v22','delta-route/shore-landing-v23',...Array.from({length:6},(_,i)=>'route/'+i)];
  const [room,lake,waves,landing,...tiles]=await Promise.all(names.map(async name=>{
   const image=new Image();
-  image.src=new URL('./assets/'+name+'.webp'+(name==='delta-center-poster'?'?v=2':''),import.meta.url);
+  image.src=new URL('./assets/'+name+'.webp'+(name==='delta-center-poster'?'?v=3':''),import.meta.url);
   await image.decode();return image;
  }));
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d',{alpha:false});
@@ -54,8 +54,8 @@ export async function canvasRoute(stage){
    if(x>.096&&x<.49){
     const {signal,card,waves}=alarmAt(x<.19?x:.19+(x-.19)*.62);
     c.save();
-    c.translate(width*.052,shift-height*.093);
-    const unit=width*.73/3072;
+    c.translate(width*.045,shift-height*.079);
+    const unit=width*.63/3072;
     c.scale(unit,unit);
     for(const u of waves){
      if(u<=0||u>=1)continue;

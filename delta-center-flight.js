@@ -165,26 +165,175 @@
     float weight=(1.-smoothstep(8.7,14.4,abs(lx)))*(1.-smoothstep(-.105,-.083,portrait.z));
     float openLid=1.-shut*.90;
     float up=ly-high, down=ly-low;
-    float crease=exp(-pow((up-3.54+.12*sin(lx*.54))/.80,2.))*weight;
+    float lidCrease=exp(-pow((up-3.54+.12*sin(lx*.54))/.80,2.))*weight;
     float upperSkin=exp(-pow((up-1.72)/1.20,2.))*weight;
     float upperContact=exp(-pow((up+.22)/.63,2.))*weight;
     float lowerRoll=exp(-pow((down+.94)/.94,2.))*weight;
     float fold=exp(-pow((down+3.46-.11*sin(lx*.38))/1.12,2.))*weight;
     float inner=exp(-pow((lx+11.7)/2.3,2.)-pow((ly+.29)/1.55,2.))*(1.-smoothstep(-.102,-.087,portrait.z));
     float micro=texture2D(detailNoise,vec2(lx,ly)*.039+portrait.z*2.).g;
-    float wet=exp(-pow((down+.055+.044*sin(lx*1.23))/.245,2.))*weight*openLid;
-    float catchLight=wet*(.27+.54*exp(-pow((lx+4.1)/4.3,2.)))*(.77+.23*micro);
-    diffuseColor.rgb*=1.-(.10*crease+.10*upperContact+.091*fold)*openLid;
+    float lidWet=exp(-pow((down+.055+.044*sin(lx*1.23))/.245,2.))*weight*openLid;
+    float catchLight=lidWet*(.27+.54*exp(-pow((lx+4.1)/4.3,2.)))*(.77+.23*micro);
+    diffuseColor.rgb*=1.-(.10*lidCrease+.10*upperContact+.091*fold)*openLid;
     diffuseColor.rgb+=vec3(.033,.022,.017)*upperSkin*openLid;
     diffuseColor.rgb+=vec3(.025,.013,.010)*lowerRoll*openLid;
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,.77,.76),inner*.48*openLid);
     diffuseColor.rgb+=vec3(.090,.076,.064)*catchLight;
     #include <roughnessmap_fragment>
-    roughnessFactor=mix(roughnessFactor,.31,wet*.57);
+    roughnessFactor=mix(roughnessFactor,.31,lidWet*.57);
    `);
   };
   mat.needsUpdate=true;
  });
+
+ function installObservationDeck(){
+  const view=new T.ShaderMaterial({
+   uniforms:{land:{value:null},cloudLayer:{value:null},drift:{value:0}},
+   vertexShader:`
+    varying vec3 pos;
+    void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+   fragmentShader:`
+    varying vec3 pos;
+    uniform sampler2D land,cloudLayer;
+    uniform float drift;
+    float hash(vec2 p){
+     vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+     q+=dot(q,q.yzx+33.33);
+     return fract((q.x+q.y)*q.z);
+    }
+    void main(){
+     vec3 d=normalize(pos-cameraPosition);
+     float lon=atan(d.z,abs(d.x));
+     vec2 grid=vec2(lon*sign(d.x),asin(d.y))*85.;
+     vec2 id=floor(grid);
+     float b=hash(id),r=length(fract(grid)-.16-.68*vec2(hash(id+2.),hash(id+7.)));
+     float stars=pow(b,10.)*(exp(-r*r*160.)+pow(b,26.)*.22*exp(-r*r*19.));
+     vec3 col=vec3(.002,.005,.014)+stars*vec3(.76,.87,1.);
+     vec3 axis=normalize(vec3(0.,-1.,-.205));
+     float mu=dot(d,axis),h=mu-.095;
+     vec3 blue=vec3(.035,.31,1.);
+     if(h>0.){
+      float t=mu-sqrt(max(0.,mu*mu-.095*.095));
+      vec3 n=normalize(d*t-axis);
+      vec2 uv=vec2(.43+n.x*1.75+drift,.57+n.z*1.9);
+      vec3 soil=texture2D(land,uv).rgb;
+      float c=texture2D(cloudLayer,uv).r;
+      float mist=texture2D(cloudLayer,fract(uv*3.1)).r;
+      col=vec3(.008,.066,.19)+soil*vec3(.25,.42,.61);
+      col+=vec3(.63,.82,1.)*smoothstep(.13,.82,c*.76+mist*.45);
+      col=mix(col,blue,.74*exp(-h*23.));
+     }
+     col+=blue*.62*exp(-abs(h)*39.)+vec3(.87,.98,1.)*exp(-abs(h)*260.);
+     gl_FragColor=vec4(col,1.);
+    }`
+  });
+  const rim=flat(0x293d53),frame=flat(0x0b121d),led=flat(0x92d6ff);
+  for(const side of [-1,1]){
+   const wall=group(S,side*6.57,0,6.5,-side*Math.PI/2);
+   plane(wall,0,2.65,0,13,4.18,view);
+   for(const [y,dir] of [[.66,1],[4.72,-1]]){
+    box(wall,0,y-dir*.42,0,13,.84,.15,frame);
+    box(wall,0,y,.07,13,.09,.18,rim);
+    box(wall,0,y-dir*.09,.114,13,.019,.02,led);
+   }
+   for(let i=-2;i<=2;i++){
+    const x=i*3.2;
+    box(wall,x,2.69,.035,.135,4.06,.12,frame);
+    box(wall,x,2.69,.108,.073,4.06,.035,rim);
+    for(const y of [.89,4.49])box(wall,x,y,.11,.027,.29,.04,led);
+   }
+  }
+  amber.color.set(0x72bcff);warm.color.set(0xe0f3ff);edgeLight.color.set(0xc0ddff);
+  S.traverse(o=>{if(o.isPointLight&&Math.abs(o.position.x)>5.8)o.color.set(0x89bfff)});
+  desk.color.set(0x384759);
+  for(const key of [0xc0a384,0xc8a685,0xb29679])mats[key]?.color.set(0x233349);
+  return view.uniforms;
+ }
+ const windows=installObservationDeck();
+ function instrumentWall(){
+  const map=screens[0].map,c=map.image.getContext('2d');
+  const path=points=>{const p=new Path2D();for(const [x,y] of points)p.lineTo(x,y);return p};
+  const outline=path(border);
+  c.save();
+  c.fillStyle='#020b18';c.fillRect(0,0,3072,1024);
+  c.lineWidth=1;c.strokeStyle='#122945';
+  for(let x=28;x<108;x+=2)c.stroke(path([projectKZ(x,32),projectKZ(x,61)]));
+  for(let y=36;y<61;y+=2)c.stroke(path(Array.from({length:90},(_,j)=>projectKZ(j+22,y))));
+  c.strokeStyle='#244064';c.lineWidth=2;
+  for(const line of region)c.stroke(path(line));
+  for(let x=650;x<2430;x+=16){
+   c.fillStyle='#5680b3';c.fillRect(x,984,2,x%80===10?16:6);
+  }
+  c.save();c.translate(0,15);c.fillStyle='#0a295d';c.fill(outline);c.strokeStyle='#3e79df';c.stroke(outline);c.restore();
+  const g=c.createLinearGradient(0,80,0,938);
+  g.addColorStop(0,'#0a1c38');g.addColorStop(.64,'#174594');g.addColorStop(1,'#0c2252');
+  c.fillStyle=g;c.shadowColor='#2878ff';c.shadowBlur=27;c.fill(outline);
+  c.strokeStyle='#78bdff';c.lineWidth=3;c.stroke(outline);c.shadowBlur=0;
+  c.save();c.clip(outline);c.fillStyle='#87bfff60';
+  const tile=document.createElement("canvas");tile.width=tile.height=12;
+  const pen=tile.getContext("2d");pen.fillStyle="#87bfff60";pen.fillRect(0,0,2,2);
+  c.fillStyle=c.createPattern(tile,"repeat");c.fillRect(700,84,1640,900);
+  for(const [,x,y] of hubs){
+   const glow=c.createRadialGradient(x,y,1,x,y,98);
+   glow.addColorStop(0,'#28dcff9a');glow.addColorStop(1,'#247cff00');
+   c.fillStyle=glow;c.fillRect(x-98,y-98,196,196);
+  }
+  c.restore();
+  for(const route of routes){
+   const [x,y,X,Y,m]=route;
+   const n=route[5]=(y+Y)/2-Math.min(134,Math.abs(X-x)*.39);
+   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(m,n,X,Y);
+   c.strokeStyle='#54ccff';c.lineWidth=2.6;c.shadowBlur=9;c.shadowColor='#2680ff';c.stroke();
+  }
+  for(const [i,[name,x,y]] of hubs.entries()){
+   c.shadowBlur=14;c.shadowColor='#80edff';c.fillStyle='white';
+   c.beginPath();c.arc(x,y,i?6:10,0,7);c.fill();
+   c.shadowBlur=0;c.beginPath();c.arc(x,y,i?13:22,0,7);c.strokeStyle='#9ce7ff';c.lineWidth=2;c.stroke();
+   const left=[9,11,12].includes(i),dy=[-31,39,-17,33,35,-19,-19,-18,34,35,37,-17,-17,32,41,26,-18][i];
+   c.font='bold '+(i?24:32)+'px Arial';c.textAlign=left?'right':'left';c.lineWidth=7;c.strokeStyle='#091e43';c.lineJoin='round';
+   const dx=left?-10:12;
+   c.strokeText(name,x+dx,y+dy);c.fillText(name,x+dx,y+dy);
+  }
+  brand(c,51,32,260);c.font='bold 30px Arial';c.textAlign='center';
+  c.fillText('КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1536,64);
+  c.font='26px monospace';c.fillStyle='#92cbff';c.fillText('UTC +5',2900,63);
+  c.restore();map.needsUpdate=true;
+  const panels=new Set();
+  S.traverse(o=>{const t=o.material?.map;if(t?.image?.width===512&&t.image.height===828)panels.add(t)});
+  [...panels].slice(0,2).forEach((t,index)=>{
+   const ctx=t.image.getContext('2d');
+   function paint(time){
+    ctx.fillStyle='#030d1c';ctx.fillRect(0,0,512,828);
+    for(let j=0;j<3;j++){
+     const n=index*3+j,blue=n%2?'#51e3f7':'#679dff';
+     ctx.save();ctx.translate(14,j*277+2);
+     ctx.fillStyle='#2e527a';ctx.fillRect(0,0,484,2);
+     ctx.fillStyle=blue;ctx.fillRect(0,0,48,5);
+     ctx.fillStyle='#d5eaff';ctx.font='bold 31px Arial';
+     ctx.fillText(['Объекты в сети','Транспорт','Оборудование','Датчики','События за час','Доступность'][n],0,46);
+     ctx.fillStyle='white';ctx.font='bold 66px Arial';ctx.fillText(['1 284','846','438','2 434','42','99,8 %'][n],0,128);
+     ctx.fillStyle='#132945';
+     for(let i=0;i<4;i++)ctx.fillRect(0,151+31*i,484,2);
+     const phase=Math.floor(time/live[index].period);
+     ctx.strokeStyle=blue;ctx.lineWidth=4;ctx.beginPath();
+     for(let i=0;i<=60;i++){
+      const u=i+phase+n*13,h=43+18*Math.sin(.28*u)+11*Math.cos(.58*u)+8*Math.sin(u*5.7);
+      ctx.lineTo(i*8,244-h);
+      if(n%2&&i%2===0){ctx.fillStyle=blue;ctx.fillRect(i*8,244,7,-h)}
+     }
+     if(!(n%2)){
+      ctx.stroke();ctx.lineTo(480,244);ctx.lineTo(0,244);
+      const fade=ctx.createLinearGradient(0,158,0,244);fade.addColorStop(0,'#326cffc0');fade.addColorStop(1,'#326cff05');
+      ctx.fillStyle=fade;ctx.fill();
+     }
+     ctx.restore();
+    }
+    t.needsUpdate=true;
+   }
+   live[index].update=paint;paint(0);
+  });
+ }
+ instrumentWall();
 
  // Keep route markers on the wall; telemetry is on the operator screens.
  const mint='#88fce1',warn='#ffd08a';
@@ -445,8 +594,12 @@
   return Math.exp((2*f3-3*f2+1)*Math.log(y)+(f3-2*f2+f)*(b-a)*slope(i)+(-2*f3+3*f2)*Math.log(z)+(f3-f2)*(b-a)*slope(i+1));
  }
  function planetAt(x){
-  if(x>.38&&!worldBody)worldBody=makeWorld();
-  if(!worldBody)return;
+  if(!worldBody){
+   worldBody=makeWorld();
+   windows.land=worldBody.u.surface;windows.cloudLayer=worldBody.u.clouds;
+  }
+  windows.drift.value=.008*Math.sin(performance.now()*.00017)+x*.018;
+  if(x<.38){worldBody.group.visible=false;return;}
   const {group,body,halo,u,loaded}=worldBody;
   if(!loaded.surface){group.visible=false;return;}
   if(!planetSignal){planetSignal=true;parent.postMessage({type:'delta-center-planet-ready'},location.origin);}

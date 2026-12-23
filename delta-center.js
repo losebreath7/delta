@@ -132,7 +132,7 @@ if(section){
   if(failed)return;
   failed=true;clearLook();
   try{
-   const {canvasRoute}=await import('./delta-route-canvas.js?v=28');
+   const {canvasRoute}=await import('./delta-route-canvas.js?v=29');
    flatRoute=await canvasRoute(stage);lastInset=-1;
    frame.hidden=true;frame.onDeltaPaint=null;
    section.style.height=innerWidth<=767?'3000svh':'2700svh';
@@ -344,7 +344,7 @@ if(section){
     return;
    }
    if(e.source!==frame.contentWindow||e.origin!==location.origin)return;
-   if(e.data?.type==='delta-center-ready'){ready=true;stage.classList.add('is-ready');send(true);}
+   if(e.data?.type==='delta-center-ready'){ready=true;send(true);}
    if(e.data?.type==='delta-center-motion-ready'){enhanced=true;send(true);}
  
    if(e.data?.type==='delta-center-planet-ready')stage.classList.add('has-space-planet');
@@ -359,7 +359,8 @@ if(section){
     if(doc&&frame.contentWindow.location.origin===location.origin&&frame.contentWindow.location.pathname.endsWith('/delta-situation-center.html')){
      frame.contentWindow.deltaMapAlert=mapAlert;
      const script=doc.createElement('script');
-     script.src=new URL('delta-center-flight.js?v=30',document.baseURI).href;
+     script.src=new URL('delta-center-flight.js?v=31',document.baseURI).href;
+     script.onerror=useCanvas;
      doc.head.append(script);
     }
    } catch {}
@@ -368,6 +369,7 @@ if(section){
   // Same-origin callback keeps the truck and captions on the very frame
   // rendered by the camera, including slow wheel input and rapid reversals.
   frame.onDeltaPaint=(progress,view)=>{painted=progress;
+   if(!stage.classList.contains('is-ready'))stage.classList.add('is-ready');
    if(view&&progress>=roadEnd()&&current>=roadEnd())exitView=view;
    if(!exitView)paintOutro(progress,view)};
   requestAnimationFrame(update);
