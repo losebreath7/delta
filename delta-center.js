@@ -213,6 +213,23 @@ if(section){
   stage.addEventListener('touchend',()=>{touch=null;surface.classList.remove('delta-looking');},{passive:true});
   stage.addEventListener('touchcancel',clearLook,{passive:true});
  }
+ function storyLengths(h){
+   const base=(flatRoute?1.55:phone?4.24:5.18)*h;
+   // Match the extra 245svh in delta-outro.css only inside the operator pass.
+   const extra=flatRoute?0:2.45*h;
+   const intro=flatRoute?4*h:base+1.35*h+extra;
+   const orbit=flatRoute?base:.85*base+extra;
+   const route=(phone?16.8:15)*h;
+   return {base,extra,intro,orbit,route};
+ }
+ section.navigationOffset=key=>{
+  const h=stage.offsetHeight,span=section.offsetHeight-h;
+  if(!docRoot.classList.contains('delta-road-enabled')||span<=h)return null;
+  const {intro,route}=storyLengths(h);
+  if(key==='industries')return intro+route*.055;
+  if(key==='advantages')return intro+route+(span-intro-route)*(phone?.63:.74);
+  return null;
+ };
  function send(force=false){
   if(!loaded||failed)return;
   const precision=.000001;
@@ -243,12 +260,7 @@ if(section){
   if(docRoot.classList.contains('delta-road-enabled')&&span>stage.offsetHeight){
    revealRoom(travel,stage.offsetHeight);
    const h=stage.offsetHeight;
-   const base=(flatRoute?1.55:phone?4.24:5.18)*h;
-   // Match the extra 245svh in delta-outro.css only inside the operator pass.
-   const extra=flatRoute?0:2.45*h;
-   const intro=flatRoute?4*h:base+1.35*h+extra;
-   const orbit=flatRoute?base:.85*base+extra;
-   const route=(phone?16.8:15)*h;
+   const {base,extra,intro,orbit,route}=storyLengths(h);
    const cut=roadEnd(), start=storySplit();
    // Hermite ramp from rest to the original camera speed. Past the join
    // the map, portrait, orbit and driving distances are unchanged.

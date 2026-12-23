@@ -1,0 +1,15 @@
+.booting #delta-nav{display:none}
+#delta-nav{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));z-index:100000;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font:500 16px/1.2 "Exo 2",Arial,sans-serif}
+#delta-nav button,#delta-links{pointer-events:auto;background:#101b2d;color:white;border:1px solid #ffffff26;box-shadow:0 6px 25px #02133126}
+#delta-nav button{padding:0;width:118px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:24px;transition:background .18s}
+#delta-nav button[aria-expanded=true],#delta-nav button:hover{background:#386ee2}
+#delta-nav img{width:82px;height:auto;display:block}
+#delta-links[hidden]{display:none}
+#delta-links{margin-top:8px;max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;width:min(264px,90vw);border-radius:20px;padding:8px;box-sizing:border-box}
+#delta-nav a{display:block;color:white;text-decoration:none;padding:10px 14px;border-radius:12px;font:inherit}
+#delta-nav a:hover,#delta-nav a:focus-visible{background:#ffffff1a}
+#delta-nav :focus-visible{outline:2px solid #88b7ff;outline-offset:-2px}
+#delta-nav a[href="#contact-inquiry"]{color:#aac9ff}
+@media(max-width:767px){#delta-nav{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}#delta-nav button{width:100px}#delta-nav img{width:70px}#delta-nav a{padding-block:12px}}
+@media(prefers-reduced-motion:no-preference){#delta-links:not([hidden]){animation:deltaMenuIn .16s ease-out}@keyframes deltaMenuIn{from{opacity:0;transform:translateY(-5px)}}}
+#delta-nav:has(button[aria-expanded=true]){pointer-events:auto}
