@@ -2,7 +2,7 @@ import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
-import {junction} from './delta-junction.js?v=25';
+import {junction} from './delta-junction.js?v=30';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -69,35 +69,63 @@ if(section){
   const p=span01(progress,roadEnd(),1), split=storySplit();
   const distance=span01(progress,split,1)*1196;
   if(view)docRoot.classList.add('delta-road-live');
-  if(!view){sectors.paint(0,0,null);unified.paint(0);underlay.hidden=true;stage.classList.remove('is-source-joining');return}
+  if(!view){bend.reset();sectors.paint(0,0,null);unified.paint(0);underlay.hidden=true;stage.classList.remove('is-source-joining');return}
   if(p>0&&outroArt)docRoot.classList.add('delta-road-live');
-  const cover=nativeReady?ramp(p,.008,.113):0;
+  const ppm=projection(stage.clientWidth,stage.clientHeight);
   let truckPose=null;
   if(nativeReady){
    if(!phone)sizeNative();
-   // Stack the next scene below the opaque industry image. The latter
-   // travels out through the top edge; the backgrounds are never blended.
-   underlay.hidden=p<=0;
-   stage.classList.toggle('is-source-joining',p>0);
-   stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
-   matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
-   const play=!phone&&nativeOutro.contentWindow?.deltaSource?.play;
-   if(p>0&&phone){
-    phone.paint(Math.max(.435,p));
-    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
-   }else if(p>0&&play){
-    play(Math.max(.435,p));
-    truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
+
+   // Begin the overhead-to-profile sequence as the trailer clears the curve.
+   // Preserve the original timing from the first benefit onwards.
+   const camera=p<.331?.435+.07*ramp(p,.285,.331)
+    :p<.65?.505+.145*(p-.331)/(.65-.331):p;
+   matte.style.setProperty('--native-surround',String(ramp(camera,.569,.624)));
+   if(p>0){
+    if(phone)phone.paint(camera);
+    else nativeOutro.contentWindow?.deltaSource?.play?.(camera);
    }
+   truckPose=bend(p,ppm,distance,view,camera);
+   const joining=p>0||!!truckPose;
+   underlay.hidden=!joining;
+   stage.classList.toggle('is-source-joining',joining);
   }
-  sectors.paint(distance,cover,view);
+  // The field and its mask share the junction's world coordinates.
+  // On the bend the camera tracks right, carrying the field off the left edge.
+  let fieldLift=0;
+  if(nativeReady && (p>0||truckPose)){
+   const h=stage.clientHeight,w=stage.clientWidth;
+   let dx=-2*w,dy=0,zoom=1,edge='none';
+   if(truckPose){
+    const {left,up,scale}=truckPose;
+    const base=14*projection(w,h)/244;
+    if(p>0){
+     zoom=scale/base;
+    dx=left+251*scale-w*.5*zoom;
+    // Tuck the image under the road. Only the canvas draws the visible shoulder.
+    dy=up+449*scale-h*zoom;
+    }else dx=0;
+    const spine=(left+251*scale-dx)/zoom;
+    const top=(up+205*scale-dy)/zoom,bottom=(up+448*scale-dy)/zoom;
+    edge='polygon(0 0,100% 0,100% '+bottom+'px,'+spine+'px '+bottom+'px,'+spine+'px '+top+'px,0 '+top+'px)';
+   }
+   fieldLift=truckPose?clamp(-dy/h):1;
+   // Feather only the right edge before it scrolls into the viewport.
+   stage.style.setProperty('--junction-cover',truckPose?'block':'none');
+   stage.style.setProperty('--field-white',String(ramp(p,.065,.153)));
+   stage.style.setProperty('--field-edge',edge);
+   stage.style.setProperty('--field-motion','translate3d('+dx+'px,'+dy+'px,0) scale('+zoom+')');
+   stage.style.setProperty('--delta-outgoing-y',(-fieldLift*h)+'px');
+  }
+  sectors.paint(distance,fieldLift,view);
   if(p<=0||!nativeReady){
    const w=stage.clientWidth,h=stage.clientHeight,ppm=view.scale*w;
    truckPose={x:w*view.anchorX-3.3*ppm,y:h*view.anchorY+view.lead*ppm,
      length:17.2*ppm/.952,heading:Math.PI/2,cabYaw:0,trailerYaw:0};
   }
-  unified.paint(truckPose?Math.max(1,distance):0,truckPose);
-  stage.style.setProperty('--delta-industry-truck-opacity',nativeReady&&p>0&&!truckPose?'0':'1');
+  const overhead=truckPose&&!truckPose.inSequence;
+  unified.paint(overhead?Math.max(1,distance):0,overhead?truckPose:null);
+  stage.style.setProperty('--delta-industry-truck-opacity',overhead?'1':'0');
  }
  let exitView=null,flatRoute=null;
  async function useCanvas(){

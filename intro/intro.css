@@ -116,3 +116,23 @@
 }
 .delta-intro #who .who-slot{display:inline-grid;justify-content:center}
 .delta-intro #who .who-slot.is-scrambling{color:#d8e6ff;transform:scaleX(.82)}
+
+/* DELTA, frame 231. The existing about grid retains its scroll timing. */
+.delta-intro #who .who-title{
+ font:500 clamp(20px,3.02vw,86px)/1.42 Onder,sans-serif;
+ letter-spacing:0;white-space:nowrap
+}
+.delta-intro .who-message{
+ position:relative;z-index:3;margin:0;padding:0 4vw 12svh;background:#fff;
+ text-align:center;color:#5687f4;font:500 min(1.25vw,36px)/2.08334 Onder,sans-serif;
+ letter-spacing:.1em
+}
+.delta-intro #about .about-title{
+ font:500 min(1.68vw,3.4svh)/2.37 Onder,sans-serif;
+ max-width:none;letter-spacing:0
+}
+@media(max-width:1100px){
+ .delta-intro #who .who-title{font-size:5.8vw}
+ .delta-intro .who-message{font-size:2.08vw;padding-bottom:7svh}
+ .delta-intro #about .about-title{font-size:min(3.32vw,20px)}
+}
