@@ -2,8 +2,19 @@
 // in stage coordinates so the bend can enter from below on tall phones too.
 export function junction(layer,frame,phone){
  const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
- canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:7;background:white';
- canvas.hidden=true; layer.append(canvas);
+ canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none';
+ canvas.hidden=true;canvas.className='delta-bend';layer.parentElement.append(canvas);
+ // A fixed tile keeps the grain attached to the road on reverse scroll.
+ const tile=document.createElement('canvas');tile.width=tile.height=384;
+ const g=tile.getContext('2d');let seed=39;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ g.fillStyle='#161a1e';g.fillRect(0,0,384,384);
+ for(let i=0;i<32000;i++){
+  const x=rand()*384,y=rand()*384,l=1+rand()*9;
+  g.strokeStyle=rand()<.52?'rgba(0,0,0,.13)':'rgba(139,149,162,.026)';
+  g.beginPath();g.moveTo(x,y);g.lineTo(x+l*.64,y-l);g.stroke();
+ }
+ const grain=c.createPattern(tile,'repeat');
  const mix=(x,y,k)=>x+(y-x)*k;
  const ramp=(p,a,b)=>{let t=Math.min(1,Math.max(0,(p-a)/(b-a)));return t*t*(3-2*t)};
  let art,key,last,pose;
@@ -42,33 +53,49 @@ export function junction(layer,frame,phone){
   const x=Math.min(targetX,scale*(ax-251+w*.5*244/(14*ppm)));
   const left=x-scale*ax,up=y-scale*ay;
   c.translate(left,up);c.scale(scale,scale);
-  c.save();c.translate(784,663);c.rotate(Math.PI);
-  for(const a of art){
-   if(a.fill){c.fillStyle=a.fill;c.fill(a.path)}
-   if(a.color){c.strokeStyle=a.color;c.lineWidth=a.width;c.stroke(a.path)}
+  // One continuous asphalt silhouette, including the long straight sections.
+  const surface=new Path2D();
+  surface.addPath(art[0].path,new DOMMatrix([-1,0,0,-1,784,663]));
+  const far=(w-left)/scale+4,near=-left/scale-4;
+  if(far>3200)surface.rect(3200,419.24,far-3200,243.76);
+  if(near<-1800)surface.rect(near,180,-1800-near,244);
+  c.save();c.clip(surface);
+  c.fillStyle='#0c0c0c';c.fillRect(near,-up/scale-2,w/scale+10,h/scale+6);
+  const texture=1-ramp(p,.32,.432);
+  if(texture){
+   c.globalAlpha=texture;c.fillStyle=grain;
+   c.fillRect(near,-up/scale-2,w/scale+10,h/scale+6);
+   // Arc length keeps the dash spacing continuous through the turn.
+   for(const offset of [-108,0,108]){
+    const radius=427-offset;
+    c.beginPath();c.moveTo(251+offset,-4100);
+    c.arc(678,114,radius,Math.PI,Math.PI/2,true);c.lineTo(4200,541-offset);
+    c.setLineDash(offset?[]:[68,124]);
+    c.lineWidth=offset?2.6:3;
+    c.strokeStyle=offset?'#81858a':'#a0a4a8';
+    c.stroke();
+   }
+   c.setLineDash([68,124]);c.strokeStyle='#919599';c.lineWidth=3;
+   c.beginPath();c.moveTo(90,302);c.lineTo(-4000,302);c.stroke();
+   c.setLineDash([]);c.lineWidth=2.6;c.strokeStyle='#81858a';
+   for(const y of [194,410]){
+    c.beginPath();c.moveTo(90,y);c.lineTo(-4000,y);c.stroke();
+   }
+  }
+  if(texture<1){
+   c.globalAlpha=1-texture;c.translate(784,663);c.rotate(Math.PI);
+   for(const a of art.slice(1)){
+    if(a.fill){c.fillStyle=a.fill;c.fill(a.path)}
+    if(a.color){c.strokeStyle=a.color;c.lineWidth=a.width;c.stroke(a.path)}
+   }
   }
   c.restore();
-  function arm(start,end,center,vertical=false){
-   if(start>=end)return;
-   c.save();
-   if(vertical)c.transform(0,1,1,0,0,0);
-   c.fillStyle='#0c0c0c';c.fillRect(start,center-122,end-start,244);
-   c.strokeStyle='#1f1f1f';c.lineWidth=6;c.setLineDash([36,79]);
-   c.lineDashOffset=start;
-   for(const dy of [-46,46]){
-    c.beginPath();c.moveTo(start,center+dy);c.lineTo(end,center+dy);c.stroke();
-   }
-   c.restore();
-  }
-  arm(-left/scale-2,1,302);arm(783,(w-left)/scale+2,541);
-  arm(-up/scale-2,1,250,true);
-  const match=1-ramp(p,.105,.174);
-  if(match){
-   c.globalAlpha=match;c.fillStyle='#161a1d';c.fillRect(129,-up/scale-1,242,up/scale+105);
-   c.fillStyle='#707474';for(const dx of [-109,109])c.fillRect(250+dx-1.4,-up/scale-1,2.8,up/scale+105);
-   c.fillStyle='#989b9b';for(let j=87;j>-up/scale-193;j-=192)c.fillRect(248.5,j-68,3,68);
-   c.globalAlpha=1;
-  }
+  // Blend the approach only over the original straight road, above the bend.
+  const blend=c.createLinearGradient(0,-195,0,103);
+  blend.addColorStop(0,'black');blend.addColorStop(1,'transparent');
+  c.globalCompositeOperation='destination-out';c.fillStyle=blend;
+  c.fillRect(120,-up/scale-2,262,Math.max(0,up/scale+106));
+  c.globalCompositeOperation='source-over';
   const hitch=Math.sin(tilt*Math.PI);
   last=key;
   pose={left,up,scale,x,y,length,heading:Math.PI*.5-angle,cabYaw:-.175*hitch,trailerYaw:.12*hitch};

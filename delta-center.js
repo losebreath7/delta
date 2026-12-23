@@ -2,7 +2,7 @@ import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
-import {junction} from './delta-junction.js?v=27';
+import {junction} from './delta-junction.js?v=28';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
@@ -98,18 +98,16 @@ if(section){
     const base=14*projection(w,h)/244;
     zoom=scale/base;
     dx=left+251*scale-w*.5*zoom;
-    dy=Math.min(0,up+420*scale+3-h*zoom);
-    const X=x=>(left+x*scale-dx)/zoom;
-    const Y=y=>(up+y*scale-dy+2)/zoom;
-    const pt=(x,y)=>X(x)+' '+Y(y);
-    edge='path("M0 0 H'+w+' V'+Y(419.24)+' H'+X(678)+
-     ' C'+pt(509.63,419.24)+' '+pt(371.8,282.78)+' '+pt(371.8,114.5)+
-     ' L'+pt(127.8,114.5)+' L'+pt(127.8,133.83)+
-     ' C'+pt(127.8,156.51)+' '+pt(113.29,175.35)+' '+pt(92,180)+' H0 Z")';
+    // Tuck the image under the road. Only the canvas draws the visible shoulder.
+    dy=Math.min(0,up+449*scale-h*zoom);
+    const spine=(left+251*scale-dx)/zoom;
+    const top=(up+205*scale-dy)/zoom,bottom=(up+448*scale-dy)/zoom;
+    edge='polygon(0 0,100% 0,100% '+bottom+'px,'+spine+'px '+bottom+'px,'+spine+'px '+top+'px,0 '+top+'px)';
    }
    fieldLift=truckPose?clamp(-dy/h):1;
    // Feather only the right edge before it scrolls into the viewport.
-   stage.style.setProperty('--field-white',String(ramp(p,.085,.153)));
+   stage.style.setProperty('--junction-cover',truckPose?'block':'none');
+   stage.style.setProperty('--field-white',String(ramp(p,.065,.153)));
    stage.style.setProperty('--field-edge',edge);
    stage.style.setProperty('--field-motion','translate3d('+dx+'px,'+dy+'px,0) scale('+zoom+')');
    stage.style.setProperty('--delta-outgoing-y',(-fieldLift*h)+'px');
