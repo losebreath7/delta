@@ -87,29 +87,29 @@ if(section){
     truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
    }
   }
-  // Keep the photo attached to the bend even when reversing mid-turn.
-  // Only opacity changes during the handoff to the white background.
+  // The field and its mask share the junction's world coordinates.
+  // On the bend the camera tracks right, carrying the field off the left edge.
   let fieldLift=cover;
   if(nativeReady && p>0){
    const h=stage.clientHeight,w=stage.clientWidth;
-   const alpha=truckPose ? 1-ramp(p,.153,.202) : 0;
-   stage.style.setProperty('--field-alpha',String(alpha));
-   if(alpha>0){
+   let dx=-2*w,dy=0,zoom=1,edge='none';
+   if(truckPose){
     const {left,up,scale}=truckPose;
-    // The lower (right) shoulder is at y=419.24 in the rotated SVG.
-    // Overlap by two CSS pixels to absorb fractional canvas rounding.
-    const dy=Math.min(0,up+420*scale+3-h);
-    fieldLift=-dy/h;
-    const pt=(x,y)=>(left+x*scale)+' '+(up+y*scale-dy+2);
-    const edge='M0 0 H'+w+' V'+(up+419.24*scale-dy+2)+' H'+(left+678*scale)+
+    const base=14*projection(w,h)/244;
+    zoom=scale/base;
+    dx=left+251*scale-w*.5*zoom;
+    dy=Math.min(0,up+420*scale+3-h*zoom);
+    const X=x=>(left+x*scale-dx)/zoom;
+    const Y=y=>(up+y*scale-dy+2)/zoom;
+    const pt=(x,y)=>X(x)+' '+Y(y);
+    edge='path("M0 0 H'+w+' V'+Y(419.24)+' H'+X(678)+
      ' C'+pt(509.63,419.24)+' '+pt(371.8,282.78)+' '+pt(371.8,114.5)+
      ' L'+pt(127.8,114.5)+' L'+pt(127.8,133.83)+
-     ' C'+pt(127.8,156.51)+' '+pt(113.29,175.35)+' '+pt(92,180)+' H0 Z';
-    stage.style.setProperty('--field-edge','path("'+edge+'")');
-   }else{
-    fieldLift=1;
-    stage.style.removeProperty('--field-edge');
+     ' C'+pt(127.8,156.51)+' '+pt(113.29,175.35)+' '+pt(92,180)+' H0 Z")';
    }
+   fieldLift=truckPose?clamp(-dy/h):1;
+   stage.style.setProperty('--field-edge',edge);
+   stage.style.setProperty('--field-motion','translate3d('+dx+'px,'+dy+'px,0) scale('+zoom+')');
    stage.style.setProperty('--delta-outgoing-y',(-fieldLift*h)+'px');
   }
   sectors.paint(distance,fieldLift,view);
