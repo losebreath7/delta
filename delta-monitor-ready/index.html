@@ -549,7 +549,7 @@ const bodyPanel=document.createElement('div')
 bodyPanel.className='parameters'
 panel.append(bodyPanel,nav)
 panel.addEventListener('pointerenter',()=>{if(id>=0)locked=true})
-document.onkeydown=e=>{if(e.key==='Escape'&&!document.querySelector('dialog').open){e.preventDefault();if(pageBox().querySelector('.menu3'))exitScanner();else showMenu()}}
+document.onkeydown=e=>{if(e.key==='Escape'&&!document.querySelector('dialog').open){e.preventDefault();if(current===8||pageBox().querySelector('.menu3'))exitScanner();else showMenu()}}
 function map(beacon=false){return `<svg viewBox="0 0 400 150"><defs><pattern id="grid" width="49" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="49" height="32" stroke="#2b384a" stroke-width="3" fill="#101825"/></pattern></defs><rect width="400" height="150" fill="url(#grid)"/><path d="M0 25L155 85 400 13M255 0L295 150" fill="none" stroke="#354254" stroke-width="6"/><rect x="28" y="16" width="270" height="118" fill="#347aff13" stroke="#548bd5" stroke-dasharray="5 6"/><path id="path" d="M48 113L130 89 119 53 214 26 232 92 353 57" fill="none" stroke="#629eff" stroke-width="3"/><g id="dot" transform="translate(${beacon?232:48} ${beacon?92:113})"><circle r="16" fill="#468eff55"><animate attributeName="r" values="8;21;8" dur="2s" repeatCount="indefinite"/></circle><circle r="6" fill="#70adff" stroke="white"/></g></svg>`}
 function play(){clearInterval(timer);historyMode=true;route=0;msg='';render();const path=document.querySelector('#path'),dot=document.querySelector('#dot');timer=setInterval(()=>{let pt=path.getPointAtLength(path.getTotalLength()*++route/100);dot.setAttribute('transform','translate('+pt.x+' '+pt.y+')');let speed=route>42&&route<65?78:48;document.querySelector('#speed').textContent=speed+' км/ч';if(route===43||pt.x>298&&!alarmZone){if(route!==43)alarmZone=true;record(route===43?'Превышение скорости · 78 км/ч при лимите 60':'Выезд за границу геозоны',true);document.querySelector('#notice').textContent=msg;document.querySelector('#notice').classList.add('warn')}if(route>=100){clearInterval(timer);document.querySelector('#speed').textContent='0 км/ч'}},55);let alarmZone=false}
 function clock(){return (1248+Math.floor((1920+seconds)/3600)).toLocaleString('ru-RU') + ':' + num((32+Math.floor(seconds/60))%60) + ':' + num(seconds%60)}
@@ -644,7 +644,7 @@ stage.hidden=summary.hidden=!i;if(!i)stage.replaceChildren()
 document.querySelector('header span').textContent=fleet[i]
 stage.dataset.id=i;stage.classList.toggle('truck',i>0);stage.classList.remove('show');stage.style.setProperty('--ratio',ratios[i])
 summary.classList.remove('tipper');summary.onpointerenter=null
-if(i){loadTruck();if(i===1)mountTip();else mount3();showMenu()}
+if(i){loadTruck();if(i===1)mountTip();else mount3();if(i===8)go3(0);else showMenu()}
 else {scanCar(carRay);showMenu();window.dispatchEvent(new Event('resize'))}
 }
 fleet.forEach((label,i)=>{const b=document.createElement('button');b.innerHTML=vehicleIcon(i)+labels[i];b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',!i);b.onclick=()=>choose(i);strip.append(b)})

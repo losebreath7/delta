@@ -7,7 +7,7 @@ const monitors=(()=>{
  const cargoPath=[[64,104],[158,79],[238,90],[354,39]]
  const paddock=[[74,108],[172,47],[242,76],[344,35]]
  const stations=[[42,113],[199,74],[354,36]]
- let bearing=5,pressure=5,tonnes=15,volume=500,temperature=18.6,tab=0,zone=true
+ let bearing=5,pressure=5,tonnes=15,volume=500,temperature=18.6,zone=true
  const fmt=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:1})
  const open=()=>cold.doors.some(Boolean)
  const hot=()=>cold.temp<2||cold.temp>6
@@ -106,7 +106,11 @@ const monitors=(()=>{
    }
    if(n===3)return value(m.lid?'Открыт':'Закрыт',m.lid)+svg(`<path d="M25 136Q50 91 135 88V71H265V88Q350 91 375 136Z" stroke="#719bc9" fill="#132138" stroke-width="3"/><g transform="rotate(${m.lid?-27:0} 135 65)"><rect x="127" y="55" width="146" height="13" rx="6" fill="${m.lid?'#fc8892':'#70adff'}"/><path d="M178 55V44H222V55" stroke="#7ea7d7" fill="none" stroke-width="4"/></g><circle cx="135" cy="65" r="7" fill="white"/>`)+
     row('Датчик люка',m.lid?'Разомкнут':'Замкнут')+row('Последнее изменение',m.stamp)+group(main(m.lid?'Закрыть люк':'Открыть люк',()=>{m.lid=!m.lid;m.stamp=time();return m.lid?'Люк открыт':'Люк закрыт'}))
-   return photo(2,'Насос топливной ёмкости')+row('Насос',mark(m.on?'Работает':'Остановлен'))+row('Наработка за сутки','<b class="pumpclock">'+elapsed(m)+'</b>')+
+   return svg(`<path d="M25 57H150V93H25M250 57H375V93H250" stroke="#516781" fill="#122036" stroke-width="2"/>
+    <path d="M25 75H375" stroke="#619eff" stroke-width="3" stroke-dasharray="14 12" opacity="${m.on?1:0}" class="${m.on?'flowing':''}"/>
+    <circle cx="200" cy="75" r="60" fill="#0d1929" stroke="#58799c" stroke-width="3"/>
+    <g class="${m.on?'rotating':''}">${Array.from({length:6},(_,k)=>`<path d="M200 65Q180 40 206 25Q227 41 207 66Z" transform="rotate(${k*60} 200 75)" fill="${m.on?'#569aff':'#465b73'}"/>`).join('')}</g>
+    <circle cx="200" cy="75" r="8" fill="#afc7e4"/>`)+row('Насос',mark(m.on?'Работает':'Остановлен'))+row('Наработка за сутки','<b class="pumpclock">'+elapsed(m)+'</b>')+
     row('Выдано за сутки',fmt(m.out)+' л')+group(main(m.on?'Остановить':'Запустить',()=>{
      const now=Date.now();if(m.on)m.total+=Math.floor((now-m.start)/1000);else m.start=now
      m.on=!m.on;return m.on?'Насос запущен':'Насос остановлен'
@@ -121,7 +125,11 @@ const monitors=(()=>{
    }
    if(n===1){
     const alarm=bearings[bearing]===96
-    return photo(1,'Колёсная пара и букса вагона')+'<div class="sensors">'+[0,2,4,6,1,3,5,7].map(k=>button('<small>№ '+(k+1)+'</small>'+bearings[k]+' °C',()=>{bearing=k},k===bearing,bearings[k]===96?'alarm':'')).join('')+'</div>'+
+    return svg(`<rect x="17" y="46" width="366" height="58" rx="10" fill="#112239" stroke="#526982" stroke-width="2"/>
+     ${[50,150,250,350].map((x,j)=>`<path d="M${x} 23V127" stroke="#7186a1" stroke-width="4"/>`+[0,1].map(side=>{
+      const k=j*2+side,y=side?123:27
+      return `<rect x="${x-29}" y="${y-17}" width="58" height="34" rx="9" stroke="${k===bearing?'#bedbff':'#446188'}" stroke-width="2" fill="${bearings[k]===96?'#a83846':k===bearing?'#275fc1':'#162a42'}"/><text x="${x}" y="${y+6}" fill="white" text-anchor="middle" font-family="Exo" font-size="17">${num(k+1)}</text>`
+     }).join('')).join('')}`)+'<div class="sensors">'+[0,2,4,6,1,3,5,7].map(k=>button('<small>№ '+(k+1)+'</small>'+bearings[k]+' °C',()=>{bearing=k},k===bearing,bearings[k]===96?'alarm':'')).join('')+'</div>'+
      row('Букса № '+(bearing+1),mark(alarm?'Перегрев':'В норме',alarm))+row('Максимум по вагону',Math.max(...bearings)+' °C')+
      group(main(alarm?'Охладить буксу':'Показать перегрев',()=>{bearings[bearing]=alarm?temps[bearing]:96;return 'Букса № '+(bearing+1)+(alarm?' · температура в норме':' · перегрев')}))
    }
@@ -139,17 +147,24 @@ const monitors=(()=>{
   function collar(){
    const m=horse
    const move=k=>{m.point=k;m.stamp=time();return 'GPS · '+locations[k]+(k===3&&zone?' · выход за границу выпаса':'')}
-   const nav=group(...['Положение','Маршрут','Ошейник'].map((v,k)=>button(v,()=>{tab=k},tab===k)))
-   const status=row('Зона выпаса',mark(!zone?'Контроль отключён':outside()?'За границей':'Внутри зоны',outside()&&zone))
-   if(tab===2)return nav+photo(3,'Лошадь с GPS-ошейником')+row('Связь','Спутниковая')+row('Последний сигнал',m.stamp)+status+
-    group(main(zone?'Отключить контроль зоны':'Включить контроль зоны',()=>{zone=!zone;return zone?'Контроль зоны включён':'Контроль зоны отключён'}))
-   return nav+route(paddock,m.point,zone)+status+row('Координаты',locations[m.point])+row('Сигнал получен',m.stamp)+
-    (tab===1?group(...paddock.map((_,k)=>button(num(k+1),()=>move(k),k===m.point))):'')+
-    group(button('Обновить координаты',()=>move((m.point+1)%4)),button(outside()?'Вернуть в зону':'Показать выход',()=>move(outside()?0:3)))
+   const toggle=button(zone?'Контроль включён':'Контроль выключен',()=>{
+    zone=!zone
+    return zone?'Контроль зоны включён':'Контроль зоны отключён'
+   },zone,'zone-toggle')
+   const status=mark(outside()?'За границей':'Внутри зоны',outside()&&zone)
+   const points=paddock.map((_,k)=>button(num(k+1),()=>move(k),k===m.point)).join('')
+   return '<div class="collar">'+route(paddock,m.point,zone)+
+    '<div class="waypoints" role="group" aria-label="Точки маршрута"><span>Маршрут</span>'+points+'</div>'+
+    row('Координаты',locations[m.point])+row('Последний сигнал GPS',m.stamp)+
+    row('Зона выпаса',status)+group(toggle,button(outside()?'Вернуть в зону':'Показать выход',()=>move(outside()?0:3)))+
+    group(main('Обновить координаты',()=>move((m.point+1)%4)))+'</div>'
+
   }
   const body=({3:cargo,5:storage,7:train,8:collar})[i]()
   const titles=rigs[i]
-  drawPanel(box,`<div class="row head"><span>${num(n+1)} / ${num(titles.length)}</span><button aria-label="Закрыть" class="round" onclick="showMenu()">×</button></div><h2>${titles[n]}</h2>`+body)
+  if(i===8){
+   drawPanel(box,'<div class="row collar-title"><h2>GPS-ошейник</h2><button aria-label="К выбору объекта" class="round" onclick="exitScanner()">×</button></div>'+body)
+  }else drawPanel(box,`<div class="row head"><span>${num(n+1)} / ${num(titles.length)}</span><button aria-label="Закрыть" class="round" onclick="showMenu()">×</button></div><h2>${titles[n]}</h2>`+body)
   foot.lastElementChild.textContent=titles[(n+1)%titles.length]+' →'
   const finish=msg=>{if(msg===false)return;if(msg)record(i,msg);paint3();fitPanels()}
   box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>finish(handlers[b.dataset.id]()))

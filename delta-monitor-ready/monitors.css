@@ -35,3 +35,16 @@
  .monitor .meter{margin:6px 0}
 }
 #summary .monitor + .pager[hidden]{display:none}
+#summary .monitor .collar-title{padding:0;border:0}
+#summary .collar-title h2{margin:0}
+#summary .collar .waypoints{display:flex;align-items:center;gap:6px;margin:10px 0}
+#summary .collar .waypoints span{color:#a6bad7;margin-right:auto;font-size:14px}
+#summary .collar .waypoints button.action{flex:0 1 14%;padding:5px;min-height:34px}
+#summary .collar .zone-toggle:before{content:'';display:inline-block;background:#778397;border-radius:50%;width:7px;height:7px;margin-right:6px}
+#summary .collar .zone-toggle[aria-pressed=true]:before{background:#83baff}
+@media(prefers-reduced-motion:no-preference){
+ .monitor .rotating{transform-origin:200px 75px;animation:pump-spin 2s linear infinite}
+ .monitor .flowing{animation:pump-flow .75s linear infinite}
+}
+@keyframes pump-spin{to{transform:rotate(360deg)}}
+@keyframes pump-flow{to{stroke-dashoffset:-26}}
