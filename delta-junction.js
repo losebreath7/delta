@@ -152,7 +152,7 @@ export function junction(layer,frame,phone){
   c.fillStyle=grain;
   c.fillRect(near,-up/scale-2,w/scale+10,h/scale+6);
    // Arc length keeps the dash spacing continuous through the turn.
-   for(const offset of [-108,0,108]){
+   for(const offset of [0,108]){
     const radius=427-offset;
     c.beginPath();c.moveTo(251+offset,-4100);
     c.arc(678,114,radius,Math.PI,Math.PI/2,true);
@@ -164,9 +164,16 @@ export function junction(layer,frame,phone){
    c.setLineDash([68,124]);c.strokeStyle='#919599';c.lineWidth=3;
    c.beginPath();c.moveTo(90,302);c.lineTo(-4000,302);c.stroke();
    c.setLineDash([]);c.lineWidth=2.6;c.strokeStyle='#81858a';
-   for(const y of [194,410]){
-    c.beginPath();c.moveTo(90,y);c.lineTo(-4000,y);c.stroke();
-   }
+   // Follow each shoulder across the side road, leaving the junction clear.
+   c.beginPath();c.moveTo(-4000,194);
+   c.arcTo(143,194,143,134,60);c.lineTo(143,-4100);
+   c.moveTo(-4000,410);c.lineTo(85,410);
+   // Match the tangent of the outer bend at the end of the merge.
+   const join=2.31,cos=Math.cos(join),sin=Math.sin(join);
+   const jx=678+535*cos,jy=114+535*sin;
+   c.bezierCurveTo(199,410,jx-104*sin,jy+104*cos,jx,jy);
+   c.arc(678,114,535,join,Math.PI/2,true);
+   c.stroke();
   c.translate(678,419);
   if(fade){
    c.fillStyle=phone?'#101114':'#0c0c0c';c.fillRect(0,0,Math.max(0,far-678),244);
