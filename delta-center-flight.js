@@ -301,7 +301,7 @@
    c.strokeText(name,x+dx,y+dy);c.fillText(name,x+dx,y+dy);
   }
   brand(c,51,32,260);c.font='bold 30px Arial';c.textAlign='center';
-  c.fillText('КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1536,64);
+  c.fillText(C.aspect<.8?'МОНИТОРИНГ ОБЪЕКТОВ':'КАЗАХСТАН     /     МОНИТОРИНГ ОБЪЕКТОВ',1536,64,C.aspect<.8?480:1120);
   c.font='26px monospace';c.fillStyle='#92cbff';c.fillText('UTC +5',2900,63);
   c.restore();map.needsUpdate=true;
   // Position the continuous LED surface in front of the old panel joints.
