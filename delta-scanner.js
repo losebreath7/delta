@@ -1,51 +1,68 @@
-// Mount above the page, even if the selector is only partly in view.
+// Use viewport coordinates in the host, including partially scrolled embeds.
 export function openScanner(index,choose,start){
  const embedded=window.frameElement?.id==='delta-hero-reveal-frame';
  const host=embedded?parent:window;
  const doc=host.document;
  const dialog=doc.createElement('dialog');
  dialog.setAttribute('aria-label','Контроль объекта DELTA');
- dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;background:#07090c;color:white;border:0;overflow:hidden';
+ dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;background:transparent;border:0;overflow:hidden';
+ const css=doc.createElement('style');
+ dialog.className='delta-scanner-host';
+ css.textContent='.delta-scanner-host::backdrop{background:transparent}';
+ const curtain=doc.createElement('div');
+ curtain.style.cssText='position:absolute;inset:0;background:#07090c;opacity:0';
  const frame=doc.createElement('iframe');
  frame.title='Сканер и параметры объекта';
- frame.style.cssText='display:block;width:100%;height:100%;border:0;opacity:0';
+ frame.style.cssText='position:absolute;inset:0;display:block;width:100%;height:100%;border:0;opacity:0';
+ frame.inert=true;
  const status=doc.createElement('button');
  status.textContent='Загрузка сканера… ×';
- status.style.cssText='position:absolute;inset:0;margin:auto;width:max-content;height:max-content;padding:16px;background:transparent;color:white;font:16px sans-serif;border:0;cursor:pointer';
+ status.style.cssText='position:absolute;inset:auto 0 2vh;margin:auto;width:max-content;padding:14px;background:#07090c;color:white;font:16px sans-serif;border:0;border-radius:20px;cursor:pointer;opacity:0';
+ const slow=setTimeout(()=>status.style.opacity='1',650);
  const reduced=host.matchMedia('(prefers-reduced-motion: reduce)').matches;
- const offset=embedded?window.frameElement.getBoundingClientRect():{top:0,left:0};
- const split=offset.top+document.querySelector('.scene').getBoundingClientRect().bottom;
- const closed='inset('+Math.max(0,Math.min(host.innerHeight,split))+'px 0 0)';
- const opened='inset(0px 0 0)';
- const motion={duration:reduced?0:450,easing:'cubic-bezier(.22,.7,.25,1)'};
- // Keep the selected profile visible above the rising dark background.
- function carryProfile(reverse){
-  if(reduced)return;
-  const source=document.querySelector('.truck .fleet-profile:not([hidden]) img, .truck[data-fleet-selected="2"]>img')
-    ||document.querySelector('.truck>img');
-  const box=source.getBoundingClientRect();
-  const copy=doc.createElement('img');
-  copy.src=source.src;
-  copy.alt='';
-  copy.style.cssText='position:absolute;pointer-events:none;max-width:none;object-fit:fill';
-  Object.assign(copy.style,{left:offset.left+box.left+'px',top:offset.top+box.top+'px',width:box.width+'px',height:box.height+'px'});
-  dialog.append(copy);
-  const x=host.innerWidth*(host.innerWidth>820 ? .7:.5)-offset.left-box.left-box.width/2;
-  const y=host.innerHeight*(host.innerWidth>820 ? .47:.3)-offset.top-box.top-box.height/2;
-  copy.animate([{transform:'none',opacity:1},{transform:'translate('+x+'px,'+y+'px) scale(1.13)',opacity:0}],
-    {...motion,direction:reverse?'reverse':'normal',fill:'both'}).finished.then(()=>copy.remove());
- }
  const lenis=host.smoothScroll?.lenis;
  const resume=lenis&&!lenis.isStopped;
  const oldOverflow=doc.documentElement.style.overflow;
- let leaving=false;
+ let leaving=false,arrived=false;
+ const truck=document.querySelector('.truck');
+ const visibleProfile=()=>truck.querySelector('.fleet-profile:not([hidden]) img')||truck.querySelector(':scope>img');
+ const scannerProfile=()=>frame.contentDocument.querySelector('section.other .stage>img,section:not(.other) #visual>img');
+ async function move(reverse){
+  const source=visibleProfile(), target=scannerProfile();
+  const offset=embedded?window.frameElement.getBoundingClientRect():{top:0,left:0};
+  const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+  const split=offset.top+document.querySelector('.scene').getBoundingClientRect().bottom;
+  const cut=Math.max(0,Math.min(host.innerHeight,split));
+  const motion={duration:reduced?0:reverse?660:850,easing:'cubic-bezier(.45,0,.18,1)',fill:'both',direction:reverse?'reverse':'normal'};
+  const copy=doc.createElement('img');
+  copy.src=source.src;
+  copy.alt='';
+  copy.style.cssText='position:absolute;pointer-events:none;max-width:none;max-height:none;object-fit:fill;transform-origin:0 0';
+  const left=offset.left+from.left,top=offset.top+from.top;
+  Object.assign(copy.style,{left:left+'px',top:top+'px',width:from.width+'px',height:from.height+'px'});
+  dialog.append(copy);
+  truck.style.opacity='0';
+  const surface=target.closest('.stage,.hero');
+  surface.style.opacity='0';
+  const travel=copy.animate([{transform:'none'},{transform:'translate('+(to.left-left)+'px,'+(to.top-top)+'px) scale('+to.width/from.width+','+to.height/from.height+')'}],motion);
+  const wipe=curtain.animate([{clipPath:'inset('+cut+'px 0 0)',opacity:0},{clipPath:'inset(0px 0 0)',opacity:1,offset:.7},{clipPath:'inset(0px 0 0)',opacity:1}],motion);
+  const ui=frame.animate([{opacity:0},{opacity:0,offset:.68},{opacity:1}],motion);
+  await Promise.all([travel.finished,wipe.finished,ui.finished]);
+  frame.style.opacity=curtain.style.opacity=reverse?'0':'1';
+  wipe.cancel();ui.cancel();
+  surface.style.opacity='';
+  copy.remove();
+ }
  async function close(selected){
   if(leaving)return;
   leaving=true;
-  await choose(selected);
-  carryProfile(true);
-  frame.animate([{opacity:1},{opacity:0}],{duration:reduced?0:220,fill:'forwards'});
-  await dialog.animate([{clipPath:opened},{clipPath:closed}],motion).finished;
+  clearTimeout(slow);
+  frame.inert=true;
+  if(arrived){
+   await choose(selected);
+   await move(true);
+  }
+  truck.style.opacity='';
   dialog.close();
   dialog.remove();
   doc.documentElement.style.overflow=oldOverflow;
@@ -53,26 +70,35 @@ export function openScanner(index,choose,start){
   start.focus({preventScroll:true});
  }
  status.onclick=()=>close(index);
- dialog.oncancel=e=>{e.preventDefault();close(index)};
- frame.onload=()=>{
+ dialog.oncancel=e=>{e.preventDefault();if(!leaving)close(index)};
+ frame.onload=async()=>{
   if(leaving)return;
   const app=frame.contentWindow;
-  if(typeof app.exitScanner!=='function'){
+  try{
+   if(typeof app.exitScanner!=='function')throw Error('scanner unavailable');
+   await Promise.all([scannerProfile().decode(),app.document.fonts.ready]);
+  }catch{
    status.textContent='Сканер не загрузился. Вернуться';
+   status.style.opacity='1';
    return;
   }
-  app.onScannerExit=close;
+  if(leaving)return;
+  clearTimeout(slow);
   status.remove();
-  frame.style.opacity='1';
-  frame.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],motion);
+  await move(false);
+  if(leaving)return;
+  arrived=true;
+  app.onScannerExit=close;
+  dialog.oncancel=e=>{e.preventDefault();app.exitScanner()};
+  frame.inert=false;
   frame.focus({preventScroll:true});
+  app.holdSweep=false;
+  app.dispatchEvent(new app.Event('scanner-arrived'));
  };
- frame.src=new URL('delta-monitor-ready/index.html?object='+index,document.baseURI).href;
- dialog.append(frame,status);
+ frame.src=new URL('delta-monitor-ready/index.html?transition=1&object='+index,document.baseURI).href;
+ dialog.append(css,curtain,frame,status);
  doc.body.append(dialog);
  if(resume)lenis.stop();
  doc.documentElement.style.overflow='hidden';
  dialog.showModal();
- carryProfile(false);
- dialog.animate([{clipPath:closed},{clipPath:opened}],motion);
 }

@@ -238,25 +238,22 @@ header{flex-wrap:nowrap}header button,header strong{flex-shrink:0}
 #summary .dplus .control input{accent-color:#679bff;min-width:80px;width:100%}
 #summary .dplus .amount{display:flex;align-items:center;width:100%;gap:16px;white-space:nowrap;color:#c1cada;font-size:14px;margin-bottom:6px}
 @media(max-width:820px){#summary .dplus .camera{max-height:21vh}#summary .dplus .line{padding:5px 0}#summary .dplus .views button{font-size:12px}#summary .dplus .control button{min-height:35px;font-size:13px;padding:6px 9px}#summary .dplus .control{gap:5px;margin-top:8px}}
-</style><style>#visual{aspect-ratio:1.5;width:min(100%,111dvh)}.stage.truck,#visual{overflow:hidden}@media(max-width:820px) and (orientation:portrait){#visual{width:min(100%,calc(60dvh - 72px))}}#visual>img{inset:auto;left:-5.603306%;top:1.206612%;width:110.545455%;height:93.322314%;object-fit:fill;}#visual>#scan{mask-image:radial-gradient(circle at calc((var(--x,50%) - -5.582418%) * 0.9076401370957752) calc((var(--y,50%) - 1.512191%) * 1.0837874447884808),black 4%,transparent 24%);inset:auto;left:-5.582418%;top:1.512191%;width:110.175824%;height:92.269015%;object-fit:fill;}.stage.truck[data-id="1"]>img:first-child{inset:auto;left:-9.025000%;top:-15.531250%;width:114.300000%;height:116.100000%;object-fit:fill;}.stage.truck[data-id="1"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -8.849571%) * 0.8769411618782873) calc((var(--ty,50%) - -15.245898%) * 0.8658360089974908),black 9%,transparent 31%);inset:auto;left:-8.849571%;top:-15.245898%;width:114.032736%;height:115.495312%;object-fit:fill;}.stage.truck[data-id="2"]>img:first-child{inset:auto;left:-1.741307%;top:-2.623088%;width:101.741307%;height:103.343533%;object-fit:fill;}.stage.truck[data-id="2"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -1.529493%) * 0.9849354807671501) calc((var(--ty,50%) - -2.119517%) * 0.9769956697304828),black 9%,transparent 31%);inset:auto;left:-1.529493%;top:-2.119517%;width:101.529493%;height:102.354599%;object-fit:fill;}.stage.truck[data-id="3"]>img:first-child{inset:auto;left:-7.427903%;top:-11.561964%;width:114.032736%;height:115.828527%;object-fit:fill;}.stage.truck[data-id="3"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -7.174825%) * 0.8796751943611554) calc((var(--ty,50%) - -11.107516%) * 0.8713514651639828),black 9%,transparent 31%);inset:auto;left:-7.174825%;top:-11.107516%;width:113.678322%;height:114.764253%;object-fit:fill;}.stage.truck[data-id="4"]>img:first-child{inset:auto;left:1.170764%;top:2.829236%;width:97.977409%;height:97.977409%;object-fit:fill;}.stage.truck[data-id="4"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - 1.236074%) * 1.0226779552450151) calc((var(--ty,50%) - 3.452033%) * 1.0395442529882297),black 9%,transparent 31%);inset:auto;left:1.236074%;top:3.452033%;width:97.782493%;height:96.196001%;object-fit:fill;}.stage.truck[data-id="5"]>img:first-child{inset:auto;left:-2.904283%;top:-3.915084%;width:105.260335%;height:105.260335%;object-fit:fill;}.stage.truck[data-id="5"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.622762%) * 0.9513963658732867) calc((var(--ty,50%) - -3.803571%) * 0.9510869578139768),black 9%,transparent 31%);inset:auto;left:-2.622762%;top:-3.803571%;width:105.108663%;height:105.142857%;object-fit:fill;}.stage.truck[data-id="6"]>img:first-child{inset:auto;left:-2.563578%;top:7.122045%;width:102.563578%;height:86.584026%;object-fit:fill;}.stage.truck[data-id="6"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.502236%) * 0.9755884739919235) calc((var(--ty,50%) - 7.142225%) * 1.1579708728175346),black 9%,transparent 31%);inset:auto;left:-2.502236%;top:7.142225%;width:102.502236%;height:86.357958%;object-fit:fill;}.stage.truck[data-id="7"]>img:first-child{inset:auto;left:-1.700070%;top:-6.913805%;width:103.332866%;height:103.332866%;object-fit:fill;}.stage.truck[data-id="7"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - -1.630252%) * 0.9684244810581207) calc((var(--ty,50%) - -7.014716%) * 0.9677463121946119),black 9%,transparent 31%);inset:auto;left:-1.630252%;top:-7.014716%;width:103.260504%;height:103.332866%;object-fit:fill;}.stage.truck[data-id="8"]>img:first-child{inset:auto;left:-1.196653%;top:0.535565%;width:98.543933%;height:98.543933%;object-fit:fill;}.stage.truck[data-id="8"]>img.slice{mask-image:radial-gradient(circle at calc((var(--tx,50%) - 0.725017%) * 1.0444416393062994) calc((var(--ty,50%) - 0.837500%) * 1.0190217425917858),black 9%,transparent 31%);inset:auto;left:0.725017%;top:0.837500%;width:95.744938%;height:98.133333%;object-fit:fill;}</style><style>
+
 body{overflow-x:clip}
 section{position:relative}
+section>.hero,section>.stage.truck{
+ width:min(100%,calc(64dvh * var(--ratio,3.2976)));
+ height:auto;aspect-ratio:var(--ratio,3.2976);margin:auto;align-self:center;max-height:none
+}
+section>.hero #visual{width:100%;height:100%;min-width:0;max-height:none;aspect-ratio:auto}
+section .pin{z-index:4}
+.stage .slice,#scan{inset:0;width:100%;height:100%}
 @media(min-width:821px){
-section>.hero,section>.stage.truck:is([data-id="1"],[data-id="2"],[data-id="6"],[data-id="7"]){
-position:absolute;right:calc(50% - 50vw);top:50%;transform:translateY(-50%);width:60vw;aspect-ratio:1.5;max-height:none;pointer-events:auto}
-section>.hero{width:58vw;top:55%}
-section>.hero #visual{width:100%;height:100%;max-height:none}
-section>.stage.truck[data-id="7"]{width:62vw;top:52%}
-section>.stage.truck[data-id="6"]{width:59vw}
+ section>.stage.truck:is([data-id="2"],[data-id="6"],[data-id="7"]){width:calc(100% + 5vw);margin-right:-5vw}
 }
 @media(max-width:820px) and (orientation:portrait){
-section>.stage.truck:is([data-id="2"],[data-id="6"]){margin-left:auto;margin-right:-5vw}
+ section>.hero,section>.stage.truck{width:min(100%,calc((36dvh - 48px) * var(--ratio,3.2976)))}
 }
-@media(min-width:821px) and (min-aspect-ratio: 23/10){
-section>.hero,section>.stage.truck:is([data-id="1"],[data-id="2"],[data-id="6"],[data-id="7"]){max-width:134dvh}
-}
-@media(min-width:821px){main{overflow:visible}section{clip-path:inset(0 -50vw)}}
-#visual>img{left:-9.642562%;top:-24.714876%;width:169.272727%;height:142.899793%;}#visual>#scan{left:-9.610577%;top:-24.246957%;width:168.706731%;height:141.286929%;mask-image:radial-gradient(circle at calc((var(--x,50%) - -9.610576923076925%) * 0.5927445783819213) calc((var(--y,50%) - -24.24695679346306%) * 0.7077795573608205),black 5%,transparent 23%);}.stage.truck[data-id="1"]>img:first-child{left:-10.368672%;top:-23.517871%;width:128.230312%;height:130.249688%;}.stage.truck[data-id="1"]>img.slice{left:-10.171863%;top:-23.197742%;width:127.930475%;height:129.571304%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -10.171862821512082%) * 0.7816745748007126) calc((var(--ty,50%) - -23.197742309570312%) * 0.7717758264059105),black 5%,transparent 23%);}.stage.truck[data-id="2"]>img:first-child{left:-4.249652%;top:-7.282424%;width:110.749652%;height:112.493741%;}.stage.truck[data-id="2"]>img.slice{left:-4.019084%;top:-6.734266%;width:110.519084%;height:111.417246%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -4.019083969465649%) * 0.9048211078878299) calc((var(--ty,50%) - -6.734266342141856%) * 0.8975271192999539),black 5%,transparent 23%);}.stage.truck[data-id="6"]>img:first-child{left:-5.076358%;top:3.772204%;width:110.576358%;height:93.348403%;}.stage.truck[data-id="6"]>img.slice{left:-5.010224%;top:3.793961%;width:110.510224%;height:93.104673%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -5.010223642172522%) * 0.9048936533129806) calc((var(--ty,50%) - 3.7939614110895206%) * 1.0740599448893704),black 5%,transparent 23%);}.stage.truck[data-id="7"]>img:first-child{left:-2.124036%;top:-13.435179%;width:115.173090%;height:115.173090%;}.stage.truck[data-id="7"]>img.slice{left:-2.046218%;top:-13.547652%;width:115.092437%;height:115.173090%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - -2.0462184873949583%) * 0.8688668224299064) calc((var(--ty,50%) - -13.547652417659418%) * 0.8682583722741434),black 5%,transparent 23%);}.stage.truck[data-id="8"]>img:first-child{left:1.262470%;top:1.911249%;width:97.221878%;height:97.221878%;}.stage.truck[data-id="8"]>img.slice{left:1.390926%;top:2.593272%;width:96.839867%;height:96.032620%;mask-image:radial-gradient(circle at calc((var(--tx,50%) - 1.3909261771092363%) * 1.0326325632718032) calc((var(--ty,50%) - 2.593272171253815%) * 1.0413128396739129),black 5%,transparent 23%);}</style><style>
 header>span{display:block;border:0;padding:0;font-size:clamp(13px,1.15vw,19px);font-weight:500;min-width:0}
 header{gap:12px}
 header>button{flex-shrink:0}
@@ -268,10 +265,13 @@ header span{flex:1}
 @media(max-width:600px){header span{display:none}header{justify-content:space-between}}
 </style>
 <main><header><button id="return" onclick="exitScanner()">← К выбору объекта</button><span>Легковой автомобиль</span><button onclick="report()">Журнал событий</button></header>
-<section><article></article><div class="hero"><div id="visual"><img src="media/e87b63dbb5c30a47.webp" alt="Легковой автомобиль"><div id="scan"></div></div><canvas id="reveal-canvas"></canvas></div></section>
+<section><article></article><div class="hero"><div id="visual"><img src="opaque/car.webp" alt="Легковой автомобиль"><canvas id="scan"></canvas></div><canvas id="reveal-canvas"></canvas></div></section>
 </main>
 <dialog><div class=row>Журнал событий<button class=round aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id=log></div><button onclick="location.reload()">Сбросить изменения</button></dialog>
-<script>function createScanner(hero,vehicle,display){
+<script src="blueprint.js"></script>
+<script>
+window.holdSweep=window!==parent && new URLSearchParams(location.search).has('transition')
+function createScanner(hero,vehicle,display){
   const context = display.getContext('2d');
   if (!context) return;
   const layer = document.createElement('canvas');
@@ -359,9 +359,10 @@ header span{flex:1}
   }
 
   // Sweep a copy of the calibrated X-ray layer once, then leave control to the pointer.
-  let sweep, pendingSweep=true
+  let sweep, pendingSweep=false
+  window.addEventListener('scanner-arrived',()=>{if(hero.offsetWidth)intro()})
   function intro(){
-    if(!pendingSweep||reduced.matches)return
+    if(!pendingSweep||reduced.matches||window.holdSweep||!layer.width||!vehicle.querySelector("img").naturalWidth||!image.naturalWidth)return
     pendingSweep=false
     sweep?.remove()
     const preview=document.createElement('canvas')
@@ -372,7 +373,7 @@ header span{flex:1}
     display.after(preview)
     preview.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:1250,delay:180,fill:'both',easing:'ease-in-out'}).finished.then(()=>preview.remove())
   }
-  function prepare() {if(!image.complete||!image.naturalWidth||!hero.offsetWidth)return;
+  function prepare() {if(!vehicle.querySelector("img")?.naturalWidth||!image.complete||!image.naturalWidth||!hero.offsetWidth)return;
     const box = hero.getBoundingClientRect(), car = vehicle.getBoundingClientRect();
     const scale = Math.min(window.devicePixelRatio || 1,1.5);
     width = box.width; height = box.height;
@@ -380,7 +381,7 @@ header span{flex:1}
     display.height = layer.height = Math.round(height*scale);
     context.setTransform(scale,0,0,scale,0,0);
     scene.setTransform(scale,0,0,scale,0,0);
-    diameter = car.height * .092 * 2 * 4;
+    diameter = Math.max(100,Math.min(car.width*.48,car.height*.94));
     resetMask();
     scene.fillStyle = '#07090c';
     scene.fillRect(0,0,width,height);
@@ -401,7 +402,12 @@ header span{flex:1}
       }
     }
     drawInstrumentDetails(step);
-    const [l,t,w,h]=[[-0.09610576923076924, -0.2424695679346306, 1.6870673076923077, 1.4128692890323304], [-0.10171862821512082, -0.23197742309570313, 1.2793047544816836, 1.295713037109375], [-0.04019083969465649, -0.06734266342141856, 1.1051908396946564, 1.1141724617524338], [-0.07174825174825171, -0.11107516241962567, 1.1367832167832166, 1.1476425252357665], [0.01236074270557031, 0.0345203261854425, 0.9778249336870026, 0.9619600120809423], [-0.026227617406984066, -0.03803571428571424, 1.0510866324279942, 1.0514285714285714], [-0.05010223642172522, 0.037939614110895206, 1.1051022364217251, 0.931046730453207], [-0.020462184873949584, -0.13547652417659417, 1.1509243697478992, 1.1517309039943937], [0.013909261771092363, 0.02593272171253815, 0.968398669156423, 0.9603261977573906]][Number(hero.dataset.id||0)];scene.drawImage(image,car.left-box.left+l*car.width,car.top-box.top+t*car.height,w*car.width,h*car.height);
+    const overlay=vehicle.querySelector('#scan,.slice')
+    if(!overlay.width||!overlay.dataset.ready){
+      drawBlueprint(overlay,vehicle.querySelector('img'),image,Number(hero.dataset.id||0))
+      overlay.dataset.ready='true'
+    }
+    scene.drawImage(overlay,car.left-box.left,car.top-box.top,car.width,car.height)
     intro();requestDraw();
   }
 
@@ -472,6 +478,7 @@ header span{flex:1}
     requestDraw();
   }
   function leave(){target=null;strength=0;}
+  vehicle.addEventListener('load',e=>{if(e.target.tagName==='IMG')prepare()},true)
   image.onload=prepare;
     const watch = new IntersectionObserver(([entry])=>{
       active=entry.isIntersecting && !document.hidden;
@@ -489,13 +496,13 @@ header span{flex:1}
     hero.addEventListener('pointerleave',leave);
     hero.addEventListener('pointercancel',leave);
     hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') leave();});
-  return src=>{pendingSweep=true;active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
+  return src=>{sweep?.remove();pendingSweep=true;active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
 }
-const carRay='media/0b098f34a9689cd0.webp';document.getElementById('scan').style.backgroundImage='url('+carRay+')';
+const carRay='media/0b098f34a9689cd0.webp';
 const scanCar=createScanner(document.querySelector('.hero'),document.querySelector('#visual'),document.querySelector('#reveal-canvas'));
 </script>
 <script>
-const names=['GPS-трекер','Реле блокировки','CAN-шина','Датчики открытия','Тревожная кнопка','Противоугонный маяк','Моточасы','Идентификация водителя'],coords=[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], panel=document.querySelector('article'),pins=[],events=[],doors=['Капот','Левая передняя','Правая передняя','Левая задняя','Правая задняя','Багажник'],opened=new Set()
+const names=['GPS-трекер','Реле блокировки','CAN-шина','Датчики открытия','Тревожная кнопка','Противоугонный маяк','Моточасы','Идентификация водителя'],coords=[[38, 14], [76, 42], [61, 64], [41, 66], [55, 38], [10, 56], [88, 70], [25, 38]], panel=document.querySelector('article'),pins=[],events=[],doors=['Капот','Левая передняя','Правая передняя','Левая задняя','Правая задняя','Багажник'],opened=new Set()
 let id=-1,locked=false,blocked=false,fuel=76,sos=false,lost=false,driver=0,run=false,seconds=0,route=0,timer,msg='',alarm=false,lastDoor='Нет событий',swap='',historyMode=false
 const time=()=>new Date().toLocaleTimeString('ru-RU'),num=n=>String(n).padStart(2,'0'),row=(a,b)=>'<div class="row line"><span>'+a+'</span><span>'+b+'</span></div>',btn=(label,fn,cls='')=>'<button class="'+cls+'" onclick="'+fn+'">'+label+'</button>',bar=n=>'<div class=bar><i style="width:'+n+'%"></i></div>'
 function record(t,a=false){msg=t;alarm=a;events.unshift(time()+' · Легковой автомобиль · '+t)}
@@ -609,7 +616,7 @@ current=i;select(-1,false)
 section.classList.toggle('other',!!i)
 stage.hidden=summary.hidden=!i;if(!i)stage.replaceChildren()
 document.querySelector('header span').textContent=fleet[i]
-stage.dataset.id=i;stage.classList.toggle('truck',i>0);stage.classList.remove('show');stage.style.setProperty('--ratio','1.5')
+stage.dataset.id=i;stage.classList.toggle('truck',i>0);stage.classList.remove('show');stage.style.setProperty('--ratio',ratios[i])
 summary.classList.remove('tipper');summary.onpointerenter=null
 if(i){loadTruck();if(i===1)mountTip();else mount3();showMenu()}
 else {scanCar(carRay);showMenu();window.dispatchEvent(new Event('resize'))}
@@ -670,13 +677,14 @@ null,truckData,
 [['GPS-ошейник','Местоположение','43,31° с. ш. · 77,12° в. д.','Координаты получены по спутниковой связи']]
 ]
 
-const markers=[[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], [[70.93, 36.62], [49.93, 66.99], [21.39, 74.81], [81.27, 74.81], [17.08, 35.54], [9.0, 25.41]], [[34.39, 72.34], [14.54, 41.2], [55.29, 75.72], [95.74, 42.55], [69.92, 38.49]], [[44.24, 69.61], [33.68, 21.68], [56.72, 52.9], [69.2, 27.49], [94.16, 42.01], [76.88, 55.08]], [[84.56, 61.63], [59.6, 53.1], [8.72, 47.67], [69.2, 68.6]], [[33.85, 51.84], [85.14, 37.12], [49.05, 11.36], [32.9, 12.28], [79.44, 65.64]], [[45.47, 43.18], [88.94, 75.01], [65.14, 60.61], [15.46, 31.81], [25.8, 24.23]], [[20.19, 38.2], [29.82, 74.21], [60.85, 64.9], [70.48, 43.17]], [[36.33, 32.15]]]
-const layers=[null,['media/bcdbec64c33276b5.webp','media/3524599c2c13712c.webp'],['media/4d31bf2f73effb37.webp','media/c1859de46529a871.webp'],['media/e82db64dea343e74.webp','media/c5a5a55d53dd22b9.webp'],['media/9520598fd418ff9f.webp','media/b4f60dabd9feb387.webp'],['media/24b0203c442bf0d3.webp','media/dc8b3d3311ead99c.webp'],['media/1e2f69293a03bd88.webp','media/16b7c094701b6b19.webp'],['media/41f0a43e661dcdc8.webp','media/4b40bb4d769f0086.webp'],['media/f973f6be1d6dbb28.webp','media/b0c1a45a9868a3b8.webp']]
+const markers=[coords,[[33, 31], [63, 76], [19, 82], [81, 81], [88, 33], [95, 58]], [[73, 78], [93, 41], [27, 83], [5, 46], [52, 37]], [[57, 81], [28, 19], [38, 54], [66, 18], [6, 42], [56, 41]], [[13, 58], [38, 49], [89, 81], [54, 18]], [[42, 53], [88, 37], [59, 15], [24, 18], [79, 70]], [[61, 49], [45, 82], [29, 54], [91, 35], [78, 19]], [[70, 36], [83, 83], [19, 80], [33, 42]], [[73, 36]]]
+const ratios=[3.297638, 2.980337, 4.338762, 2.359827, 2.572254, 3.037143, 3.929658, 3.75485, 1.059031]
+const layers=[null, ["opaque/dump.webp", "media/3524599c2c13712c.webp"], ["opaque/truck.webp", "media/c1859de46529a871.webp"], ["opaque/reefer.webp", "media/c5a5a55d53dd22b9.webp"], ["opaque/excavator.webp", "media/b4f60dabd9feb387.webp"], ["opaque/tank.webp", "media/dc8b3d3311ead99c.webp"], ["opaque/locomotive.webp", "media/16b7c094701b6b19.webp"], ["opaque/wagon.webp", "media/4b40bb4d769f0086.webp"], ["opaque/animal.webp", "media/b0c1a45a9868a3b8.webp"]]
 const readyImages=[]
 function imagesFor(i){return readyImages[i]??=layers[i].map((url,k)=>{
+ if(k){const overlay=document.createElement('canvas');overlay.className='slice';return overlay}
  const el=new Image()
- el.alt=k?'':fleet[i]
- if(k)el.className='slice'
+ el.alt=fleet[i]
  el.src=url
  el.decode().catch(()=>{})
  return el

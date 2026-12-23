@@ -1,4 +1,4 @@
-import {openScanner} from './delta-scanner.js';
+import {openScanner} from './delta-scanner.js?v=2';
 const grid=document.querySelector('.fleet');
 const scene=document.querySelector('.scene');
 const truck=document.querySelector('.truck');
