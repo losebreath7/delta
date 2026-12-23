@@ -215,6 +215,9 @@
     diffuseColor.rgb*=1.-.16*socket*front-.09*under*front;
     float roots=texture2D(detailNoise,vec2(X*.006+(Y-ridge)*.003,Y*.0006)).r;
     diffuseColor.rgb*=1.-front*brows*(.19+.44*roots);
+    // Lift the baked lash shadow under the separate fibres.
+    float lashShadow=weight*openLid*exp(-pow(abs(up-.59)/1.31,2.));
+    diffuseColor.rgb+=vec3(.029,.014,.010)*lashShadow;
     float tearLine=exp(-abs(down+.21)*4.)*weight*openLid;
     diffuseColor.rgb+=vec3(.067,.041,.039)*tearLine;
     roughnessFactor=clamp(roughnessFactor+skinMask*(.1*grainA-.09*nose-.08*lips),.36,.97);
@@ -785,23 +788,84 @@
  }
  const locks=groom();
  if(lashMesh){
-  const g=lashMesh.geometry,p=g.attributes.position,drop=g.attributes.drop;
-  for(let i=0;i<p.count;i++){
-   const strand=Math.floor(i/10),u=(strand%58)/57*2-1;
-   const t=Math.floor(i%10/2)/4,sign=strand<58?-1:1;
-   const s=1-u*u,wave=Math.sin(strand*41.7),offset=.085*Math.sin(13.45*strand);
-   const length=(1.25+1.73*s)*(.83+.14*wave+.095*Math.sin(strand*1.63));
-   const xx=33.5+12.6*u+t*length*(.31+.46*u+.18*wave)+offset+(i%2?1:-1)*.108*(1-.81*t);
-   const yy=.98+2.29*s+.28*u+length*(.72*t*t-.39*t)+offset;
-   const zz=-113.54+4.08*u*u+.84*u-length*t;
-   p.setXYZ(i,sign*xx*.001,1.4+yy*.001,zz*.001);
-   drop.setX(i,-.001*(2.1+4.62*s));
+  // Upper lid samples in head-local millimetres: x, height, depth, blink travel.
+  const lid=[[23,1.55,-110.1,2.7],[25,2.36,-111.15,4.6],[27,2.94,-112.1,5.9],
+   [29,3.38,-112.85,7.15],[31,3.53,-113.24,7.27],[33,3.56,-113.5,7.2],
+   [35,3.49,-113.46,7],[37,3.22,-112.8,6.85],[39,2.91,-111.93,6.36],
+   [41,2.53,-110.94,5.32],[43,2.01,-109.94,4.1],[45,1.65,-108.95,2.54]];
+  const edge=new T.CatmullRomCurve3(lid.map(([x,y,z])=>new T.Vector3(x,y,z)));
+  const points=[],tangents=[],attrs=[],indices=[];
+  let seed=9421;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(const side of [-1,1]){
+   for(let j=0;j<42;j++){
+    const center=(j+.28+.44*rand())/42;
+    const spread=.03+.39*center+.15*(rand()-.5);
+    const count=2+Math.floor(rand()*3);
+    for(let i=0;i<count;i++){
+     const off=(i-(count-1)*.5)*.008;
+     const u=T.MathUtils.clamp(center+off+.006*(rand()-.5),0,.999);
+     const root=edge.getPoint(u),k=Math.floor(u*11);
+     const drop=T.MathUtils.lerp(lid[k][3],lid[k+1][3],u*11-k);
+     const fullness=Math.pow(Math.sin(Math.PI*u),.58);
+     const length=(.92+2.09*fullness+.53*u)*(.65+.43*rand());
+     const curl=.39+.25*rand(),fan=spread-5*off+.17*(rand()-.5);
+     const width=.032+.029*rand(),shade=(.58+.27*rand())*(.45+.55*fullness);
+     const rise=.27*(rand()-.5);
+     const curve=t=>new T.Vector3(
+      side*(root.x+length*t*(fan+.07*t)),
+      1400+root.y+rise+length*t*(curl*t-.165),
+      root.z+.095-length*t*(1-.18*t)
+     ).multiplyScalar(.001);
+     for(let step=0;step<=8;step++){
+      const t=step/8,p=curve(t),tan=curve(t+.01).sub(curve(t-.01)).normalize(),n=points.length/3;
+      for(const sign of [-1,1]){
+       points.push(...p.toArray());tangents.push(...tan.toArray());
+       attrs.push(sign,width*.001*(1-.94*t*t),shade*(1-smooth(segment(t,.42,1))),-.001*drop);
+      }
+      if(step)indices.push(n-2,n-1,n,n-1,n+1,n);
+     }
+    }
+   }
   }
-  p.needsUpdate=drop.needsUpdate=true;
-  lashMesh.material.color.set(0x190f0c);lashMesh.material.opacity=.57;
-
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  geo.setAttribute('along',new T.Float32BufferAttribute(tangents,3));
+  geo.setAttribute('fiber',new T.Float32BufferAttribute(attrs,4));geo.setIndex(indices);
+  // Maintain subpixel coverage through the zoom and feather the tips.
+  const mat=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+   uniforms:{closure:headRig.closure,viewport:{value:new T.Vector2()}},
+   vertexShader:`
+    attribute vec3 along;
+    attribute vec4 fiber;
+    uniform vec2 viewport;
+    uniform float closure;
+    varying vec2 stroke;
+    void main(){
+     vec3 p=position+vec3(0.,1.,.31)*fiber.w*closure;
+     vec4 mv=modelViewMatrix*vec4(p,1.);
+     vec4 clip=projectionMatrix*mv;
+     vec3 dir=mat3(modelViewMatrix)*along;
+     vec2 tangent=dir.xy-dir.z*mv.xy/mv.z;
+     vec2 perp=normalize(vec2(-tangent.y,tangent.x)+vec2(1e-8));
+     float radius=fiber.y*projectionMatrix[1][1]*viewport.y*.5/max(.0001,clip.w);
+     float extent=radius+1.1;
+     clip.xy+=perp*fiber.x*extent*2.*clip.w/viewport;
+     stroke=vec2(fiber.x,fiber.z*radius/extent);
+     gl_Position=clip;
+    }`,
+   fragmentShader:`
+    varying vec2 stroke;
+    void main(){
+     float opacity=stroke.y*exp(-3.2*stroke.x*stroke.x);
+     gl_FragColor=vec4(.012,.006,.004,opacity);
+    }`
+  });
+  lashMesh.geometry.dispose();lashMesh.material.dispose();
+  lashMesh.geometry=geo;lashMesh.material=mat;
+  lashMesh.onBeforeRender=renderer=>renderer.getDrawingBufferSize(mat.uniforms.viewport.value);
  }
-
  function track(aspect){
   const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,4.35,0,.005];
   // Round the headset on the near side and approach the eye without crossing the nose.
