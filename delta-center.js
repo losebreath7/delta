@@ -75,12 +75,8 @@ if(section){
   let truckPose=null;
   if(nativeReady){
    if(!phone)sizeNative();
-   // Stack the next scene below the opaque industry image. The latter
-   // travels out through the top edge; the backgrounds are never blended.
    underlay.hidden=p<=0;
-   if(p<=0||p>=.215)stage.style.removeProperty('--field-edge');
    stage.classList.toggle('is-source-joining',p>0);
-   stage.style.setProperty('--delta-outgoing-y',`${-stage.clientHeight*cover}px`);
    matte.style.setProperty('--native-surround',String(ramp(p,.569,.624)));
    const play=!phone&&nativeOutro.contentWindow?.deltaSource?.play;
    if(p>0&&phone){
@@ -91,20 +87,30 @@ if(section){
     truckPose=bend(p,projection(stage.clientWidth,stage.clientHeight),cover);
    }
   }
-  // Clip the two fields to the upper outline of the rotated 784 x 663 junction.
-  // Keep the photograph behind the bend until the cab begins steering.
+  // Keep the photo attached to the bend even when reversing mid-turn.
+  // Only opacity changes during the handoff to the white background.
   let fieldLift=cover;
-  if(truckPose && p<.215){
-   const {left,up,scale}=truckPose,h=stage.clientHeight,w=stage.clientWidth;
-   const lift=ramp(p,.153,.215);
-   const dy=Math.min(0,up+420*scale+2-h)*(1-lift)-h*lift;
-   fieldLift=-dy/h;
-   const pt=(x,y)=>(left+x*scale)+' '+(up+y*scale-dy+1);
-   const edge='M0 0 H'+w+' V'+(up+419*scale-dy+1)+' H'+(left+678*scale)+
-    ' C'+pt(510,419)+' '+pt(372,283)+' '+pt(372,114)+
-    ' L'+pt(128,114)+' Q'+pt(128,180)+' '+pt(86,180)+' H0 Z';
-   stage.style.setProperty('--delta-outgoing-y',dy+'px');
-   stage.style.setProperty('--field-edge','path("'+edge+'")');
+  if(nativeReady && p>0){
+   const h=stage.clientHeight,w=stage.clientWidth;
+   const alpha=truckPose ? 1-ramp(p,.153,.202) : 0;
+   stage.style.setProperty('--field-alpha',String(alpha));
+   if(alpha>0){
+    const {left,up,scale}=truckPose;
+    // The lower (right) shoulder is at y=419.24 in the rotated SVG.
+    // Overlap by two CSS pixels to absorb fractional canvas rounding.
+    const dy=Math.min(0,up+420*scale+3-h);
+    fieldLift=-dy/h;
+    const pt=(x,y)=>(left+x*scale)+' '+(up+y*scale-dy+2);
+    const edge='M0 0 H'+w+' V'+(up+419.24*scale-dy+2)+' H'+(left+678*scale)+
+     ' C'+pt(509.63,419.24)+' '+pt(371.8,282.78)+' '+pt(371.8,114.5)+
+     ' L'+pt(127.8,114.5)+' L'+pt(127.8,133.83)+
+     ' C'+pt(127.8,156.51)+' '+pt(113.29,175.35)+' '+pt(92,180)+' H0 Z';
+    stage.style.setProperty('--field-edge','path("'+edge+'")');
+   }else{
+    fieldLift=1;
+    stage.style.removeProperty('--field-edge');
+   }
+   stage.style.setProperty('--delta-outgoing-y',(-fieldLift*h)+'px');
   }
   sectors.paint(distance,fieldLift,view);
   if(p<=0||!nativeReady){

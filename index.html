@@ -39,7 +39,7 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
 <link rel="stylesheet" href="delta-sector-panels.css?v=24">
 <link rel="stylesheet" href="partners/delta-suppliers.css?v=16">
 <link rel="stylesheet" href="footer/contact-footer.css?v=5">
-<style>.delta-center-stage.is-source-joining .delta-center-frame{clip-path:var(--field-edge,none)}</style></head><body><div class="delta-safe top" aria-hidden="true"></div><div class="delta-safe bottom" aria-hidden="true"></div><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
+<style>.delta-center-stage.is-source-joining :is(.delta-center-frame,.delta-sector-track){clip-path:var(--field-edge,none);opacity:var(--field-alpha,1)}</style></head><body><div class="delta-safe top" aria-hidden="true"></div><div class="delta-safe bottom" aria-hidden="true"></div><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
 <script>
 (()=>{
  const el=document.getElementById('delta-boot'),root=document.documentElement;
@@ -549,6 +549,6 @@ window.addEventListener('message',event=>{
   });
 })();
 </script>
-<script src="delta-center.js?v=35" type="module"></script>
+<script src="delta-center.js?v=36" type="module"></script>
 <script src="footer/footer.js"></script>
 </body></html>
