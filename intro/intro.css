@@ -117,18 +117,22 @@
 .delta-intro #who .who-slot{display:inline-grid;justify-content:center}
 .delta-intro #who .who-slot.is-scrambling{color:#d8e6ff;transform:scaleX(.82)}
 
-/* Frame 229: keep the four lines in flow before the copy enters. */
-.delta-intro #about .about-title{
- font:500 min(1.68vw,2.85svh)/2.37 Onder,sans-serif;
- max-width:none;letter-spacing:0;color:#000
+/* DELTA, frame 231. The existing about grid retains its scroll timing. */
+.delta-intro #who .who-title{
+ font:500 clamp(20px,3.02vw,86px)/1.42 Onder,sans-serif;
+ letter-spacing:0;white-space:nowrap
 }
-@media(min-width:1101px){
- .delta-intro #about .about-stick-wrap{justify-content:flex-start;padding-top:18svh}
- .delta-intro #about .about-stick{position:sticky;top:24svh;bottom:auto;height:auto;margin:0;padding:0}
- .delta-intro #about .about-col{padding-top:82svh}
+.delta-intro .who-message{
+ position:relative;z-index:3;margin:0;padding:0 4vw 12svh;background:#fff;
+ text-align:center;color:#5687f4;font:500 min(1.25vw,36px)/2.08334 Onder,sans-serif;
+ letter-spacing:.1em
+}
+.delta-intro #about .about-title{
+ font:500 min(1.68vw,3.4svh)/2.37 Onder,sans-serif;
+ max-width:none;letter-spacing:0
 }
 @media(max-width:1100px){
- .delta-intro #about .about-stick{padding:0;margin:0;height:auto;position:static}
- .delta-intro #about .about-grid{padding-block-start:9svh;gap:6svh}
- .delta-intro #about .about-title{font-size:min(3.35vw,20px)}
+ .delta-intro #who .who-title{font-size:5.8vw}
+ .delta-intro .who-message{font-size:2.08vw;padding-bottom:7svh}
+ .delta-intro #about .about-title{font-size:min(3.32vw,20px)}
 }
