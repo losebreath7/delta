@@ -5,7 +5,7 @@ const root=document.querySelector('.body-inner');
 const topBar=document.querySelector('.delta-safe.top'),bottomBar=document.querySelector('.delta-safe.bottom');
 const white='#ffffff',black='#000000',dark='#0c0c0c';
 const regions=[
- ['#delta-footer',black],['#coverage',black],['#contact-inquiry',white],
+ ['#delta-footer','footer'],['#coverage',black],['#contact-inquiry',white],
  ['#delta-promo-video','#05090c'],['#partners',white],['#catalog','#0e1726'],
  ['#delta-hero-reveal-section','monitor'],['#situation-center','trip'],
  ['#about',white],['#who','intro'],['#top',black]
@@ -32,11 +32,18 @@ function paint(){
   if(top&&bottom)break;
  }
  if(html.classList.contains('booting'))top=bottom=black;
+ // Leave the footer gradient visible through the system insets.
  top=top||black;bottom=bottom||top;
  if(upper!==top){
-  upper=top;theme.content=top;html.style.setProperty('--edge-top',top);
+  upper=top;
+  theme.content=top==='footer'?black:top;
+  html.style.setProperty('--edge-top',top==='footer'?'transparent':top);
  }
- if(lower!==bottom){lower=bottom;html.style.setProperty('--edge-bottom',bottom)}
+ if(lower!==bottom){
+  lower=bottom;
+  bottomBar.style.backgroundColor=bottom==='footer'?'transparent':'';
+  html.style.setProperty('--edge-bottom',bottom==='footer'?black:bottom);
+ }
 }
 function schedule(){if(!job)job=requestAnimationFrame(paint)}
 export function updateEdges(x,d,p){

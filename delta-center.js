@@ -1,4 +1,4 @@
-import {updateEdges} from './delta-edges.js?v=1';
+import {updateEdges} from './delta-edges.js?v=2';
 import {phoneDrive} from './delta-phone-drive.js?v=2';
 import * as mapAlert from './delta-map-alert.js?v=1';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';

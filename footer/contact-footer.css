@@ -1,4 +1,4 @@
-/* Updated Frame 248: contacts, centred brand slogan, and consultation.
+/* Frames 248 and 250: contacts, centred brand slogan, and consultation.
    Original PDF vector icons are retained as inline SVG. */
 #delta-footer.delta-contact-footer{
  --fu:clamp(.76px,.052083333vw,1.25px);
@@ -6,12 +6,15 @@
  position:relative;z-index:8;isolation:isolate;
  display:block;width:100%;max-width:100vw;min-height:0;
  margin:0;padding:calc(40 * var(--fu)) calc(39.4 * var(--fu)) calc(36.5 * var(--fu)) calc(44.6 * var(--fu));
- background:#000;color:#fff;box-sizing:border-box;font-family:var(--delta-type,"Exo 2",Arial,sans-serif);
+ --glow:#103572 0%,#0b2052 25%,#060f29 48%,#020511 69%,#0000 100%;
+ background:radial-gradient(ellipse 42% 163% at 0% 36%,var(--glow)),
+            radial-gradient(ellipse 42% 163% at 100% 48%,var(--glow)) #000;
+ color:#fff;box-sizing:border-box;font-family:var(--delta-type,"Exo 2",Arial,sans-serif);
 }
 #delta-footer.delta-contact-footer .delta-contact-grid{
  display:grid;grid-template-columns:minmax(0,1fr) var(--footer-col);
  align-items:start;gap:40px;padding-bottom:calc(11 * var(--fu));
- border-bottom:calc(.5 * var(--fu)) solid #fff;
+ border-bottom:calc(.5 * var(--fu)) solid #ffffff50;
 }
 #delta-footer.delta-contact-footer .delta-footer-brand{
  position:absolute;display:flex;flex-direction:column;align-items:center;text-align:center;
@@ -27,7 +30,7 @@
  font-weight:400;font-size:calc(18 * var(--fu));line-height:1;letter-spacing:0;
 }
 #delta-footer.delta-contact-footer .section-title{
- color:#fff;font-size:calc(22.3 * var(--fu));font-weight:500;line-height:1.25;
+ color:#fff;font-size:calc(22.3 * var(--fu));font-weight:600;line-height:1.25;
  letter-spacing:0;text-transform:none;margin:0;
 }
 #delta-footer.delta-contact-footer .delta-contact-list{
@@ -37,7 +40,7 @@
  margin:0 0 calc(12 * var(--fu)) calc(69.4 * var(--fu));
 }
 #delta-footer.delta-contact-footer .contact-line{
- display:flex;align-items:center;gap:calc(14 * var(--fu));min-height:calc(27.5 * var(--fu));
+ display:flex;align-items:center;padding-left:calc(5 * var(--fu));gap:calc(14 * var(--fu));min-height:calc(27.5 * var(--fu));
  font-size:calc(22.3 * var(--fu));font-weight:300;line-height:1.2;color:#fff;text-decoration:none;
  transition:color .18s;white-space:nowrap;
 }
@@ -79,19 +82,26 @@
 #delta-footer.delta-contact-footer a:focus-visible{outline:2px solid #5687f4;outline-offset:3px}
 @media(max-width:999px){
  #delta-footer.delta-contact-footer{
-  --fu:.9px;
-  padding:28px 20px 24px;
+  --fu:min(1px, .24390244vw);
+  background:radial-gradient(ellipse 69% 45% at 50% 0%,var(--glow)),
+             radial-gradient(ellipse 69% 45% at 50% 100%,var(--glow)) #000;
+  padding:calc(90 * var(--fu)) 2vw calc(40 * var(--fu) + var(--safe-b,0px));
  }
- #delta-footer.delta-contact-footer .delta-contact-grid{grid-template-columns:1fr;gap:26px;padding-bottom:24px}
- #delta-footer.delta-contact-footer .delta-footer-brand{position:static;transform:none;width:100%;justify-self:center}
- #delta-footer.delta-contact-footer .delta-footer-slogan{font-size:clamp(15px,5vw,20px)}
- #delta-footer.delta-contact-footer .delta-footer-tagline{font-size:clamp(14px,4.2vw,18px);line-height:1.15;margin-top:13.5px}
- #delta-footer.delta-contact-footer .delta-contact-list .section-title{margin-left:35px;margin-bottom:8px}
- #delta-footer.delta-contact-footer .contact-line{font-size:18px;min-height:34px;gap:12px}
- #delta-footer.delta-contact-footer .section-title,#delta-footer.delta-contact-footer .delta-consultation .section-title{font-size:19px}
- #delta-footer.delta-contact-footer .consultation-copy{font-size:16px;white-space:normal;margin:12px 0}
- #delta-footer.delta-contact-footer .consultation-button{font-size:16px;width:100%;max-width:330px;height:44px}
- #delta-footer.delta-contact-footer .delta-contact-bottom{grid-template-columns:1fr;padding-top:13px}
- #delta-footer.delta-contact-footer .privacy-note{grid-column:1;font-size:12px}
+ #delta-footer.delta-contact-footer .delta-contact-grid{
+  grid-template-columns:100%;justify-items:center;gap:0;padding:0;border:0;
+ }
+ #delta-footer.delta-contact-footer .delta-footer-brand{
+  position:static;transform:none;grid-row:1;
+ }
+ #delta-footer.delta-contact-footer .delta-consultation{
+  grid-row:2;margin-top:calc(130 * var(--fu));max-width:100%;
+ }
+ #delta-footer.delta-contact-footer .consultation-copy{white-space:normal}
+ #delta-footer.delta-contact-footer .consultation-button{min-height:44px}
+ #delta-footer.delta-contact-footer .delta-contact-list{
+  grid-row:3;width:calc(248 * var(--fu));margin-top:calc(161 * var(--fu));
+ }
+ #delta-footer.delta-contact-footer .delta-contact-list .section-title{justify-self:center;margin-left:0}
+ #delta-footer.delta-contact-footer .delta-contact-bottom{display:none}
 }
 @media(prefers-reduced-motion:reduce){#delta-footer.delta-contact-footer a{transition:none}}
