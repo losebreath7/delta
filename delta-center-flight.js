@@ -544,32 +544,57 @@
   }
   return {c,rect,text,curve,head,grid,done(){c.restore();t.needsUpdate=true}};
  }
- function fuelPlot({c,rect,text,curve,grid},drop){
-  grid(248,156,382,122);
-  const ink=drop?redInk:cyanInk;
-  if(drop)rect(439,156,97,122,'#ff657322');
-  curve([[248,170],[310,171],[398,169],[439,171],...(drop?[[462,183],[506,254],[541,267],[630,267]]:[[512,169],[630,170]])],ink,5,278);
-  for(const [x,y] of [[439,171],[630,drop?267:170]]){
-   c.beginPath();c.arc(x,y,7,0,7);c.fillStyle='white';c.fill();
+ const {incident:eventData,warning}=window.deltaMapAlert;
+ function fuelScreen({c,rect,text,curve,grid,head},drop){
+  const {before,after,minutes,city,number}=eventData;
+  const level=drop?after:before;
+  head('Уровень топлива',number);
+  text(level+' л',22,166,80,whiteInk,255);
+  text(city,493,136,35,muted,242);
+  if(drop){
+   rect(291,105,154,54,'#441d32');
+   text('−'+(before-after)+' л',308,145,38,redInk,117);
   }
-  text('218 л',651,180,25,muted);if(drop)text('200 л',651,275,25,ink);
-  text('−6 мин',248,308,21,muted);text('−3 мин',407,308,21,muted);text('Сейчас',558,308,21,ink);
+  grid(31,204,579,139);
+  const mid=321,base=344;
+  const history=[[31,218],[88,218],[130,216],[202,219],[272,217],[mid,218]];
+  const end=drop?[[mid,218],[360,223],[395,243],[433,298],[460,319],[498,327],[610,327]]:[[mid,218],[460,217],[610,218]];
+  if(drop){
+   rect(mid,203,289,141,'#ff617710');
+   c.setLineDash([6,6]);curve([[mid,193],[mid,348]],muted,2);c.setLineDash([]);
+  }
+  curve(history,cyanInk,5,base);curve(end,drop?redInk:cyanInk,6,base);
+  for(const [x,y] of [history.at(-1),end.at(-1)]){
+   c.fillStyle='white';c.beginPath();c.arc(x,y,7,0,7);c.fill();
+  }
+  text(before+' л',637,227,29,cyanInk);
+  if(drop)text(after+' л',637,337,29,redInk);
+  text('−'+2*minutes+' мин',27,390,25,muted);text('−'+minutes+' мин',276,390,25,muted);
+  text('Сейчас',531,390,25,whiteInk);
  }
  function incidentScreen(t,phase){
-  const {c,rect,text,curve,head,grid,done}=display(t);
-  const ok=phase===3,ink=ok?cyanInk:redInk;
-  head('Караганда','№ 047',ink);
-  text('Возможный слив топлива',24,126,44);
-  text('−18 л',24,219,66,redInk,197);text('за 3 минуты',27,263,29,muted,195);
-  fuelPlot({c,rect,text,curve,grid},true);
-  rect(24,335,720,66,ok?'#0c394a':phase===1?'#48192b':'#285fed');
-  rect(24,335,6,66,ink);
-  text(ok?'Принято в работу':phase===1?'Новая тревога':'Принять в работу',51,380,36);
-  if(phase===2){
-   c.translate(686,365);c.beginPath();c.moveTo(0,0);c.lineTo(9,33);c.lineTo(16,21);c.lineTo(31,18);c.closePath();
+  const {c,rect,text,curve,head,done}=display(t);
+  const {title,number,city,before,after,minutes}=eventData;
+  const ok=phase===3,action=phase===2,accent=ok?cyanInk:redInk;
+  head(city,number,accent);
+  warning(c,55,131,28);
+  text(title,105,146,46,whiteInk,634);
+  text('−'+(before-after)+' л',21,254,77,redInk,212);
+  text('за '+minutes+' минуты',251,247,32,muted,218);
+  rect(494,195,2,68,'#36516b');
+  text(before+' л',518,242,30,muted,85);
+  curve([[613,232],[649,232],[638,221],[649,232],[638,243]],whiteInk,3);
+  text(after+' л',662,242,30,whiteInk,81);
+  const color=action?'#3067fa':ok?'#0c394a':'#401a30';
+  const fill=c.createLinearGradient(24,0,744,0);fill.addColorStop(0,color);fill.addColorStop(1,action?'#1844c6':'#08172a');
+  c.beginPath();c.moveTo(24,306);c.lineTo(723,306);c.lineTo(744,327);c.lineTo(744,394);c.lineTo(24,394);c.closePath();
+  c.fillStyle=fill;c.fill();rect(24,306,6,88,action?whiteInk:accent);
+  text(ok?'Принято в работу':action?'Принять в работу':'Новая тревога',58,365,43);
+  if(action){
+   c.beginPath();c.moveTo(673,333);c.lineTo(685,376);c.lineTo(695,359);c.lineTo(714,353);c.closePath();
    c.fillStyle='white';c.fill();
-  }
-  if(ok)curve([[664,369],[677,382],[702,354]],ink,6);
+  }else if(ok)curve([[665,347],[681,363],[709,334]],accent,7);
+  else for(let j=0;j<3;j++)rect(659+18*j,337,9,26,redInk);
   done();
  }
  function fitTerminals(){
@@ -602,7 +627,8 @@
     if(mat===rigDisplay&&mat.userData.incident)return;
     const {c,rect,text,curve,head,grid,done}=display(t);
     const k=ms*.0006+index,serial='D / '+String(id).padStart(2,'0');
-    head(['Карта маршрутов','Автопарк','Скорость','Датчики','Топливо'][kind],special?'№ 047':serial);
+    if(special){fuelScreen({c,rect,text,curve,grid,head},alarmFuel);done();return}
+    head(['Карта маршрутов','Автопарк','Скорость','Датчики'][kind],serial);
     if(kind===0){
      c.drawImage(screens[0].map.image,728,88,1620,902,8,90,558,311);
      text('В сети',569,157,30,muted);text('1 284',566,227,54);
@@ -630,15 +656,6 @@
      grid(24,207,714,178);
      for(let i=0;i<12;i++)for(let j=0;j<4;j++)rect(523+i*18,105+j*18,12,12,(i*3+j)%7?royal:cyanInk);
      for(let i=0;i<42;i++)rect(24+i*17,385,11,-94-42*Math.sin(i*.27+k)-20*Math.cos(i*2.7),i>34?cyanInk:royal);
-    }else{
-     const level=alarmFuel?200:218,color=alarmFuel?redInk:cyanInk;
-     text('Караганда',24,125,39);
-     dial(c,116,237,100,level/218,color);
-     text(level+' л',62,250,39,whiteInk,115);
-     fuelPlot({c,rect,text,curve,grid},alarmFuel);
-     for(let j=0;j<48;j++)rect(26+j*15,348,11,14,j<Math.round(48*level/218)?cyanInk:'#203448');
-     text(alarmFuel?'Было 218 л':'Уровень топлива',24,398,27,muted);
-     text(alarmFuel?'−18 л за 3 минуты':'Без изменений',435,398,27,color);
     }
     done();
    };

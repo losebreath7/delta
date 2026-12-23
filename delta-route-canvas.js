@@ -1,4 +1,4 @@
-import {alarmAt,fuelCard} from './delta-map-alert.js?v=2';
+import {alarmAt,fuelCard} from './delta-map-alert.js?v=3';
 // 2D route for browsers unable to create the situational centre's WebGL context.
 // Use the same metre grid, artwork, caption gates, truck and exit as the 3D view.
 export async function canvasRoute(stage){
