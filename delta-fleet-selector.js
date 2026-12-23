@@ -1,7 +1,4 @@
-/* Stage 1: make the approved nine-icon grid switch only the profile photo.
- * Eight branded, transparent profiles supplied in DELTA-opaque.zip.
- * The ninth branded profile is the native tractor slot; controls and handoff retained.
- * No x-ray image or scanning code is loaded here. */
+import {openScanner} from './delta-scanner.js?v=2';
 const grid=document.querySelector('.fleet');
 const scene=document.querySelector('.scene');
 const truck=document.querySelector('.truck');
@@ -67,12 +64,8 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    c.setAttribute('aria-pressed',String(i===selected));
    if(i===selected)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current');
   });
-  const pending=selected!==2&&!(selected===0&&window.deltaCarControl?.ready)&&!(selected===1&&window.deltaDumpControl?.ready)&&!(selected===3&&window.deltaReeferControl?.ready)&&!(selected===4&&window.deltaExcControl?.ready)&&!(selected===5&&window.deltaTankControl?.ready)&&!(selected===6&&window.deltaLocoControl?.ready)&&!(selected===7&&window.deltaWagonControl?.ready)&&!(selected===8&&window.deltaAnimalControl?.ready);
-  // Never show the tractor's sensor values for another subject. Its own
-  // control interface will be added in the subsequent, separately approved stage.
-  start.disabled=pending||choosing;
+  start.disabled=choosing;
   if(choosing)start.title='Загрузка изображения объекта';
-  else if(pending)start.title='Настройки этого объекта появятся на следующем этапе';
   else start.removeAttribute('title');
  }
  function show(i,animate=true){
@@ -111,6 +104,7 @@ if(grid&&scene&&truck&&title&&start&&cells.length===9){
    }
   });
  });
+ start.onclick=()=>openScanner(selected,choose,start);
  mark();const resizeObserver=new ResizeObserver(place);resizeObserver.observe(scene);resizeObserver.observe(truck);
  window.deltaFleetSelection={get current(){return selected},get profile(){return profile},refresh:place,refreshAvailability:mark};
  addEventListener('resize',place,{passive:true});
