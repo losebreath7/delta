@@ -11,7 +11,17 @@
  document.head.append(type);
 
  const approachEnd=.23, overviewEnd=.422, faceEnd=.65, eyeEnd=.85;
- const enter=poses[0], face=poses[4];
+ const enter=poses[0];
+ // One oblique dolly. The room spline inherits its exit velocity from the close-up.
+ function dolly(u){
+  const turn=smooth(segment(u,.17,.645));
+  const bearing=T.MathUtils.lerp(.72-.19*u,-.138,turn);
+  const radius=.322*Math.exp(-3.64*u-1.42*u*u);
+  const height=.104*(1-turn);
+  return [pupil.x+radius*Math.sin(bearing),pupil.y+radius*height,
+    pupil.z-radius*Math.cos(bearing),Math.PI-bearing-.043*(1-turn),-.165*(1-turn)];
+ }
+ 
 
  const blank=sky.children.find(x=>x.isMesh)?.material;
  const starsMat=field.material;
@@ -76,9 +86,9 @@
     vec2 q=p-vec2(.016,.008);
     float r=length(q*vec2(1.,1.014));
     float a=atan(q.y,q.x);
-    float upper=.592-.106*p.x*p.x+.045*p.x;
-    float lower=-.588+.097*p.x*p.x+.050*p.x;
-    float cover=mix(smoothstep(lower-.025,lower+.05,p.y)*(1.-smoothstep(upper-.06,upper+.025,p.y)),1.,smoothstep(.655,.76,eyeShot));
+    float upper=.449-.094*p.x*p.x+.015*p.x;
+    float lower=-.604+.084*p.x*p.x+.019*p.x;
+    float cover=mix(smoothstep(lower-.025,lower+.05,p.y)*(1.-smoothstep(upper-.06,upper+.025,p.y)),1.,smoothstep(.673,.76,eyeShot));
     
     float inner=.414+.010*noise(a*17.)+.012*noise(a*6.);
     float edge=mix(inner,inner*1.065,smoothstep(.49,.70,eyeShot));
@@ -100,14 +110,25 @@
     vec2 curved=q+vec2(.32*q.x*q.y,.17*q.x*q.x);
     float primary=glint(curved,vec2(-.192,.211),vec2(.090,.033));
     float weak=glint(curved,vec2(.161,-.13),vec2(.044,.014));
-    float reflection=(primary*.67+weak*.25)*old;
+    float pane=glint(curved,vec2(.302,.163),vec2(.054,.096));
+    float slit=glint(curved,vec2(-.318,.153),vec2(.118,.058));
+    float reflection=(primary*.52+weak*.26+pane*.29+slit*.26)*old;
     float scatterGate=smoothstep(.02,.24,travel)*(1.-smoothstep(.82,1.,travel));
     float flecks=spark(sp,vec2(-.056,.060),vec2(-.21,.19),travel,1.,.92)
                 +spark(sp,vec2(-.049,.057),vec2(-.12,.24),travel,.90,.68)
                 +spark(sp,vec2(.041,-.037),vec2(.19,-.16),travel,.59,.65)
                 +spark(sp,vec2(-.047,.062),vec2(.061,.108),travel,.53,.42);
     vec3 surface=mix(iris,core,pupilCut)+vec3(.77,.89,1.)*reflection;
-    float irisMask=(1.-smoothstep(.83,1.00,r))*cover*smoothstep(.325,.505,eyeShot);
+    float irisMask=(1.-smoothstep(.79,1.00,r))*cover*smoothstep(.356,.545,eyeShot);
+    // Occlusion from the upper lid and a broken wet highlight on the lower rim.
+    float closeView=smoothstep(.41,.59,eyeShot)*(1.-smoothstep(.69,.77,eyeShot));
+    float innerLid=1.-smoothstep(1.28,1.97,abs(p.x));
+    float occlusion=.42*exp(-abs(p.y-upper)*6.)+.18*exp(-abs(p.y-lower)*12.);
+    float film=exp(-abs(p.y-lower-.017)*70.)*(.23+.6*noise(p.x*19.));
+    float lidAlpha=closeView*innerLid*(occlusion+film*.48);
+    vec3 margin=vec3(.099,.054,.047)+vec3(.51,.56,.63)*film;
+    surface=mix(margin,surface,irisMask/max(.0001,irisMask+lidAlpha*(1.-irisMask)));
+    irisMask+=lidAlpha*(1.-irisMask);
     // Expand from the pupil, not its iris rim. At the handoff the portal and
     // normal starfield sample the exact same camera with no color or size jump.
     float skyAlpha=max(pupilCut*cover*emerging,smoothstep(.726,.814,eyeShot));
@@ -119,10 +140,10 @@
    }`;
   eyePortal.needsUpdate=true;
  }
- // The imported portrait keeps both lid margins, but no lash geometry.
+ // Refit the original lashes to the sculpted upper lid below.
  const headRig=rigs.get(3),headsetGroup=headRig?.headset;
  const lashMesh=headsetGroup?.children.find(o=>o.geometry?.getAttribute('drop'));
- if(lashMesh)headsetGroup.remove(lashMesh);
+
 
  // Shape the actual eyelid surfaces, and retain the original scan, skin texture
  // and blink deformation. The small depth change is continuous across the socket.
@@ -180,9 +201,31 @@
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,.77,.76),inner*.48*openLid);
     diffuseColor.rgb+=vec3(.090,.076,.064)*catchLight;
     #include <roughnessmap_fragment>
+    // Fine facial variation in head space, independent of the screen resolution.
+    float grainA=texture2D(detailNoise,skinUV*1.72).g-.5;
+    float grainB=texture2D(detailNoise,skinUV*.32).r-.5;
+    float jawMask=stubble*(1.-smoothstep(54.,75.,X))*front;
+    float beard=texture2D(detailNoise,skinUV*.70).b;
+    float socket=patch11(vec2((X-33.)/20.,(Y-1400.)/9.));
+    float blush=patch11(vec2((X-43.)/24.,(Y-1375.)/15.));
+    float skinMask=front*(1.-.91*eyes);
+    diffuseColor.rgb*=1.+skinMask*(.12*grainA+.073*grainB);
+    diffuseColor.rgb*=1.-jawMask*(.11+.42*beard);
+    diffuseColor.rgb*=vec3(1.,.992,.98)+vec3(.076,-.022,-.021)*blush*skinMask;
+    diffuseColor.rgb*=1.-.16*socket*front-.09*under*front;
+    float roots=texture2D(detailNoise,vec2(X*.006+(Y-ridge)*.003,Y*.0006)).r;
+    diffuseColor.rgb*=1.-front*brows*(.19+.44*roots);
+    float tearLine=exp(-abs(down+.21)*4.)*weight*openLid;
+    diffuseColor.rgb+=vec3(.067,.041,.039)*tearLine;
+    roughnessFactor=clamp(roughnessFactor+skinMask*(.1*grainA-.09*nose-.08*lips),.36,.97);
     roughnessFactor=mix(roughnessFactor,.31,lidWet*.57);
+    // Cool spill from the displays, strongest on the window-facing cheek.
+    float wrapLight=smoothstep(.011,.074,portrait.x)*front;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.89,.962,1.08),wrapLight);
+    diffuseColor.rgb+=vec3(.002,.006,.014)*wrapLight*skinMask;
    `);
   };
+  mat.customProgramCacheKey=()=> 'delta-orbital-portrait-2';
   mat.needsUpdate=true;
  });
 
@@ -649,9 +692,119 @@
   incidentScreen(rigDisplay.map,phase);
  }
 
+ const lead=actors.filter(a=>a.id===3);
+ function refinePerformance(x,now){
+  const k=now*.001;
+  if(locks)locks.visible=x>.455&&x<.755;
+  const settle=1-smooth(segment(x,.59,.69));
+  const focus=smooth(segment(x,.51,.605)),breath=.0016*Math.sin(k*1.35+.3*Math.sin(k*.7));
+  const beat=(k+.26*Math.sin(k*.91))%4.36;
+  const shut=smooth(segment(beat,0,.079))*(1-smooth(segment(beat,.094,.24)))*(1-smooth(segment(x,.573,.617)));
+  for(const a of lead){
+   const state=a.state.value;
+   state.x=(state.x*(1-focus)+focus*(.064+.019*Math.sin(k*1.2)))*settle;
+   state.y=(state.y*(1-focus)+focus*(-.042+.011*Math.sin(k*1.43)))*settle;
+   state.z=breath*settle;
+   state.w=shut;
+   // The eyes acquire the alarm before the head follows. Keep a little
+   // reading motion until the camera is inside the near eye's focus range.
+   const glance=smooth(segment(x,.347,.381))*(1-smooth(segment(x,.516,.572)));
+   const scan=.00042*Math.tanh(5*Math.sin(1.86*k+.41*Math.sin(2.2*k)));
+   a.hands.value.z=(.00134*glance+scan)*settle*(1-shut);
+   state.y-=.024*Math.sin(Math.PI*segment(x,.49,.551))**2;
+   state.x+=.018*glance*Math.sin(k*1.13);
+
+   a.hands.value.x*=settle;
+   a.hands.value.y=(a.hands.value.y+.00073*Math.sin(Math.PI*segment(x,.376,.492)))*settle;
+  }
+  const life=lead[0].state.value;
+  headRig.closure.value=shut;
+  const h=headsetGroup;
+  if(locks)locks.material.opacity=.68*smooth(segment(x,.46,.575))*(1-smooth(segment(x,.707,.746)));
+  h.rotation.set(life.y,-life.x,0,'YXZ');
+  h.position.set(0,1.255,.021).applyEuler(h.rotation).negate();
+  h.position.y+=1.255+life.z;
+  h.position.z+=.021-life.z*.62-response.lean;
+ }
+ const face=dolly(0);
+ // Sweep fine locks over the actual scalp grid. Shared head transform keeps
+ // the silhouette and the headset registered during the operator's turn.
+ function groom(){
+  const scalp=headsetGroup.children.find(o=>o.geometry?.parameters?.widthSegments===130);
+  if(!scalp)return;
+  scalp.material.side=T.DoubleSide;
+  scalp.material.needsUpdate=true;
+  const pos=scalp.geometry.attributes.position;
+  // Close the visible underside of the swept fringe on the far temple.
+  const lining=scalp.geometry.clone(),inner=lining.attributes.position;
+  for(let i=0;i<inner.count;i++){
+   const j=Math.floor(i/131),k=i%131;
+   const source=Math.max(j,22)*131+Math.max(14,Math.min(116,k));
+   const depth=T.MathUtils.smoothstep(32-j,0,10);
+   inner.setXYZ(i,pos.getX(source)*.986,pos.getY(source)-.002-.014*depth,pos.getZ(source)+.002+.016*depth);
+  }
+  const cap=mesh(headsetGroup,lining,new T.MeshBasicMaterial({color:0x160f0c,side:T.DoubleSide}),0,0,0);
+  cap.userData.moving=true;
+  let seed=391;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const at=(u,v)=>{
+   u=Math.min(129.999,Math.max(0,u));v=Math.min(89.999,Math.max(0,v));
+   const i=Math.floor(u)+131*Math.floor(v);
+   const get=n=>new T.Vector3().fromBufferAttribute(pos,n);
+   return get(i).lerp(get(i+1),u%1).lerp(get(i+131).lerp(get(i+132),u%1),v%1);
+  };
+  const xyz=[],rgb=[],idx=[];
+  for(let j=0;j<1850;j++){
+   const u=15+100*rnd(),edge=(u-65)/50;
+   const start=j<720?19+rnd()*8:23+51*rnd();
+   const length=11+rnd()*24,wind=9+2*Math.sin(u*.15)+edge*3+rnd()*3;
+   const stray=j%23===0,volume=(stray?.0037:.00135)*(.5+rnd());
+   const tone=new T.Color([0x211917,0x382823,0x483633,0x171314,0x312321,0x1e1715][j%6]);
+   const width=.00011+rnd()*.00015;
+   for(let i=0;i<=9;i++){
+    const t=i/9,lift=Math.sin(Math.PI*t),v=start+t*length;
+    const a=u+wind*t+2.6*lift+lift*Math.sin(.31*u+.1*v)*.65;
+    const pt=at(a,v),right=at(a+.4,v).sub(pt).normalize();
+    const out=at(a,v+.4).sub(pt).cross(right).normalize();
+    if(out.y<0)out.negate();
+    pt.addScaledVector(out,volume*lift-.00029);
+    const n=xyz.length/3,lit=.49+lift*(.67+.26*Math.cos(.26*v+u*.06));
+    for(const dir of [-1,1]){
+     xyz.push(...pt.clone().addScaledVector(right,dir*width*(1-.91*t)).toArray());
+     rgb.push(tone.r*lit,tone.g*lit,tone.b*lit,Math.min(.44,lift*.8)*(.46+.54*lift));
+    }
+    if(i)idx.push(n-2,n-1,n,n-1,n+1,n);
+   }
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,4));geo.setIndex(idx);
+  const locks=mesh(headsetGroup,geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,opacity:.68,depthWrite:false,forceSinglePass:true}),0,0,0);
+  locks.renderOrder=3;locks.userData.moving=true;
+  return locks;
+ }
+ const locks=groom();
+ if(lashMesh){
+  const g=lashMesh.geometry,p=g.attributes.position,drop=g.attributes.drop;
+  for(let i=0;i<p.count;i++){
+   const strand=Math.floor(i/10),u=(strand%58)/57*2-1;
+   const t=Math.floor(i%10/2)/4,sign=strand<58?-1:1;
+   const s=1-u*u,wave=Math.sin(strand*41.7),offset=.085*Math.sin(13.45*strand);
+   const length=(1.25+1.73*s)*(.83+.14*wave+.095*Math.sin(strand*1.63));
+   const xx=33.5+12.6*u+t*length*(.31+.46*u+.18*wave)+offset+(i%2?1:-1)*.108*(1-.81*t);
+   const yy=.98+2.29*s+.28*u+length*(.72*t*t-.39*t)+offset;
+   const zz=-113.54+4.08*u*u+.84*u-length*t;
+   p.setXYZ(i,sign*xx*.001,1.4+yy*.001,zz*.001);
+   drop.setX(i,-.001*(2.1+4.62*s));
+  }
+  p.needsUpdate=drop.needsUpdate=true;
+  lashMesh.material.color.set(0x190f0c);lashMesh.material.opacity=.57;
+
+ }
+
  function track(aspect){
   const map=aspect<.8?[0,2.68,5.05,0,.005]:[0,2.69,4.35,0,.005];
-  // Pass the right shoulder, then round the headset into the original portrait.
+  // Round the headset on the near side and approach the eye without crossing the nose.
   const narrow=aspect<.8;
   const knots=[0,.14,approachEnd,.321,.383,.438,.478,.52,.545,.577,.61,.632,faceEnd];
   const points=[enter,[0,2.46,7.05,0,.008],map,[-.42,2.60,4.16,-.65,-.072],
@@ -659,15 +812,16 @@
    [2.345,1.592,4.16,narrow?-.062:.09,-.327],
    [2.585,1.465,narrow?4.128:3.966,narrow?.093:.28,-.291],
    [2.78,1.44,3.816,narrow?.71:.81,-.244],
-   [2.74,1.405,3.486,1.984,-.125],
-   [2.365,1.391,3.23,2.68,-.10],[2.143,1.398,3.154,3.04,-.11],face];
+   [2.74,1.405,3.486,1.905,-.128],
+   [2.565,1.455,3.342,2.18,-.147],[2.425,1.449,3.366,2.294,-.17],face];
   for(let i=1;i<points.length;i++){
    points[i]=points[i].slice();
    const a=points[i-1][3],v=points[i][3]-a;
    points[i][3]=a+Math.atan2(Math.sin(v),Math.cos(v));
   }
   const slopes=points.map((pose,i)=>pose.map((v,j)=>{
-   if(i===0||i===points.length-1)return 0;
+   if(i===0)return 0;
+   if(i===points.length-1)return (dolly(.0001)[j]-v)*.87/(.0001*(eyeEnd-faceEnd));
    const a=(v-points[i-1][j])/(knots[i]-knots[i-1]),b=(points[i+1][j]-v)/(knots[i+1]-knots[i]);
    // Round the map corner before the dolly reaches its closest point.
    if(i===2&&j===3)return -.95;
@@ -681,6 +835,33 @@
  }
  let evaluatePose=track(C.aspect),poseAspect=C.aspect,velocity=0;
  function poseAt(x){if(poseAspect!==C.aspect){poseAspect=C.aspect;evaluatePose=track(poseAspect)}return evaluatePose(x)}
+ function eyeFlight(now,dt){
+  if(dive>=.95){macro(now,dt);return}
+  v=dolly(dive);
+  C.position.set(...v);
+  C.rotation.set(v[4],v[3],0,'YXZ');
+  const d=C.position.distanceTo(pupil);
+  C.near=Math.min(.025,d*.12);
+  C.zoom=1+9*ease((dive-.55)/.45)*Math.max(1,C.aspect/1.8);
+ C.updateProjectionMatrix();C.updateMatrixWorld()
+ let center=pupil.clone().project(C)
+ R.getDrawingBufferSize(uni.resolution.value)
+ let {x:w,y:hgt}=uni.resolution.value
+ uni.origin.value.set((center.x+1)*w/2,(center.y+1)*hgt/2)
+ uni.radius.value=.00594*hgt*C.projectionMatrix.elements[5]/(2*d)
+ uni.fade.value=ease((dive-.32)/.135)
+ uni.progress.value=ease((dive-.47)/.48)
+ shoot()
+ if(dive>.32){
+  if(target.width!==w||target.height!==hgt)target.setSize(w,hgt)
+  spaceTime+=dt*.001;uni.time.value=spaceTime
+  lens.aspect=C.aspect;lens.position.z=5-uni.progress.value*16-Math.min(spaceTime*.38,12)
+  lookOffset.lerp(skyOffset,1-Math.exp(-dt*.002));lens.position.x=lookOffset.x*1.45*uni.progress.value;lens.position.y=lookOffset.y*1.15*uni.progress.value;lens.rotation.z=spaceTime*.014;lens.updateProjectionMatrix()
+  R.setRenderTarget(target);R.render(sky,lens);R.setRenderTarget(null);R.autoClear=false;R.render(portal,ortho);R.autoClear=true
+ }
+}
+
+
  // Blue Marble true-color surface, with a higher-resolution tile over the Caspian.
  // All textures are local; no map API, requests during the descent, or key required.
  let worldBody=null,planetSignal=false;
@@ -1075,7 +1256,10 @@
   const label=phase(x);
   if(document.documentElement.dataset.deltaPhase!==label)document.documentElement.dataset.deltaPhase=label;
   tune(dt);
-  if(x<eyeEnd){respond(x);animatePeople(now);}
+  if(x<eyeEnd){
+   if(x<=faceEnd)dive=0;
+   respond(x);animatePeople(now);refinePerformance(x,now);
+  }
   if(x<faceEnd){
    if(now-lastScreen>65){refresh(now);lastScreen=now;}
    dots.forEach(f=>f(now));demoTelemetry(now);showAlarm(x);
@@ -1093,8 +1277,7 @@
    shoot();
   } else {
    const d=segment(x,faceEnd,eyeEnd);
-   // macro() already eases the perspective and the focus. A second
-   // quintic made the zoom speed spike in the middle of the pupil.
+   // Keep the initial slope matched to the end of the room spline.
    dive=d*(.87+.13*d);
    // Tie the cosmic camera to scroll too, so tracking backwards retraces the reveal.
    spaceTime=1.5*d+2.2*segment(x,eyeEnd,1);
@@ -1102,7 +1285,7 @@
    prepareLandscape();
 
    if(x>=bridgeJoin&&worldBody?.loaded.surface&&revision===files.length)projection=bridgeAt(x,now,distance);
-   else {paintKey=globeKey="";macro(now,0);}
+   else {paintKey=globeKey="";eyeFlight(now,0);}
   }
   // Avoid repeated DOM writes and layout reads while the camera is stationary.
   const key=[renderedScroll,innerWidth,innerHeight,revision,!!projection].join('/');
