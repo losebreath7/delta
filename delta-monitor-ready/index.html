@@ -843,6 +843,7 @@ function paint3(message=''){
  stage.classList.toggle('show',n>=0);foot.hidden=n<0||titles.length===1
  if(n<0){box.innerHTML='<h2>'+fleet[i]+'</h2><p>Выберите точку на изображении или параметр в списке.</p><div class=trucklist>'+titles.map((x,j)=>btn('<small>'+num(j+1)+'</small>'+x,'go3('+j+')')).join('')+'</div>';return}
  const [x,y]=markers[i][n];stage.style.setProperty('--tx',x+'%');stage.style.setProperty('--ty',y+'%')
+ if(i===4)return excavatorPanel(n,box,foot)
  if(i===2)return semiPanel(n,box,foot)
  let value='',g='',rows='',actions=''
  const blue='#74afff',grey='#425571',color=alerts[n]?'#ff8089':blue
@@ -1293,6 +1294,7 @@ function dumpPanel(n,box,foot){
 }
 setInterval(()=>{const e=document.getElementById('dumpTime');if(e)e.textContent=clockFeed()},1000)
 </script>
+<script src="excavator.js"></script>
 <script>
 const initial=Number(new URLSearchParams(location.search).get("object"))
 choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
