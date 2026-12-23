@@ -1,8 +1,8 @@
 html:has(#certificates[open]){overflow:hidden}
 #certificates{box-sizing:border-box;width:min(94vw,1020px);max-width:96vw;max-height:90dvh;padding:0 24px 24px;overscroll-behavior:contain;font-family:"Exo 2",Arial,sans-serif}
-#certificates header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:white;padding:18px 0;z-index:1}
+#certificates header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:inherit;padding:18px 0;z-index:1}
 #certificates h2{margin:0;font:600 clamp(21px,3vw,32px)/1.2 "Exo 2",Arial,sans-serif}
-#certificates button{margin:0;padding:0;width:42px;height:42px;font:normal 30px/42px Arial}
+#certificates button{margin:0;padding:0;width:42px;height:42px;display:grid;place-items:center;flex:none}
 #certificates .cert-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #certificates a{display:flex;flex-direction:column;gap:12px;padding:14px;background:#f2f5fa;border-radius:14px;color:#131822;text-decoration:none;font:500 16px/1.3 "Exo 2",Arial,sans-serif}
 #certificates img{width:100%;height:clamp(150px,25vh,280px);object-fit:contain}
