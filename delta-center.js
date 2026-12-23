@@ -332,6 +332,10 @@ if(section){
   else addEventListener('load',idleStart,{once:true});
   addEventListener('message',e=>{
    if(e.source===nativeOutro?.contentWindow&&e.origin===location.origin&&e.data?.type==='delta-native-benefits-ready'){
+    // The projected shoulder already fills the viewport by the time the
+    // benefits scene takes over. Its lower mask must match the asphalt.
+    const bottom=nativeOutro.contentDocument.querySelector('.home-service-main-road.bot');
+    if(bottom)bottom.style.backgroundColor='#0c0c0c';
     nativeReady=true;
     outroArt=true;
     docRoot.classList.add('delta-outro-enabled');
