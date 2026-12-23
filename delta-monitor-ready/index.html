@@ -1,4 +1,4 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>DELTA • Легковой автомобиль</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>DELTA • Контроль объекта</title>
 
 <style>
 .entry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -261,7 +261,13 @@ header>span{display:block;border:0;padding:0;font-size:clamp(13px,1.15vw,19px);f
 header{gap:12px}
 header>button{flex-shrink:0}
 </style>
-<main><header><span>Легковой автомобиль</span><button onclick="report()">Журнал событий</button></header>
+<style>
+body{overscroll-behavior:contain}
+#return{background:transparent;color:#a7c6ff;min-height:36px;padding:0 6px 0 0}
+header span{flex:1}
+@media(max-width:600px){header span{display:none}header{justify-content:space-between}}
+</style>
+<main><header><button id="return" onclick="exitScanner()">← К выбору объекта</button><span>Легковой автомобиль</span><button onclick="report()">Журнал событий</button></header>
 <section><article></article><div class="hero"><div id="visual"><img src="media/e87b63dbb5c30a47.webp" alt="Легковой автомобиль"><div id="scan"></div></div><canvas id="reveal-canvas"></canvas></div></section>
 </main>
 <dialog><div class=row>Журнал событий<button class=round aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id=log></div><button onclick="location.reload()">Сбросить изменения</button></dialog>
@@ -352,6 +358,20 @@ header>button{flex-shrink:0}
     scene.restore();
   }
 
+  // Sweep a copy of the calibrated X-ray layer once, then leave control to the pointer.
+  let sweep, pendingSweep=true
+  function intro(){
+    if(!pendingSweep||reduced.matches)return
+    pendingSweep=false
+    sweep?.remove()
+    const preview=document.createElement('canvas')
+    sweep=preview
+    preview.width=layer.width;preview.height=layer.height
+    preview.getContext('2d').drawImage(layer,0,0)
+    preview.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;mask:linear-gradient(90deg,transparent 34%,black 47%,black 53%,transparent 66%) 100% 0/300% 100% no-repeat'
+    display.after(preview)
+    preview.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:1250,delay:180,fill:'both',easing:'ease-in-out'}).finished.then(()=>preview.remove())
+  }
   function prepare() {if(!image.complete||!image.naturalWidth||!hero.offsetWidth)return;
     const box = hero.getBoundingClientRect(), car = vehicle.getBoundingClientRect();
     const scale = Math.min(window.devicePixelRatio || 1,1.5);
@@ -382,7 +402,7 @@ header>button{flex-shrink:0}
     }
     drawInstrumentDetails(step);
     const [l,t,w,h]=[[-0.09610576923076924, -0.2424695679346306, 1.6870673076923077, 1.4128692890323304], [-0.10171862821512082, -0.23197742309570313, 1.2793047544816836, 1.295713037109375], [-0.04019083969465649, -0.06734266342141856, 1.1051908396946564, 1.1141724617524338], [-0.07174825174825171, -0.11107516241962567, 1.1367832167832166, 1.1476425252357665], [0.01236074270557031, 0.0345203261854425, 0.9778249336870026, 0.9619600120809423], [-0.026227617406984066, -0.03803571428571424, 1.0510866324279942, 1.0514285714285714], [-0.05010223642172522, 0.037939614110895206, 1.1051022364217251, 0.931046730453207], [-0.020462184873949584, -0.13547652417659417, 1.1509243697478992, 1.1517309039943937], [0.013909261771092363, 0.02593272171253815, 0.968398669156423, 0.9603261977573906]][Number(hero.dataset.id||0)];scene.drawImage(image,car.left-box.left+l*car.width,car.top-box.top+t*car.height,w*car.width,h*car.height);
-    requestDraw();
+    intro();requestDraw();
   }
 
   // Grow the previous mask into its four neighbours at a noise-dependent rate,
@@ -469,10 +489,10 @@ header>button{flex-shrink:0}
     hero.addEventListener('pointerleave',leave);
     hero.addEventListener('pointercancel',leave);
     hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') leave();});
-  return src=>{active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
+  return src=>{pendingSweep=true;active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
 }
 const carRay='media/0b098f34a9689cd0.webp';document.getElementById('scan').style.backgroundImage='url('+carRay+')';
-createScanner(document.querySelector('.hero'),document.querySelector('#visual'),document.querySelector('#reveal-canvas'))(carRay);
+const scanCar=createScanner(document.querySelector('.hero'),document.querySelector('#visual'),document.querySelector('#reveal-canvas'));
 </script>
 <script>
 const names=['GPS-трекер','Реле блокировки','CAN-шина','Датчики открытия','Тревожная кнопка','Противоугонный маяк','Моточасы','Идентификация водителя'],coords=[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], panel=document.querySelector('article'),pins=[],events=[],doors=['Капот','Левая передняя','Правая передняя','Левая задняя','Правая задняя','Багажник'],opened=new Set()
@@ -481,7 +501,7 @@ const time=()=>new Date().toLocaleTimeString('ru-RU'),num=n=>String(n).padStart(
 function record(t,a=false){msg=t;alarm=a;events.unshift(time()+' · Легковой автомобиль · '+t)}
 function report(){document.querySelector('#log').innerHTML=events.map(e=>'<p>'+e+'</p>').join('')||'<p>В журнале пока нет событий.</p>';document.querySelector('dialog').showModal()}
 function select(i,p=true){if(i!==id){clearInterval(timer);historyMode=false;msg='';alarm=false;route=0}id=i;locked=p;render();fitPanels()}
-coords.forEach(([x,y],i)=>{let b=document.createElement('button');b.className='pin';b.style.cssText='left:'+x+'%;top:'+y+'%';b.innerHTML='<b>'+num(i+1)+'</b>';b.setAttribute('aria-label',names[i]);b.onclick=()=>select(i);visual.append(b);pins.push(b)})
+coords.forEach(([x,y],i)=>{let b=document.createElement('button');b.className='pin';b.style.cssText='left:clamp(18px,'+x+'%,calc(100% - 18px));top:'+y+'%';b.innerHTML='<b>'+num(i+1)+'</b>';b.setAttribute('aria-label',names[i]);b.onclick=()=>select(i);visual.append(b);pins.push(b)})
 function pageStep(step){
  const y=nav.getBoundingClientRect().top
  select((id+step+8)%8)
@@ -496,7 +516,7 @@ const bodyPanel=document.createElement('div')
 bodyPanel.className='parameters'
 panel.append(bodyPanel,nav)
 panel.addEventListener('pointerenter',()=>{if(id>=0)locked=true})
-document.onkeydown=e=>{if(e.key==='Escape'&&!document.querySelector('dialog').open){if(pageBox().querySelector('.menu3'))welcome();else showMenu()}}
+document.onkeydown=e=>{if(e.key==='Escape'&&!document.querySelector('dialog').open){e.preventDefault();if(pageBox().querySelector('.menu3'))exitScanner();else showMenu()}}
 function map(beacon=false){return `<svg viewBox="0 0 400 150"><defs><pattern id="grid" width="49" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="49" height="32" stroke="#2b384a" stroke-width="3" fill="#101825"/></pattern></defs><rect width="400" height="150" fill="url(#grid)"/><path d="M0 25L155 85 400 13M255 0L295 150" fill="none" stroke="#354254" stroke-width="6"/><rect x="28" y="16" width="270" height="118" fill="#347aff13" stroke="#548bd5" stroke-dasharray="5 6"/><path id="path" d="M48 113L130 89 119 53 214 26 232 92 353 57" fill="none" stroke="#629eff" stroke-width="3"/><g id="dot" transform="translate(${beacon?232:48} ${beacon?92:113})"><circle r="16" fill="#468eff55"><animate attributeName="r" values="8;21;8" dur="2s" repeatCount="indefinite"/></circle><circle r="6" fill="#70adff" stroke="white"/></g></svg>`}
 function play(){clearInterval(timer);historyMode=true;route=0;msg='';render();const path=document.querySelector('#path'),dot=document.querySelector('#dot');timer=setInterval(()=>{let pt=path.getPointAtLength(path.getTotalLength()*++route/100);dot.setAttribute('transform','translate('+pt.x+' '+pt.y+')');let speed=route>42&&route<65?78:48;document.querySelector('#speed').textContent=speed+' км/ч';if(route===43||pt.x>298&&!alarmZone){if(route!==43)alarmZone=true;record(route===43?'Превышение скорости · 78 км/ч при лимите 60':'Выезд за границу геозоны',true);document.querySelector('#notice').textContent=msg;document.querySelector('#notice').classList.add('warn')}if(route>=100){clearInterval(timer);document.querySelector('#speed').textContent='0 км/ч'}},55);let alarmZone=false}
 function clock(){return (1248+Math.floor((1920+seconds)/3600)).toLocaleString('ru-RU') + ':' + num((32+Math.floor(seconds/60))%60) + ':' + num(seconds%60)}
@@ -591,8 +611,8 @@ stage.hidden=summary.hidden=!i;if(!i)stage.replaceChildren()
 document.querySelector('header span').textContent=fleet[i]
 stage.dataset.id=i;stage.classList.toggle('truck',i>0);stage.classList.remove('show');stage.style.setProperty('--ratio','1.5')
 summary.classList.remove('tipper');summary.onpointerenter=null
-if(i){loadTruck();if(i===1)mountTip();else mount3();welcome()}
-else {welcome();window.dispatchEvent(new Event('resize'))}
+if(i){loadTruck();if(i===1)mountTip();else mount3();showMenu()}
+else {scanCar(carRay);showMenu();window.dispatchEvent(new Event('resize'))}
 }
 fleet.forEach((label,i)=>{const b=document.createElement('button');b.innerHTML=vehicleIcon(i)+labels[i];b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',!i);b.onclick=()=>choose(i);strip.append(b)})
 strip.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const n=(Array.from(strip.children).indexOf(e.target)+(e.key==='ArrowRight'?1:8))%9;strip.children[n].focus({preventScroll:true});choose(n)}}
@@ -652,20 +672,21 @@ null,truckData,
 
 const markers=[[[62.27, 36.36], [24.05, 49.73], [47.57, 54.19], [90.94, 55.06], [55.8, 43.88], [94.9, 39.69], [28.17, 67.63], [74.03, 38.69]], [[70.93, 36.62], [49.93, 66.99], [21.39, 74.81], [81.27, 74.81], [17.08, 35.54], [9.0, 25.41]], [[34.39, 72.34], [14.54, 41.2], [55.29, 75.72], [95.74, 42.55], [69.92, 38.49]], [[44.24, 69.61], [33.68, 21.68], [56.72, 52.9], [69.2, 27.49], [94.16, 42.01], [76.88, 55.08]], [[84.56, 61.63], [59.6, 53.1], [8.72, 47.67], [69.2, 68.6]], [[33.85, 51.84], [85.14, 37.12], [49.05, 11.36], [32.9, 12.28], [79.44, 65.64]], [[45.47, 43.18], [88.94, 75.01], [65.14, 60.61], [15.46, 31.81], [25.8, 24.23]], [[20.19, 38.2], [29.82, 74.21], [60.85, 64.9], [70.48, 43.17]], [[36.33, 32.15]]]
 const layers=[null,['media/bcdbec64c33276b5.webp','media/3524599c2c13712c.webp'],['media/4d31bf2f73effb37.webp','media/c1859de46529a871.webp'],['media/e82db64dea343e74.webp','media/c5a5a55d53dd22b9.webp'],['media/9520598fd418ff9f.webp','media/b4f60dabd9feb387.webp'],['media/24b0203c442bf0d3.webp','media/dc8b3d3311ead99c.webp'],['media/1e2f69293a03bd88.webp','media/16b7c094701b6b19.webp'],['media/41f0a43e661dcdc8.webp','media/4b40bb4d769f0086.webp'],['media/f973f6be1d6dbb28.webp','media/b0c1a45a9868a3b8.webp']]
-const readyImages=layers.map((pair,i)=>pair&&pair.map((url,k)=>{
+const readyImages=[]
+function imagesFor(i){return readyImages[i]??=layers[i].map((url,k)=>{
  const el=new Image()
  el.alt=k?'':fleet[i]
  if(k)el.className='slice'
  el.src=url
  el.decode().catch(()=>{})
  return el
-}))
+})}
 function loadTruck(){
 const index=current,points=markers[index],truckData=readings[index]
-stage.replaceChildren(...readyImages[index])
+stage.replaceChildren(...imagesFor(index))
 points.forEach(([x,y],j)=>{
  const pin=document.createElement('button')
- pin.className='pin';pin.style.cssText='left:'+x+'%;top:'+y+'%';pin.innerHTML='<b>'+num(j+1)+'</b>';stage.append(pin)
+ pin.className='pin';pin.style.cssText='left:clamp(18px,'+x+'%,calc(100% - 18px));top:'+y+'%';pin.innerHTML='<b>'+num(j+1)+'</b>';stage.append(pin)
 })
 stage.append(otherCanvas)
 loadScan(layers[index][1])
@@ -930,19 +951,17 @@ const otherCanvas=document.createElement('canvas'),loadScan=createScanner(stage,
 const objects=['на легковом автомобиле','на самосвале','на тягаче или прицепе','на рефрижераторе','на экскаваторе','на топливной ёмкости','на тепловозе','на вагоне','на GPS-ошейнике животного']
 function pageBox(){return current?summary.firstElementChild:bodyPanel}
 function resetChoice(){if(current===0)select(-1,false);else if(current===1)tipSelect(-1,false);else go3(-1,false)}
-function welcome(){
- resetChoice()
- pageBox().innerHTML='<div class="landing"><h1>КОНТРОЛЬ<br>В КАЖДОЙ<br>ДЕТАЛИ</h1><p>Выберите точку '+objects[current]+', чтобы увидеть показания датчиков.</p>'+'<div class="entry-actions">'+btn('Контролировать объект','showMenu()','primary')+btn('Каталог ↗','openDeltaCatalog()','catalog-link')+'</div></div>' 
- fitPanels()
+function exitScanner(){
+ if(window.onScannerExit)window.onScannerExit(current)
+ else location.href='../truck-preview.html'
 }
 function showMenu(){
  resetChoice()
  const items=current===0?names:current===1?tipNames:rigs[current]
- pageBox().innerHTML='<div class="menu3"><div class=row><h2>'+fleet[current]+'</h2><button class=round aria-label="Закрыть список" onclick="welcome()">×</button></div><div class=choices>'+items.map((title,j)=>btn('<small>'+num(j+1)+'</small>'+title,(current===0?'select':current===1?'tipSelect':'go3')+'('+j+')')).join('')+'</div></div>'
+ pageBox().innerHTML='<div class="menu3"><div class=row><h2>'+fleet[current]+'</h2><button class=round aria-label="К выбору объекта" onclick="exitScanner()">×</button></div><div class=choices>'+items.map((title,j)=>btn('<small>'+num(j+1)+'</small>'+title,(current===0?'select':current===1?'tipSelect':'go3')+'('+j+')')).join('')+'</div></div>'
  if(!instant)pageBox().querySelectorAll('.choices button').forEach((b,j)=>b.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:225,delay:j*24,fill:'backwards'}))
  fitPanels()
 }
-welcome()
 </script>
 <script>
 function trend(values,max,color){
@@ -1241,30 +1260,8 @@ function dumpPanel(n,box,foot){
 }
 setInterval(()=>{const e=document.getElementById('dumpTime');if(e)e.textContent=clockFeed()},1000)
 </script>
-</html>
-
 <script>
-function openDeltaCatalog(){if(parent!==window)parent.postMessage({type:'delta-open-catalog-from-hero'},location.origin);}
-(function(){
- if(parent===window)return;
- function forward(dy,mode='wheel'){if(dy&&Number.isFinite(dy))parent.postMessage({type:'delta-hero-scroll',dy,mode},location.origin);}
- function localScroll(e){return document.querySelector('dialog[open]') || e.target.closest?.('.fleet')&&Math.abs(e.deltaX)>Math.abs(e.deltaY);}
- addEventListener('wheel',e=>{
-   if(e.ctrlKey||localScroll(e))return;
-   e.preventDefault();forward(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1));
- },{passive:false});
- let touch=null;
- addEventListener('touchstart',e=>{touch=!localScroll(e)&&e.touches.length===1?e.touches[0]:null;},{passive:true});
- addEventListener('touchmove',e=>{
-   if(!touch||e.touches.length!==1)return;
-   const t=e.touches[0],dy=touch.screenY-t.screenY,dx=t.screenX-touch.screenX;
-   touch=t;if(Math.abs(dx)>=Math.abs(dy))return;
-   if(e.cancelable)e.preventDefault();forward(dy,'touch');
- },{passive:false});
- addEventListener('keydown',e=>{
-   if(e.defaultPrevented||e.metaKey||e.altKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;
-   const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];
-   if(dy){e.preventDefault();forward(dy);}
- });
-})();
+const initial=Number(new URLSearchParams(location.search).get("object"))
+choose(Number.isInteger(initial)&&fleet[initial]?initial:0)
 </script>
+</html>

@@ -256,14 +256,9 @@ html.monitor-bridge,html.monitor-bridge body{background:transparent!important}
 <section class="panel" aria-label="Выбор техники">
 <p class="selection-intro">Выберите объект и посмотрите, как работает оборудование DELTA.</p>
 <ul class="fleet" aria-label="Типы объектов"></ul>
-<div class="actions"><button id="start">Контролировать объект</button><a href="/#catalog">Каталог товаров<svg aria-hidden="true" focusable="false" viewBox="0 0 44 23"><path d="M1.5 9.5459C0.671573 9.5459 7.24234e-08 10.2175 0 11.0459C-7.24234e-08 11.8743 0.671573 12.5459 1.5 12.5459L1.5 11.0459L1.5 9.5459ZM1.5 11.0459L1.5 12.5459L42.5 12.5459L42.5 11.0459L42.5 9.5459L1.5 9.5459L1.5 11.0459ZM43.5607 12.1066C44.1464 11.5208 44.1464 10.571 43.5607 9.98524L34.0147 0.4393C33.4289 -0.146487 32.4792 -0.146487 31.8934 0.439299C31.3076 1.02509 31.3076 1.97483 31.8934 2.56062L40.3787 11.0459L31.8934 19.5312C31.3076 20.117 31.3076 21.0667 31.8934 21.6525C32.4792 22.2383 33.4289 22.2383 34.0147 21.6525L43.5607 12.1066Z" fill="currentColor"/></svg></a></div>
+<div class="actions"><button id="start" disabled>Контролировать объект</button><a href="/#catalog">Каталог товаров<svg aria-hidden="true" focusable="false" viewBox="0 0 44 23"><path d="M1.5 9.5459C0.671573 9.5459 7.24234e-08 10.2175 0 11.0459C-7.24234e-08 11.8743 0.671573 12.5459 1.5 12.5459L1.5 11.0459L1.5 9.5459ZM1.5 11.0459L1.5 12.5459L42.5 12.5459L42.5 11.0459L42.5 9.5459L1.5 9.5459L1.5 11.0459ZM43.5607 12.1066C44.1464 11.5208 44.1464 10.571 43.5607 9.98524L34.0147 0.4393C33.4289 -0.146487 32.4792 -0.146487 31.8934 0.439299C31.3076 1.02509 31.3076 1.97483 31.8934 2.56062L40.3787 11.0459L31.8934 19.5312C31.3076 20.117 31.3076 21.0667 31.8934 21.6525C32.4792 22.2383 33.4289 22.2383 34.0147 21.6525L43.5607 12.1066Z" fill="currentColor"/></svg></a></div>
 </section>
-<section id="control" hidden aria-label="Контроль тягача">
-<div class="bar"><button id="back">← К выбору техники</button><button id="history"><i></i>Журнал событий</button></div>
-<nav id="sensors" aria-label="Датчики тягача"></nav>
-<div id="detail" aria-live="polite"></div>
-</section>
-<dialog aria-labelledby="logTitle"><div class="between"><h2 id="logTitle">Журнал событий</h2><button aria-label="Закрыть">✕</button></div><div id="events"></div></dialog></main>
+</main>
 <script>
 // Exact silhouette vectors from the supplied DELTA-02 reference; existing selector logic retained.
 const labels=['Легковая','Самосвал','Тягач','Рефрижератор','Экскаватор','Ёмкость','Тепловоз','Вагон','Животное']
@@ -273,156 +268,6 @@ function vehicleIcon(i){return silhouetteIcons[i]}
 document.querySelector('.fleet').innerHTML=labels.map((label,i)=>
   '<li'+(i===2?' aria-current="true"':'')+'>'+vehicleIcon(i)+label+'</li>'
 ).join('')
-const $=q=>document.querySelector(q)
-const parts=[['Топливные баки',77,84],['Видеокамеры',94,34],['Нагрузка на оси',27,85],['Двери прицепа',5,42],['Маяк груза',62,32]]
-const frames=['1a3aff0cc8e237b3','f720b56ba8d56014','1b30be715a11f3a3','99c8d04c8ba456c8']
-const levels=[342,218], loads=[64,82,62,62,62], limits=[80,100,90,90,90], doors=[false,false]
-const log=[], last=['','']
-let selected=0,tank=0,axis=0,camera=0,brake=false,away=false,fuelQty=40,doorStamp='—',distance=0,trip=0
-const detail=$('#detail'), pins=$('#pins'), menu=$('#sensors'), dialog=$('dialog')
-parts.forEach(([label,x,y],i)=>{
-  const pin=document.createElement('button'), row=document.createElement('button')
-  pin.className='pin'
-  pin.style.cssText='--x:'+x+'%;--y:'+y+'%'
-  pin.setAttribute('aria-label',label)
-  pin.innerHTML='<span>0'+(i+1)+'</span>'
-  row.className='row'
-  row.setAttribute('aria-label',label)
-  row.innerHTML='<small>0'+(i+1)+'</small>'+['Баки','Камеры','Оси','Двери','Маяк'][i]
-  pin.onclick=row.onclick=()=>select(i)
-  pins.append(pin)
-  menu.append(row)
-})
-function select(i){
-  window.deltaLinked?.selection(2);
-  selected=i
-  for(const list of [menu,pins]) Array.from(list.children).forEach((el,k)=>el.setAttribute('aria-pressed',k===i))
-  render()
-}
-$('#start').onclick=e=>{
-  $('main').classList.add('active')
-  $('#control').hidden=pins.hidden=false
-  select(0)
-  window.deltaLinked?.enter(2,pins);
-  if(!e.detail)$('#back').focus({preventScroll:true})
-}
-$('#back').onclick=()=>{
-  $('main').classList.remove('active')
-  $('#control').hidden=pins.hidden=true
-  $('#start').focus({preventScroll:true})
-}
-$('#history').onclick=()=>{
-  $('#events').innerHTML=log.length?log.map(e=>'<p>'+e+'</p>').join(''):'<p>Пока нет событий. Попробуйте заправить бак или открыть дверь прицепа.</p>'
-  dialog.showModal()
-}
-$('dialog button').onclick=()=>dialog.close()
-function record(text){
-  log.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+text)
-  if(log.length>50)log.pop()
-}
-function tractorArt(content,label){return '<svg class="tractor-art" viewBox="0 0 400 150" role="group" aria-label="'+label+'">'+content+'</svg>'}
-function tractorText(x,y,value,color='#c0d0e5',size=13){return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-family="Exo" font-size="'+size+'">'+value+'</text>'}
-function tractorHit(i,label,body){return '<g data-tractor-hit="'+i+'" role="button" tabindex="0" aria-label="'+label+'">'+body+'</g>'}
-function wireTractorHits(fn){detail.querySelectorAll('[data-tractor-hit]').forEach(el=>{const action=()=>fn(+el.dataset.tractorHit);el.onclick=action;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}}})}
-function drawCargo(){
-  const path=detail.querySelector('#haulPath'),dot=detail.querySelector('#cargo');
-  if(!path||!dot)return;
-  const q=path.getPointAtLength(path.getTotalLength()*distance);
-  dot.setAttribute('transform','translate('+q.x+' '+q.y+')');
-  const status=detail.querySelector('[data-cargo-status]'),coords=detail.querySelector('[data-cargo-coords]');
-  if(status){status.textContent=away?'Вне геозоны':'В геозоне';status.classList.toggle('warning',away);}
-  if(coords)coords.textContent=(43.2389+distance*.0252).toFixed(4).replace('.',',')+'° · '+(76.8897+distance*.1524).toFixed(4).replace('.',',');
-}
-function driveCargo(){
-  if(trip)return;
-  const from=distance,to=distance>.5?0:1,start=performance.now(),duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:4300;
-  function tick(now){
-   const f=Math.min(1,(now-start)/duration);distance=from+(to-from)*f;
-   const out=distance>.75;if(out!==away){away=out;record(out?'Груз покинул геозону':'Груз вернулся в геозону');}
-   trip=f<1?requestAnimationFrame(tick):0;
-   window.deltaLinked?.refresh();
-   if(window.deltaFleetSelection?.current===2&&!$('#control').hidden&&selected===4){drawCargo();if(!trip)render();}
-  }
-  trip=requestAnimationFrame(tick);render();
-}
-function render(){
-  const focus=detail.contains(document.activeElement)?document.activeElement.dataset.key:null
-  detail.innerHTML='<div class="view"></div><div class="tools"><div class="between"><h2>'+parts[selected][0]+'</h2></div></div>'
-  const view=detail.firstElementChild, tools=detail.lastElementChild
-  function add(html){view.insertAdjacentHTML('beforeend',html)}
-  function buttons(items){
-    const group=document.createElement('div')
-    group.className='options'
-    for(const [label,action,active,disabled] of items){
-      const b=document.createElement('button')
-      b.dataset.key=tools.children.length+'-'+group.children.length
-      b.textContent=label
-      if(typeof active==='boolean')b.setAttribute('aria-pressed',active)
-      if(active==='primary')b.className='primary'
-      b.disabled=!!disabled
-      b.onclick=()=>{action();render()}
-      group.append(b)
-    }
-    tools.append(group)
-  }
-  function meter(value,caption,fraction){
-    add('<div class="between read"><span class="number">'+value+'</span><span class="muted">'+caption+'</span></div><div class="track"><div style="width:'+Math.min(100,fraction*100)+'%"></div></div>')
-  }
-  function note(text,warn=false){tools.insertAdjacentHTML("beforeend",'<p class="'+(warn?'warning':'')+'">'+text+'</p>')}
-  if(selected===0){
-    const v=levels[tank];
-    add('<div class="between read"><span class="number">'+v+' л</span><span class="muted">Бак '+(tank+1)+' · '+Math.round(v/4)+' %</span></div>');
-    add(tractorArt(levels.map((vol,j)=>{const x=8+j*196,c=last[j].startsWith('Слив')?'#ff997e':tank===j?'#5687ff':'#435875';return tractorHit(j,'Бак '+(j+1),'<rect x="'+x+'" y="12" width="184" height="90" rx="12" stroke="'+c+'" stroke-width="2" fill="#121a27"/><rect x="'+(x+10)+'" y="'+(92-vol*.18)+'" width="164" height="'+vol*.18+'" rx="4" fill="'+c+'" opacity=".65"/>'+tractorText(x+92,65,vol+' л','#fff',20)+tractorText(x+92,130,'Бак '+(j+1)+' · '+Math.round(vol/4)+' %',c,13))}).join(''),'Топливные баки'));
-    wireTractorHits(i=>{tank=i;render();detail.querySelector('[data-tractor-hit="'+i+'"]')?.focus({preventScroll:true});});
-    note('В двух баках '+(levels[0]+levels[1])+' л из 800 л');
-    if(last[tank])note(last[tank],last[tank].startsWith('Слив'));
-    const quantity=document.createElement('label');quantity.className='tractor-quantity';
-    quantity.innerHTML='<span>Объём операции</span><output>'+fuelQty+' л</output><input type="range" min="2" max="100" step="2" value="'+fuelQty+'" aria-label="Объём операции">';
-    tools.append(quantity);
-    function fuel(d){
-      levels[tank]+=d;
-      last[tank]=d>0?'Заправка · +'+d+' л':'Слив · −'+(-d)+' л';
-      record('Бак '+(tank+1)+' · '+last[tank])
-    }
-    buttons([['Заправить '+fuelQty+' л',()=>fuel(fuelQty),'primary',v+fuelQty>400],['Слить '+fuelQty+' л',()=>fuel(-fuelQty),null,v<fuelQty]]);
-    const [fill,drain]=tools.lastElementChild.children;
-    quantity.querySelector('input').oninput=e=>{fuelQty=+e.target.value;quantity.querySelector('output').textContent=fuelQty+' л';fill.textContent='Заправить '+fuelQty+' л';drain.textContent='Слить '+fuelQty+' л';fill.disabled=v+fuelQty>400;drain.disabled=v<fuelQty};
-  }else if(selected===1){
-    buttons(['Дорога','Кабина'].map((name,i)=>[name,()=>camera=i,camera===i]))
-    add('<img class="camera" alt="'+(camera?'Кабина водителя':'Вид на дорогу')+'" src="delta-monitor-ready/media/'+frames[1-camera+(brake?2:0)]+'.webp">')
-    note(brake?'Резкое торможение · 64 → 18 км/ч':'Движение без нарушений',brake)
-    buttons([[brake?'Продолжить поездку':'Резкое торможение',()=>{brake=!brake;record(brake?'Резкое торможение':'Движение восстановлено')},'primary']])
-  }else if(selected===2){
-    const v=loads[axis],limit=limits[axis]
-    const tons=n=>(n/10).toLocaleString('ru-RU')+' т'
-    add('<div class="between read"><span class="number">'+tons(v)+'</span><span class="muted">Ось '+(axis+1)+' · лимит '+tons(limit)+'</span></div>');
-    add(tractorArt(loads.map((n,k)=>{const x=44+78*k,y=116-6*n/10,c=n>limits[k]?'#ff997e':axis===k?'#5687ff':'#435875';return tractorHit(k,'Ось '+(k+1),'<rect x="'+(x-35)+'" y="0" width="70" height="148" fill="transparent"/><rect x="'+(x-23)+'" y="'+y+'" width="46" height="'+(116-y)+'" rx="3" fill="'+c+'"/><path d="M'+(x-26)+' '+(116-6*limits[k]/10)+'h52" stroke="#d3e2f5" stroke-width="1.5"/>'+tractorText(x,17,tons(n),c)+tractorText(x,138,'Ось '+(k+1),axis===k?'#88adff':'#aab6c6'))}).join(''),'График нагрузки по пяти осям'));
-    wireTractorHits(i=>{axis=i;render();detail.querySelector('[data-tractor-hit="'+i+'"]')?.focus({preventScroll:true});});
-    note('Масса автопоезда · '+tons(loads.reduce((a,b)=>a+b,0)));
-    note('Ось '+(axis+1)+(v>limit?' · Перегруз на '+tons(v-limit):' · Запас '+tons(limit-v)),v>limit)
-    function change(d){loads[axis]+=d;record('Ось '+(axis+1)+' · '+tons(v+d)+(v+d>limit?' · Перегруз':''))}
-    buttons([['Снять 1 т',()=>change(-10),null,v<20],['Добавить 1 т',()=>change(10),'primary',v>140]])
-  }else if(selected===3){
-    function toggleDoor(i){doors[i]=!doors[i];doorStamp=new Date().toLocaleTimeString('ru-RU');record((i?'Правая':'Левая')+' створка '+(doors[i]?'открыта':'закрыта'));}
-    add('<div class="between read"><span class="number tractor-door-status">'+(doors.every(Boolean)?'Обе открыты':doors.some(Boolean)?'Открыта створка':'Закрыты')+'</span></div>');
-    add(tractorArt('<path d="M110 128V10H290V128M98 134H302" stroke="#435875" stroke-width="3" fill="none"/>'+doors.map((open,j)=>{const x=j?289:111,dx=(j?-1:1)*(open?-65:85),c=open?'#ff997e':'#5687ff';return tractorHit(j,j?'Правая створка':'Левая створка','<path d="M'+x+' 16h'+dx+'v106h'+(-dx)+'Z" stroke="'+c+'" stroke-width="2" fill="#162233"/><path d="M'+(x+dx*.75)+' 24v90" stroke="'+c+'" stroke-width="2"/><rect x="'+(j?200:25)+'" y="1" width="170" height="144" fill="transparent"/>')}).join(''),'Задние двери прицепа'));
-    wireTractorHits(i=>{toggleDoor(i);render();detail.querySelector('[data-tractor-hit="'+i+'"]')?.focus({preventScroll:true});});
-    note('Последнее событие · '+doorStamp);
-    buttons(doors.map((open,i)=>[(open?'Закрыть':'Открыть')+(i?' правую':' левую'),()=>toggleDoor(i),open]));
-    buttons([['Закрыть обе',()=>{doors.fill(false);doorStamp=new Date().toLocaleTimeString('ru-RU');record('Обе створки закрыты')},'primary',!doors.some(Boolean)]]);
-  }else{
-    add('<div class="between read"><span class="number tractor-door-status" data-cargo-status>'+ (away?'Вне геозоны':'В геозоне')+'</span></div>');
-    add('<svg class="map tractor-map" viewBox="0 0 400 150" role="img" aria-label="Схема маршрута груза"><rect width="400" height="150" rx="4" fill="#111923"/><path stroke="#283549" stroke-width="6" fill="none" d="M0 30H220L300 110H400M65 0V150M160 0V150M280 0V150M0 90H400"/><rect x="19" y="13" width="245" height="124" fill="#386bff16" stroke="#6584b6" stroke-dasharray="6 5"/><path id="haulPath" d="M41 113L133 82 125 52 207 25 230 96 365 51" fill="none" stroke="#729fff" stroke-width="3"/><g id="cargo"><circle r="12" fill="#386bff44"/><circle r="6" fill="#386bff" stroke="#dce8ff"/></g></svg>');
-    tools.insertAdjacentHTML('beforeend','<p>Координаты · <span data-cargo-coords></span></p>');
-    buttons([[trip?'Груз в пути':distance>.5?'Вернуть груз':'Начать перевозку',driveCargo,'primary',!!trip]]);
-    drawCargo();
-
-  }
-  if(focus)detail.querySelector('[data-key="'+focus+'"]')?.focus({preventScroll:true})
-}
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!dialog.open&&!$('#control').hidden)$('#back').click()
-})
 </script>
 <script>
 if(new URLSearchParams(location.search).has('embed')&&parent!==window){
@@ -449,9 +294,6 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  main.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')engage()},true);
  window.deltaMonitorHandoff={get ready(){return ready},get engaged(){return engaged},settle:reset,paint({x,y,w,phase,position}){
   engaged=false;
-  if(main.classList.contains('active')){
-   main.classList.remove('active');document.querySelector('#control').hidden=document.querySelector('#pins').hidden=true;
-  }
   root.classList.add('monitor-bridge');
   // Offset chain gives the unchanged approved target even while the
   // previous frame's transform is active.
@@ -491,23 +333,5 @@ if(new URLSearchParams(location.search).has('embed')&&parent!==window){
  addEventListener('keydown',e=>{if(e.defaultPrevented||modal()||e.target.closest?.('input,textarea,select'))return;const dy={PageDown:innerHeight*.9,PageUp:-innerHeight*.9,ArrowUp:-60,ArrowDown:60}[e.key];if(dy){e.preventDefault();relay(dy,'wheel')}});
 }
 </script>
-<script src="delta-linked-control.js?v=3"></script>
-<script>
-window.deltaLinked.register(2,{name:'Седельный тягач с прицепом',titles:parts.map(d=>d[0]),read:()=>[
- [(levels[0]+levels[1])+' л',last.some(v=>v.startsWith('Слив'))],
- [brake?'Торможение':camera?'Кабина':'Дорога',brake],
- [(loads.reduce((a,b)=>a+b,0)/10).toLocaleString('ru-RU')+' т',loads.some((v,i)=>v>limits[i])],
- [doors.every(Boolean)?'Обе открыты':doors[0]?'Левая открыта':doors[1]?'Правая открыта':'Закрыты',doors.some(Boolean)],
- [away?'Вне зоны':'В геозоне',away]
-],select:i=>select(i),log:()=>log});
-</script>
-<script type="module" src="delta-fleet-selector.js?v=11"></script>
-<script type="module" src="delta-car-control.js?v=6"></script>
-<script type="module" src="delta-dump-control.js?v=4"></script>
-<script type="module" src="delta-reefer-control.js?v=4"></script>
-<script type="module" src="delta-exc-control.js?v=4"></script>
-<script type="module" src="delta-tank-control.js?v=4"></script>
-<script type="module" src="delta-loco-control.js?v=4"></script>
-<script type="module" src="delta-wagon-control.js?v=4"></script>
-<script type="module" src="delta-animal-control.js?v=4"></script>
+<script type="module" src="delta-fleet-selector.js?v=12"></script>
 </html>
