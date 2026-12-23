@@ -18,6 +18,16 @@
 @font-face { font-family: "Exo 2"; src: url("intro/fonts/exo2_0_italic.otf") format("opentype"); font-weight: 400; font-style: italic; font-display: swap; }
 /* Important declarations in a layer take priority over legacy component fonts. */
 @layer brand {
+  body, body * {
+    -webkit-hyphens: none !important;
+    hyphens: none !important;
+    word-break: normal !important;
+  }
+  .delta-intro :is(p,li), .catalog-card h3, .catalog-detail-copy h2 {
+    overflow-wrap: normal !important;
+  }
+  :where(p,li,.catalog-card-description) { text-wrap: pretty; }
+
   body, body *, body ::before, body ::after, input::placeholder, textarea::placeholder {
     font-family: "Exo 2" !important;
   }
@@ -25,6 +35,8 @@
   .delta-intro :is(.who-title, .who-message, .about-title) *,
   .delta-footer-slogan, .delta-footer-slogan *, .hero-copy .kicker, .hero-copy .kicker *,
   main h1, main h1 *, body > h1, body > h1 * {
+    /* Preserve the designed line breaks and ONDER's full space width. */
+    white-space: nowrap !important;
     font-family: Onder !important;
     font-weight: 500 !important;
   }

@@ -1,5 +1,19 @@
 // Each original text node returns to its parent after the wave. Never clone
 // interactive elements, or replace their listeners, labels or accessible names.
+// Keep short Russian function words with their neighbour before measuring
+// lines. Edit only prose, preserving explicit breaks, input values and markup.
+const noType = 'script,style,noscript,template,textarea,select,code,pre,canvas,[contenteditable],delta-row';
+const forward = /(^|[\s«„“"(])(а|в|во|и|к|ко|о|об|обо|с|со|у|я|но|да|либо|или|как|что|не|ни|на|по|за|из|из-за|из-под|до|от|ото|для|без|безо|под|подо|над|надо|при|про|перед|передо|между|через|вне|вместо|после|около|ради|кроме|среди|вдоль|внутри|меж|сквозь|чтобы|если|мы|вы|он|ты|их|её|его|это)[ \t]+(?=[\p{L}\p{N}«„“"(№])/giu;
+// ONDER has a very narrow NBSP. Its display lines use explicit <br> breaks.
+const displayCopy='.who-title,.who-message,.about-title,.hero-copy .kicker,.delta-footer-slogan,main h1,body > h1';
+function joinWords(node){
+  if(!/[а-яё]/i.test(node.data) || node.parentElement?.closest(noType+','+displayCopy)) return;
+  const text=node.data.replace(/\u00ad/g,'')
+    .replace(forward,'$1$2\u00a0')
+    .replace(/(\S)[ \t]+(же|ли|бы|б|ж|ль|—)(?=[\s,.!?:;…]|$)/giu,'$1\u00a0$2');
+  if(text!==node.data) node.data=text;
+}
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const skip = [
   'script','style','template','noscript','svg','canvas','textarea','select',
@@ -34,7 +48,7 @@ function lines(node) {
   if (range.getClientRects().length < 2) return [node.data];
   const parts = [];
   let start = 0, top;
-  for (const word of node.data.matchAll(/\S+/gu)) {
+  for (const word of node.data.matchAll(/[^\t\n\r ]+/gu)) {
     range.setStart(node,word.index);
     range.setEnd(node,word.index + word[0].length);
     const y = range.getBoundingClientRect().top;
@@ -104,6 +118,8 @@ function connect(){
   for(const el of waiting.keys()) watcher(el).observe(el);
 }
 function register(node){
+  joinWords(node);
+  if(!animateText) return;
   const el=node.parentElement;
   if(!el || seen.has(node) || !/[\p{L}\p{N}]/u.test(node.data) || el.closest(skip)) return;
   seen.add(node);
@@ -124,17 +140,17 @@ function register(node){
 }
 function scan(root){
   if(root.nodeType===3) return register(root);
-  if(root.nodeType!==1 || root.closest(skip)) return;
+  if(root.nodeType!==1 || root.closest(noType)) return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   const nodes=[];
   while(walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(register);
 }
 function start(){
-  connect();
+  if(animateText) connect();
   scan(document.body);
   // SVG text has fill rather than CSS background-clip.
-  const cities = new IntersectionObserver(entries=>{
+  const cities = animateText && new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(!entry.isIntersecting) continue;
       const label=entry.target;
@@ -169,10 +185,12 @@ function start(){
     }
   });
   let cityId=0;
-  document.querySelectorAll('.coverage-city-label').forEach(label=>cities.observe(label));
+  if(animateText) document.querySelectorAll('.coverage-city-label').forEach(label=>cities.observe(label));
   const changes=new MutationObserver(records=>{
     for(const record of records){
+      if(record.type==='characterData'){joinWords(record.target);continue}
       for(const node of record.addedNodes) if(node.isConnected) scan(node);
+      if(!animateText) continue;
       for(const node of record.removedNodes){
         if(node.nodeType!==1 || node.isConnected || node.matches('delta-row')) continue;
         const clean=ink=>{
@@ -184,10 +202,11 @@ function start(){
       }
     }
   });
-  changes.observe(document.body,{childList:true,subtree:true});
+  changes.observe(document.body,{childList:true,characterData:true,subtree:true});
+  if(!animateText) return;
   addEventListener('resize',connect);
   const stop=()=>{
-    changes.disconnect();
+    animateText=false;
     cities.disconnect();
     observer.disconnect();
     edgeObserver.disconnect();
@@ -201,5 +220,5 @@ function start(){
   reduced.addEventListener('change',stop,{once:true});
   addEventListener('beforeprint',stop,{once:true});
 }
-if(!reduced.matches && window.IntersectionObserver && Element.prototype.animate &&
-  CSS.supports('background-clip','text')) start();
+let animateText=!!window.IntersectionObserver && !reduced.matches && !!Element.prototype.animate && CSS.supports('background-clip','text');
+start();

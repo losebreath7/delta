@@ -109,7 +109,9 @@
  const flag=(node,k,on)=>node?.classList.toggle(k,!!on);
  function highlight(i){if(!active())return;for(const list of [nav,layer,overview?.querySelector('.overview-list')])Array.from(list?.children||[]).forEach((el,k)=>flag(el,'is-linked',k===i));}
  function bind(list){if(!list)return;Array.from(list.children).forEach((b,k)=>{b.addEventListener('pointerenter',()=>highlight(k));b.addEventListener('pointerleave',()=>highlight(-1));b.addEventListener('focusin',()=>highlight(k));b.addEventListener('focusout',()=>highlight(-1));});}
- function readout(){if(!active()||!a())return;const data=a().read();const rows=overview?.querySelector('.overview-list')?.children||[];data.forEach((v,i)=>{const [value,risk]=Array.isArray(v)?v:[v,false];const row=rows[i];if(row){const st=row.querySelector('strong');if(st.textContent!==String(value))st.textContent=value;flag(row,'is-risk',risk);}
+ // No-break spaces in rendered copy are equivalent to ordinary spaces in data.
+ const sameText=(node,value)=>node.textContent.replace(/\u00a0/g,' ')===String(value).replace(/\u00a0/g,' ');
+ function readout(){if(!active()||!a())return;const data=a().read();const rows=overview?.querySelector('.overview-list')?.children||[];data.forEach((v,i)=>{const [value,risk]=Array.isArray(v)?v:[v,false];const row=rows[i];if(row){const st=row.querySelector('strong');if(!sameText(st,String(value)))st.textContent=value;flag(row,'is-risk',risk);}
  flag(nav?.children[i],'is-risk',risk);flag(layer?.children[i],'is-risk',risk);});}
  function setBack(label){
   back.innerHTML=arrow(-1)+'<span></span>';back.lastChild.textContent=label;back.setAttribute('aria-label','← '+label);
@@ -128,8 +130,8 @@
   if(!active()||!overview?.hidden)return;
   const i=selected();if(i<0)return;
   const title=a().titles[i],hint=a().hint?.(i)||tips[current]?.[i]||'';
-  if(heading.firstChild.textContent!==title)heading.firstChild.textContent=title;
-  if(heading.lastChild.textContent!==hint)heading.lastChild.textContent=hint;
+  if(!sameText(heading.firstChild,title))heading.firstChild.textContent=title;
+  if(!sameText(heading.lastChild,hint))heading.lastChild.textContent=hint;
   // Preserve the actual chart and all event handlers; only group existing nodes.
   // Detail views are rebuilt by the original controller after each action.
   const tools=detail.querySelector('.tools');if(!tools||tools.querySelector('.delta-facts'))return;
