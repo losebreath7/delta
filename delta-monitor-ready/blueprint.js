@@ -6,6 +6,7 @@ function drawBlueprint(canvas,profile,ray,id){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.drawImage(profile,0,0,w,h);
  const output=ctx.getImageData(0,0,w,h), pixels=output.data;
+ if(!pixels.some((v,i)=>i%4===3 && v>0))return false;
  const light=new Float32Array(w*h);
  for(let i=0;i<light.length;i++){
   const p=4*i;
@@ -19,7 +20,7 @@ function drawBlueprint(canvas,profile,ray,id){
   [.09,.2,.91,.72],[.06,.22,.85,.58],[.14,.08,.68,.89]
  ][id];
  if(id!==5&&id!==7)ctx.setTransform(-1,0,0,1,w,0);
- ctx.drawImage(ray,x*ray.width,y*ray.height,width*ray.width,height*ray.height,0,0,w,h);
+ if(ray)ctx.drawImage(ray,x*ray.width,y*ray.height,width*ray.width,height*ray.height,0,0,w,h);
  ctx.resetTransform();
  const internal=ctx.getImageData(0,0,w,h).data;
  for(let i=0;i<light.length;i++){
@@ -34,4 +35,5 @@ function drawBlueprint(canvas,profile,ray,id){
   pixels[p+2]=58+glow*190+fill*1.86;
  }
  ctx.putImageData(output,0,0);
+ return true;
 }

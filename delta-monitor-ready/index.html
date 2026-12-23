@@ -274,7 +274,7 @@ header span{flex:1}
 <section><article></article><div class="hero"><div id="visual"><img src="opaque/car.webp" alt="Легковой автомобиль"><canvas id="scan"></canvas></div><canvas id="reveal-canvas"></canvas></div></section>
 </main>
 <dialog><div class=row>Журнал событий<button class=round aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id=log></div><button onclick="location.reload()">Сбросить изменения</button></dialog>
-<script src="blueprint.js"></script>
+<script src="blueprint.js?v=2"></script>
 <script>
 window.holdSweep=window!==parent && new URLSearchParams(location.search).has('transition')
 function createScanner(hero,vehicle,display){
@@ -284,7 +284,7 @@ function createScanner(hero,vehicle,display){
   const scene = layer.getContext('2d');
   const mask = document.createElement('canvas');
   const maskContext = mask.getContext('2d');
-  const image = new Image();
+  let generation=0, blueprint=null, ready=false;
   let width, height, diameter, cells, next, diffusion, pixels, target, pen;
   let frame = 0, previous = 0, strength = 0;
   let active = false, lastPaint = 0;
@@ -368,7 +368,7 @@ function createScanner(hero,vehicle,display){
   let sweep, pendingSweep=false
   window.addEventListener('scanner-arrived',()=>{if(hero.offsetWidth)intro()})
   function intro(){
-    if(!pendingSweep||reduced.matches||window.holdSweep||!layer.width||!vehicle.querySelector("img").naturalWidth||!image.naturalWidth)return
+    if(!pendingSweep||reduced.matches||window.holdSweep||!ready)return
     pendingSweep=false
     sweep?.remove()
     const preview=document.createElement('canvas')
@@ -379,7 +379,9 @@ function createScanner(hero,vehicle,display){
     display.after(preview)
     preview.animate([{maskPosition:'100% 0'},{maskPosition:'0% 0'}],{duration:2500,delay:180,fill:'both',easing:'linear'}).finished.then(()=>preview.remove())
   }
-  function prepare() {if(!vehicle.querySelector("img")?.naturalWidth||!image.complete||!image.naturalWidth||!hero.offsetWidth)return;
+  function prepare() {
+    if(!blueprint || !vehicle.contains(blueprint) || !hero.offsetWidth || !hero.offsetHeight)return;
+    ready=false;
     const box = hero.getBoundingClientRect(), car = vehicle.getBoundingClientRect();
     const scale = Math.min(window.devicePixelRatio || 1,1.5);
     width = box.width; height = box.height;
@@ -389,8 +391,7 @@ function createScanner(hero,vehicle,display){
     scene.setTransform(scale,0,0,scale,0,0);
     diameter = Math.max(100,Math.min(car.width*.48,car.height*.94));
     resetMask();
-    scene.fillStyle = '#07090c';
-    scene.fillRect(0,0,width,height);
+    // Keep uncovered parts transparent so the scan cannot erase the vehicle.
     // Segmented calibration lines and circuit traces behind the vehicle.
     const step = Math.max(54,Math.min(86,width/18));
     scene.lineWidth = .85;
@@ -408,12 +409,8 @@ function createScanner(hero,vehicle,display){
       }
     }
     drawInstrumentDetails(step);
-    const overlay=vehicle.querySelector('#scan,.slice')
-    if(!overlay.width||!overlay.dataset.ready){
-      drawBlueprint(overlay,vehicle.querySelector('img'),image,Number(hero.dataset.id||0))
-      overlay.dataset.ready='true'
-    }
-    scene.drawImage(overlay,car.left-box.left,car.top-box.top,car.width,car.height)
+    scene.drawImage(blueprint,car.left-box.left,car.top-box.top,car.width,car.height)
+    ready=true
     intro();requestDraw();
   }
 
@@ -447,7 +444,7 @@ function createScanner(hero,vehicle,display){
 
   function draw(time) {
     frame=0;
-    if (!active || document.hidden) return;
+    if (!ready || !active || document.hidden) return;
     // The mask simulation is CPU-bound. Keep the interaction fluid without
     // recomputing the large field at the monitor refresh rate.
     if (time-lastPaint < 30) { requestDraw(); return; }
@@ -475,7 +472,7 @@ function createScanner(hero,vehicle,display){
   }
   function requestDraw(){if(active&&!document.hidden&&!frame) frame=requestAnimationFrame(draw);}
   function move(event){
-    if(!active||!width||!image.complete) return;
+    if(!active||!ready) return;
     const box=hero.getBoundingClientRect();
     const wasInside=Boolean(target);
     target={x:event.clientX-box.left,y:event.clientY-box.top};
@@ -484,10 +481,9 @@ function createScanner(hero,vehicle,display){
     requestDraw();
   }
   function leave(){target=null;strength=0;}
-  vehicle.addEventListener('load',e=>{if(e.target.tagName==='IMG')prepare()},true)
-  image.onload=prepare;
+
     const watch = new IntersectionObserver(([entry])=>{
-      active=entry.isIntersecting && !document.hidden;
+      active=entry.isIntersecting;
       if (!active) { cancelAnimationFrame(frame); frame=0; target=null; pen=null; strength=0; context.clearRect(0,0,width||0,height||0); }
     },{threshold:0});
     watch.observe(hero);
@@ -502,7 +498,31 @@ function createScanner(hero,vehicle,display){
     hero.addEventListener('pointerleave',leave);
     hero.addEventListener('pointercancel',leave);
     hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse') leave();});
-  return src=>{sweep?.remove();pendingSweep=true;active=false;cancelAnimationFrame(frame);frame=0;target=pen=null;strength=0;context.clearRect(0,0,display.width,display.height);image.src=src;active=!!hero.offsetWidth}
+  return async src=>{
+    const ticket=++generation;
+    sweep?.remove();
+    pendingSweep=true;
+    ready=false;
+    blueprint=null;
+    cancelAnimationFrame(frame);
+    frame=0;target=pen=null;strength=0;
+    context.clearRect(0,0,display.width,display.height);
+    active=!!hero.offsetWidth;
+    const profile=vehicle.querySelector('img');
+    const overlay=vehicle.querySelector('#scan,.slice');
+    if(!overlay.dataset.ready){
+      // A partial WebP can have naturalWidth but still draw zero pixels.
+      const ray=new Image();
+      ray.src=src;
+      const [base,detail]=await Promise.allSettled([profile.decode(),ray.decode()]);
+      if(ticket!==generation || !vehicle.contains(overlay) || base.status!=='fulfilled')return;
+      const full=detail.status==='fulfilled';
+      if(!drawBlueprint(overlay,profile,full?ray:null,Number(hero.dataset.id||0)))return;
+      if(full)overlay.dataset.ready='true';
+    }
+    blueprint=overlay;
+    prepare();
+  }
 }
 const carRay='media/0b098f34a9689cd0.webp';
 const scanCar=createScanner(document.querySelector('.hero'),document.querySelector('#visual'),document.querySelector('#reveal-canvas'));
@@ -692,7 +712,6 @@ function imagesFor(i){return readyImages[i]??=layers[i].map((url,k)=>{
  const el=new Image()
  el.alt=fleet[i]
  el.src=url
- el.decode().catch(()=>{})
  return el
 })}
 function loadTruck(){
