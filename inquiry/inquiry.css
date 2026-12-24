@@ -10,7 +10,7 @@
 .inquiry-fields label>span{font-weight:400;color:#8c95a3;font-size:1.15rem}
 .inquiry-fields input,.inquiry-fields textarea{display:block;width:100%;border:0;border-bottom:1px solid #cdd3dc;border-radius:0;outline:none;padding:1.4rem 0;background:transparent;color:#111b2b;font:400 1.7rem/1.45 Exo,Arial,sans-serif;box-shadow:none;transition:border-color .2s}
 .inquiry-fields input{height:5.6rem}
-.inquiry-fields textarea{min-height:8.4rem;resize:vertical}
+.inquiry-fields textarea{height:clamp(112px,10rem,154px);resize:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#5687f4 #eaf0fa;padding-right:12px}
 .inquiry-fields input::placeholder,.inquiry-fields textarea::placeholder{color:#949da9;opacity:1}
 .inquiry-fields input:focus,.inquiry-fields textarea:focus{border-bottom-color:#5687f4;box-shadow:0 1px 0 #5687f4}
 .inquiry-task{grid-column:1/-1}
@@ -26,3 +26,32 @@
 
 /* The retained application form must fit the mobile scroll viewport. */
 @media(max-width:767px){#contact-inquiry{box-sizing:border-box;width:100%;max-width:100vw}}
+
+#contact-inquiry .inquiry-fields :is(input,textarea){
+ font-size:max(16px,1.7rem);line-height:1.45;cursor:text;caret-color:#1949b0;
+ user-select:text;-webkit-user-select:text;touch-action:auto;scroll-margin-block:80px;
+}
+#contact-inquiry .inquiry-fields input{height:max(56px,5.6rem)}
+#contact-inquiry .inquiry-fields :is(input,textarea):focus{
+ outline:none;border-bottom-color:#386cde;box-shadow:0 1px 0 #386cde
+}
+.inquiry-fields textarea::-webkit-scrollbar{width:8px}
+.inquiry-fields textarea::-webkit-scrollbar-track{background:#eaf0fa;border-radius:8px}
+.inquiry-fields textarea::-webkit-scrollbar-thumb{background:#5687f4;border-radius:8px}
+#contact-inquiry .inquiry-home{
+ display:inline-flex;align-items:center;justify-content:center;gap:12px;margin-top:30px;
+ padding:10px 20px;min-height:44px;border:1px solid #bdcbe1;border-radius:999px;
+ color:#152b51;font-size:clamp(15px,1.45rem,18px);font-weight:500;line-height:1.3;
+ text-decoration:none;transition:background .2s,border-color .2s
+}
+#contact-inquiry .inquiry-home svg{width:19px;height:19px;color:#3768d9}
+#contact-inquiry .inquiry-home:hover{background:#edf3ff;border-color:#5687f4}
+@media(max-width:767px){#contact-inquiry .inquiry-home{margin-top:18px}}
+@media(forced-colors:active){#contact-inquiry .inquiry-fields :is(input,textarea):focus{outline:2px solid Highlight}}
+
+#contact-inquiry-task{margin-top:10px;padding-block:6px;min-height:0}
+@supports selector(::-webkit-scrollbar){
+ #contact-inquiry-task{scrollbar-color:auto;scrollbar-width:auto}
+ #contact-inquiry-task::-webkit-scrollbar{display:block;width:10px}
+ #contact-inquiry-task::-webkit-scrollbar-thumb{background:#5687f4;border:2px solid #eaf0fa;border-radius:10px}
+}
