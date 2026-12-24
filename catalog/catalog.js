@@ -73,11 +73,11 @@ const orderNote=cartDialog.querySelector('.catalog-order-note');
 const copyOrder=orderNote.querySelector('[data-copy-order]');
 const orderText=orderNote.querySelector('textarea');
 function orderBody(){
- return ['Здравствуйте! Хочу заказать оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.'].join('\r\n');
+ return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.'].join('\r\n');
 }
 checkout.addEventListener('click',()=>{
  if(!cart.size)return;
- const link='mailto:office@deltacs.kz?subject='+encodeURIComponent('Заказ оборудования DELTA')+'&body='+encodeURIComponent(orderBody());
+ const link='mailto:info@deltacs.kz?subject='+encodeURIComponent('DELTA — Покупка оборудования')+'&body='+encodeURIComponent(orderBody());
  orderNote.hidden=false;
  orderNote.querySelector('a').href=link;
  orderNote.scrollIntoView({block:'nearest'});

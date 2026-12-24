@@ -2,9 +2,9 @@ for(const form of document.querySelectorAll('[data-inquiry-form]')){
  form.addEventListener('submit',event=>{
   event.preventDefault();
   const data=new FormData(form);
-  const body=['Имя: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim()].filter(Boolean).join('\r\n');
+  const body=['Здравствуйте! Хочу получить консультацию.\r\n','Имя: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim()].filter(Boolean).join('\r\n');
   form.querySelector('.inquiry-note').textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на info@deltacs.kz.';
-  window.location.href='mailto:info@deltacs.kz?subject='+encodeURIComponent('Консультация DELTA')+'&body='+encodeURIComponent(body);
+  window.location.href='mailto:info@deltacs.kz?subject='+encodeURIComponent('DELTA — Запрос на консультацию')+'&body='+encodeURIComponent(body);
  });
 }
 const target=document.getElementById(location.hash.slice(1));
