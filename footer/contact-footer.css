@@ -114,3 +114,9 @@
  #delta-footer.delta-contact-footer .privacy-note{font-size:clamp(12px,3.3vw,15px);color:#909090}
 }
 @media(prefers-reduced-motion:reduce){#delta-footer.delta-contact-footer a{transition:none}}
+
+/* Cover fractional pixels on both sides of the form/halo boundary. */
+#delta-footer.delta-contact-footer::after{
+ content:"";position:absolute;inset:-6px 0 auto;height:22px;pointer-events:none;
+ background:linear-gradient(to bottom,#fff 0 12px,rgba(255,255,255,0) 100%);
+}

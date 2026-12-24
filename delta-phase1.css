@@ -40,8 +40,8 @@
 .delta-center-grab-zone{position:absolute;inset:0;z-index:4;pointer-events:none;touch-action:pan-y pinch-zoom}
 .delta-center-grab-zone.is-available{pointer-events:auto;cursor:grab}
 .delta-center-grab-zone.delta-looking{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.delta-center-grab-hint{position:absolute;right:clamp(16px,4vw,64px);bottom:clamp(18px,5vh,48px);color:#eaf4ff;background:#0a1828cf;border:1px solid #a1c8ec50;border-radius:20px;padding:8px 13px;font:500 13px/1.2 Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s ease}
-.delta-center-grab-zone.is-available:not(.delta-looking) .delta-center-grab-hint{opacity:1}
+.delta-center-grab-hint{position:absolute;right:clamp(16px,4vw,64px);bottom:clamp(18px,5vh,48px);color:#eaf4ff;background:#0a1828cf;border:1px solid #a1c8ec50;border-radius:20px;padding:8px 13px;font:500 13px/1.2 Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .42s ease-out}
+.delta-center-grab-zone.is-available:not(.delta-looking) .delta-center-grab-hint:not(.is-dismissed){opacity:1;transition:opacity .8s ease-in-out .15s}
 
 
 
@@ -131,3 +131,5 @@ html.delta-compact-drive.delta-road-enabled #situation-center:not(.center-static
   width:100%!important;text-align:left!important;font-size:calc((88vw - 1px)/23.04)!important;line-height:1.65!important
  }
 }
+
+@starting-style{.delta-center-grab-zone.is-available:not(.delta-looking) .delta-center-grab-hint:not(.is-dismissed){opacity:0}}

@@ -159,7 +159,10 @@ if(section){
  const hint=document.createElement('span');
  hint.className='delta-center-grab-hint';
  hint.textContent=matchMedia('(pointer:coarse)').matches?'Проведи вбок, чтобы оглядеться':'Потяни мышью, чтобы оглядеться';
- surface.append(hint);
+ const lookKey='delta.cameraLooked.v1';
+ let looked=false;
+ try{looked=localStorage.getItem(lookKey)==='1'}catch{}
+ if(!looked)surface.append(hint);
  if(!reduced)stage.append(surface);
  const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current/storySplit()>.045&&section.getBoundingClientRect().top<=1&&current/storySplit()<.635;
  const cap=(n,limit)=>Math.max(-limit,Math.min(limit,n));
@@ -167,6 +170,11 @@ if(section){
   drag=touch=null;lookX=lookY=0;surface.classList.remove('delta-looking');
  }
  function offset(dx,dy,k){
+  if(!looked&&(dx||dy)){
+   looked=true;
+   hint.classList.add('is-dismissed');
+   try{localStorage.setItem(lookKey,'1')}catch{}
+  }
   lookX=cap(lookX+dx*k,1.05);lookY=cap(lookY+dy*k,.34);
  }
  function covers(e){
