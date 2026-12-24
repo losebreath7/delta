@@ -23,7 +23,7 @@ const dialog=document.querySelector('#certificates');
 for(const link of document.querySelectorAll('.delta-intro a[href^="#"]'))link.addEventListener('click',event=>{
  const target=document.querySelector(link.getAttribute('href'));if(!target)return;
  event.preventDefault();
- if(link.hasAttribute('data-certificates')){dialog.showModal();window.smoothScroll?.stop();return;}
+ if(link.hasAttribute('data-certificates')){dialog.showModal();dialog.focus({preventScroll:true});window.smoothScroll?.stop();return;}
  // Use the existing catalog gate rather than scrolling to a hidden section.
  if(innerWidth<=767&&target.id==='catalog'){
   const gate=document.getElementById('delta-open-catalog');

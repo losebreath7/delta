@@ -7,6 +7,8 @@ html:has(#certificates[open]){overflow:hidden}
 #certificates a{display:flex;flex-direction:column;gap:12px;padding:14px;background:#f2f5fa;border-radius:14px;color:#131822;text-decoration:none;font:500 16px/1.3 "Exo 2",Arial,sans-serif}
 #certificates img{width:100%;height:clamp(150px,25vh,280px);object-fit:contain}
 #certificates span{display:flex;justify-content:space-between;gap:6px}
-#certificates span:after{content:"↗";color:#3268df;font-family:Arial}
+#certificates .cert-grid svg{display:block;flex:none;width:1em;height:1em;align-self:center;color:currentColor}
+#certificates .cert-grid a:hover svg{color:#2658f6}
+#certificates:focus{outline:none}
 #certificates a:hover,#certificates a:focus-visible{background:#e2ebff;color:#224eb1}
 @media(max-width:760px){#certificates .cert-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#certificates{padding:0 12px 12px}#certificates a{padding:8px;font-size:14px}#certificates img{height:36vw}}

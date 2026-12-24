@@ -136,3 +136,18 @@
  .delta-intro .who-message{font-size:2.08vw;padding-bottom:7svh}
  .delta-intro #about .about-title{font-size:min(3.32vw,20px)}
 }
+
+@layer brand {
+ .delta-intro #about .delta-figure b,.delta-intro #about .delta-figure b *{
+  font-family:Onder,sans-serif!important;font-weight:500!important;white-space:nowrap!important
+ }
+}
+.delta-intro #about .delta-figure b{font-size:clamp(23px,2.1vw,48px);line-height:1.55;letter-spacing:0}
+.delta-intro #about .delta-figure{padding-block:clamp(24px,4.5vh,60px)}
+.delta-intro .who-mobile{display:none}
+@media(max-width:767px){
+ .delta-intro .who-mobile{display:block}
+ .delta-intro .who-message{font-size:min(3.075vw,17px);line-height:2.08334;padding:0 4vw clamp(130px,52vw,245px)}
+ .delta-intro #about .delta-figure b{font-size:clamp(18px,5.7vw,28px)}
+ .delta-intro #about .delta-figure{padding:21px 0}
+}
