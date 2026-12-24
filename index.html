@@ -55,7 +55,7 @@ html.booting,html.booting body,html.booting .body-inner{overflow:hidden!importan
  background:linear-gradient(90deg,rgba(255,255,255,0.00000) 0%,rgba(255,255,255,0.00035) 3%,rgba(255,255,255,0.00267) 6%,rgba(255,255,255,0.00856) 9%,rgba(255,255,255,0.01922) 12%,rgba(255,255,255,0.03549) 15%,rgba(255,255,255,0.05792) 18%,rgba(255,255,255,0.08672) 21%,rgba(255,255,255,0.12187) 24%,rgba(255,255,255,0.16308) 27%,rgba(255,255,255,0.20988) 30%,rgba(255,255,255,0.26160) 33%,rgba(255,255,255,0.31744) 36%,rgba(255,255,255,0.37647) 39%,rgba(255,255,255,0.43768) 42%,rgba(255,255,255,0.50000) 45%,rgba(255,255,255,0.56232) 48%,rgba(255,255,255,0.62353) 51%,rgba(255,255,255,0.68256) 54%,rgba(255,255,255,0.73840) 57%,rgba(255,255,255,0.79012) 60%,rgba(255,255,255,0.83692) 63%,rgba(255,255,255,0.87813) 66%,rgba(255,255,255,0.91328) 69%,rgba(255,255,255,0.94208) 72%,rgba(255,255,255,0.96451) 75%,rgba(255,255,255,0.98078) 78%,rgba(255,255,255,0.99144) 81%,rgba(255,255,255,0.99733) 84%,rgba(255,255,255,0.99965) 87%,rgba(255,255,255,1.00000) 90%);
 }
 </style><link rel="stylesheet" href="certificates/gallery.css?v=2">
-<link rel="stylesheet" href="delta-nav.css?v=2">
+<link rel="stylesheet" href="delta-nav.css?v=3">
 </head><body><div class="delta-safe top" aria-hidden="true"></div><div class="delta-safe bottom" aria-hidden="true"></div><div hidden id="delta-boot" role="status"><img alt="DELTA" src="intro/brand/logo-descriptor-aligned.svg"><progress max="4" value="0" aria-label="Загрузка сайта"></progress><span>Загрузка сайта…</span><button hidden type="button">Повторить загрузку</button></div>
 <script>
 (()=>{
@@ -575,20 +575,29 @@ window.addEventListener('message',event=>{
 <script src="footer/footer.js"></script>
 <nav id="delta-nav" aria-label="Разделы сайта" data-lenis-prevent>
  <button type="button" aria-label="DELTA — меню сайта" aria-expanded="false" aria-controls="delta-links"><img src="assets/delta-mark.svg" width="28" height="21" alt=""></button>
- <div id="delta-links" hidden>
- <a href="#top">Главная</a>
- <a href="#about">О компании</a>
- <a href="#situation-center">Ситуационный центр</a>
- <a href="#industries">Отрасли</a>
- <a href="#advantages">Преимущества</a>
- <a href="#delta-hero-reveal-section">Контроль объектов</a>
- <a href="#catalog">Каталог оборудования</a>
- <a href="#partners">Поставщики</a>
- <a href="#delta-promo-video">Видео о DELTA</a>
- <a href="#coverage">География работы</a>
- <a href="#contact-inquiry">Обсудить проект</a>
- <a href="#delta-footer">Контакты</a>
- </div>
+ <dialog id="delta-links" aria-label="Меню DELTA" data-lenis-prevent>
+  <div class="dn-head"><img src="assets/delta.svg" alt="DELTA"><small>Навигация</small>
+   <button type="button" aria-label="Закрыть меню" autofocus><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 3L33 33M3 33L33 3"/></svg></button>
+  </div>
+  <div class="dn-stage"><div class="dn-count" aria-hidden="true"><b>01</b><small>/ 12</small></div>
+   <canvas aria-hidden="true"></canvas>
+   <div class="dn-meta"><small>Казахстан</small><a href="tel:+77473173254">+7 747 317 32 54</a></div>
+  </div>
+  <div class="dn-list">
+   <a href="#top"><small aria-hidden="true">01</small><span>Главная</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#about"><small aria-hidden="true">02</small><span>О компании</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#situation-center"><small aria-hidden="true">03</small><span>Ситуационный центр</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#industries"><small aria-hidden="true">04</small><span>Отрасли</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#advantages"><small aria-hidden="true">05</small><span>Преимущества</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#delta-hero-reveal-section"><small aria-hidden="true">06</small><span>Контроль объектов</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#catalog"><small aria-hidden="true">07</small><span>Каталог оборудования</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#partners"><small aria-hidden="true">08</small><span>Поставщики</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#delta-promo-video"><small aria-hidden="true">09</small><span>Видео о DELTA</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#coverage"><small aria-hidden="true">10</small><span>География работы</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#contact-inquiry"><small aria-hidden="true">11</small><span>Обсудить проект</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+   <a href="#delta-footer"><small aria-hidden="true">12</small><span>Контакты</span><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 28L28 4M5 4H28V27"/></svg></a>
+  </div>
+ </dialog>
 </nav>
-<script type="module" src="delta-nav.js"></script>
+<script type="module" src="delta-nav.js?v=3"></script>
 </body></html>

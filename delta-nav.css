@@ -1,15 +1,47 @@
 .booting #delta-nav{display:none}
-#delta-nav{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));z-index:100000;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;font:500 16px/1.2 "Exo 2",Arial,sans-serif}
-#delta-nav button,#delta-links{pointer-events:auto;background:#101b2d;color:white;border:1px solid #ffffff26;box-shadow:0 6px 25px #02133126}
-#delta-nav button{padding:0;width:50px;height:50px;display:grid;place-items:center;cursor:pointer;border-radius:50%;transition:background .18s}
-#delta-nav button[aria-expanded=true],#delta-nav button:hover{background:#386ee2}
-#delta-nav img{width:28px;filter:invert(1);height:auto;display:block}
-#delta-links[hidden]{display:none}
-#delta-links{margin-top:8px;max-height:calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;width:min(264px,90vw);border-radius:20px;padding:8px;box-sizing:border-box}
-#delta-nav a{display:block;color:white;text-decoration:none;padding:10px 14px;border-radius:12px;font:inherit}
-#delta-nav a:hover,#delta-nav a:focus-visible{background:#ffffff1a}
-#delta-nav :focus-visible{outline:2px solid #88b7ff;outline-offset:-2px}
-#delta-nav a[href="#contact-inquiry"]{color:#aac9ff}
-@media(max-width:767px){#delta-nav{right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}#delta-nav button{width:44px;height:44px}#delta-nav img{width:24px}#delta-nav a{padding-block:12px}}
-@media(prefers-reduced-motion:no-preference){#delta-links:not([hidden]){animation:deltaMenuIn .16s ease-out}@keyframes deltaMenuIn{from{opacity:0;transform:translateY(-5px)}}}
-#delta-nav:has(button[aria-expanded=true]){pointer-events:auto}
+#delta-nav{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));z-index:100000}
+#delta-nav button{cursor:pointer;display:grid;place-items:center;padding:0;color:white}
+#delta-nav>button{width:50px;height:50px;background:#101b2d;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 6px 25px #02133126}
+#delta-nav>button img{filter:invert(1);width:28px;height:auto}
+#delta-links{--pad:clamp(20px,3vw,72px);--edge:#ffffff38;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#08090b;color:#f5f6fa;font:500 14px/1 "Exo 2",Arial,sans-serif;overscroll-behavior:contain;overflow:hidden}
+#delta-links[open]{display:grid;grid-template-columns:32% 1fr;grid-template-rows:auto minmax(0,1fr)}
+#delta-links::backdrop{background:#08090b}
+#delta-links *{box-sizing:border-box}
+#delta-links .dn-head{grid-column:1/-1;display:grid;grid-template-columns:32% auto 1fr;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--edge)}
+#delta-links .dn-head img{width:clamp(96px,9vw,180px);height:auto;margin-left:var(--pad)}
+#delta-links small{font:500 clamp(11px,.88vw,16px)/1.2 "Exo 2",sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#adb2bd}
+#delta-links .dn-head small{margin-left:var(--pad)}
+#delta-links .dn-head button{justify-self:end;width:48px;height:48px;margin-right:var(--pad);background:none;border:none;transition:transform .28s}
+#delta-links .dn-head button:hover{transform:rotate(90deg)}
+#delta-links .dn-stage{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:var(--pad);border-right:1px solid var(--edge);overflow:hidden}
+#delta-links .dn-count{display:flex;align-items:flex-start;justify-content:space-between}
+#delta-links .dn-count b{font:400 min(16vw,26dvh)/.75 "Exo 2",sans-serif;letter-spacing:-.08em;margin-left:-.045em;font-variant-numeric:tabular-nums}
+#delta-links canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#delta-links .dn-meta{border-top:1px solid var(--edge);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#delta-links .dn-meta a{color:white;font-size:clamp(14px,1.22vw,22px);text-decoration:none}
+#delta-links .dn-list{display:grid;grid-template-rows:repeat(12,minmax(45px,1fr));overflow-y:auto;overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom);scrollbar-width:thin}
+#delta-links .dn-list a{display:grid;grid-template-columns:clamp(35px,4.2vw,90px) 1fr auto;align-items:center;padding:0 var(--pad);color:#e6e8ed;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--edge);font:500 min(4.5dvh,4.05vw)/1 "Exo 2",sans-serif;letter-spacing:-.045em;transition:color .18s,background .18s}
+#delta-links .dn-list a:last-child{border-bottom:0}
+#delta-links .dn-list small{font-variant-numeric:tabular-nums}
+#delta-links .dn-list span{transition:transform .25s}
+#delta-links .dn-list svg{width:.82em;height:.82em;opacity:.26;transition:opacity .2s,transform .28s}
+#delta-links .dn-list a.is-current{background:#e8edfa;color:#090b10}
+#delta-links .is-current small{color:#254ab6}
+#delta-links .is-current span{transform:translateX(.32em)}
+#delta-links .is-current svg{opacity:1;color:#2658f6;transform:rotate(45deg)}
+#delta-links :focus-visible{outline:2px solid #5281ff;outline-offset:-3px}
+@media(max-width:800px){
+ #delta-nav{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+ #delta-nav>button{width:44px;height:44px}#delta-nav>button img{width:24px}
+ #delta-links[open]{grid-template-columns:1fr}
+ #delta-links .dn-stage{display:none}
+ #delta-links .dn-head{grid-template-columns:1fr auto auto;padding-block:calc(5px + env(safe-area-inset-top)) 5px}
+ #delta-links .dn-head button{margin-right:10px}
+ #delta-links .dn-list a{font-size:min(6.1vw,3.8dvh);grid-template-columns:8vw 1fr auto;padding-inline:4vw}
+ #delta-links .is-current span{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #delta-links[open]{animation:dn-show .34s cubic-bezier(.16,.86,.27,1)}
+ @keyframes dn-show{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+}
+@media(prefers-reduced-motion:reduce){#delta-links *{transition:none!important}}
