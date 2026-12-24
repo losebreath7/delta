@@ -3,7 +3,7 @@ const trigger=nav.querySelector('button'),links=document.getElementById('delta-l
 const list=links.querySelector('.dn-list'),items=[...list.children],counter=links.querySelector('b');
 const canvas=links.querySelector('canvas'),ctx=canvas.getContext('2d');
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let selected=-1,frame=0,last=0,openedAt=0;
+let selected=-1,frame=0,last=0;
 const {sin,cos,PI}=Math;
 const points=new Float32Array(96*60*3);
 function shape(index){
@@ -61,27 +61,16 @@ function select(i){
  shape(i);last=0;
  if(!frame)frame=requestAnimationFrame(draw);
 }
-function openMenu(hover=false){
+function openMenu(){
  if(links.open)return;
- openedAt=hover?performance.now():-Infinity;
- waitForExit=true;links.showModal();trigger.setAttribute('aria-expanded','true');
+ links.showModal();links.focus({preventScroll:true});trigger.setAttribute('aria-expanded','true');
  select(Math.max(0,selected));
  if(!frame)frame=requestAnimationFrame(draw);
 }
-let waitForExit=false;
-document.addEventListener('pointermove',e=>{
- if(!trigger.contains(e.target))waitForExit=false;
- else if(!waitForExit&&e.pointerType==='mouse')openMenu(true);
-},{passive:true});
 links.addEventListener('wheel',e=>{if(!list.contains(e.target)&&!e.ctrlKey)e.preventDefault()},{passive:false});
 trigger.addEventListener('click',()=>openMenu());
-trigger.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();openMenu();items[0].focus()}});
-links.querySelector('button').addEventListener('click',e=>{
- if(e.detail&&performance.now()-openedAt<300)return;
- links.close();
-});
+links.querySelector('button').addEventListener('click',()=>links.close());
 links.addEventListener('close',()=>{
- waitForExit=trigger.matches(':hover');
  trigger.setAttribute('aria-expanded','false');
  cancelAnimationFrame(frame);frame=0;
  trigger.focus({preventScroll:true});
@@ -118,4 +107,5 @@ list.addEventListener('click',e=>{
  if(window.smoothScroll)window.smoothScroll.scrollTo(top,{immediate:true,force:true});
  else root.scrollTo({top,behavior:'instant'});
 });
+
 
