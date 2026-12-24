@@ -1,4 +1,4 @@
-import {categories,products} from './products.js?v=gallery4';
+import {categories,products} from './products.js?v=original5';
 const section=document.querySelector('#catalog');
 const filters=section.querySelector('.catalog-filters'),grid=section.querySelector('.catalog-grid'),search=section.querySelector('input[type=search]'),empty=section.querySelector('.catalog-empty'),result=section.querySelector('.catalog-result');
 const productDialog=document.querySelector('#catalog-product-dialog'),cartDialog=document.querySelector('#catalog-cart-dialog');
