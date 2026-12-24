@@ -37,8 +37,6 @@ dialog.catalog-dialog{
 .catalog-detail-specs div{border-color:var(--edge);gap:15px;padding:12px 0}
 .catalog-detail-specs dt,.catalog-cart-row p,.catalog-cart-total{color:#adb2bd}
 .catalog-detail-specs dd,.catalog-detail-specs dt{overflow-wrap:anywhere;min-width:0}
-.catalog-source{display:flex;width:fit-content;align-items:center;gap:7px;color:#adc6ff;font-size:15px;text-decoration:none}
-.catalog-source:hover{color:white}
 .catalog-dialog .catalog-primary{display:block;margin:28px 0 0;font-size:16px;min-height:46px;max-width:100%;padding:12px 22px;white-space:normal}
 .catalog-basket .catalog-scroll{font-size:17px}
 .catalog-cart-row{grid-template-columns: minmax(110px,calc(32vw - var(--pad))) 1fr auto;gap:var(--pad);border-color:var(--edge)}
@@ -58,7 +56,7 @@ dialog.catalog-dialog{
  .catalog-detail-copy .catalog-detail-description{font-size:16px;margin-inline:auto}
  .catalog-detail-specs dt{text-align:left}
  .catalog-detail-specs dd{max-width:58%}
- .catalog-source,.catalog-dialog .catalog-primary{margin-inline:auto}
+ .catalog-dialog .catalog-primary{margin-inline:auto}
  .catalog-cart-row{grid-template-columns:1fr;justify-items:center;gap:12px}
  .catalog-cart-row img{width:125px;height:100px}
  .catalog-cart-row .catalog-quantity{margin-inline:auto}
@@ -69,3 +67,5 @@ dialog.catalog-dialog{
 }
 
 @media(max-width:767px){.catalog-head small{margin:0 10px 0 0}}
+
+.catalog-detail-copy .catalog-detail-description{white-space:pre-line}
