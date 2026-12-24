@@ -22,11 +22,14 @@ export function createSectorPanels(stage,labels,compact=false){
  const list=document.createElement('ul');
  list.className='delta-sector-points';
  copy.append(count,heading,list);track.append(copy);
+ // Advance the final four mobile captions without moving the route boundaries.
+ const lead=compact?12:0;
+ const cues=gates.map(g=>g>=830?g-lead:g);
  let last=-2;
  function paint(d,lift,view){
   const h=stage.clientHeight,w=stage.clientWidth;
   const dry=view?Math.max(174,125+view.anchorY*h/(view.scale*w)):Infinity;
-  let index=view?gates.findLastIndex((g,i)=>d>=(i===1?Math.max(g,dry):g)):-1;
+  let index=view?cues.findLastIndex((g,i)=>d>=(i===1?Math.max(g,dry):g)):-1;
   if(index!==last){
    last=index;
    const source=labels[index];
@@ -42,11 +45,11 @@ export function createSectorPanels(stage,labels,compact=false){
   }
   if(index<0)return;
   // Ease the type through the gate, independently of scroll direction.
-  const gate=i=>i===1?Math.max(gates[i],dry):gates[i];
+  const gate=i=>i===1?Math.max(cues[i],dry):cues[i];
   const fade=index===1?2:5;
   const a=Math.min(1,(d-gate(index))/fade);
   // Clear the mobile caption ahead of the bend at 1094.
-  const exit=compact?Math.max(0,Math.min(1,(1086-d)/9)):1;
+  const exit=compact?Math.max(0,Math.min(1,(1086-lead-d)/9)):1;
   const b=index===gates.length-1?exit:Math.min(1,(gate(index+1)-d)/fade);
   copy.style.opacity=String(Math.min(a,b,Math.max(0,1-lift*4)));
   copy.style.transform='translateY('+((b-a)*10)+'px)';
