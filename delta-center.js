@@ -1,10 +1,10 @@
 import {updateEdges} from './delta-edges.js?v=2';
-import {phoneDrive} from './delta-phone-drive.js?v=4';
+import {phoneDrive} from './delta-phone-drive.js?v=5';
 import * as mapAlert from './delta-map-alert.js?v=3';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
 import {junction} from './delta-junction.js?v=32';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=28';
-import {continuousTruck} from './delta-continuous-truck.js?v=25';
+import {continuousTruck} from './delta-continuous-truck.js?v=26';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');
@@ -158,7 +158,7 @@ if(section){
  surface.setAttribute('aria-hidden','true');
  const hint=document.createElement('span');
  hint.className='delta-center-grab-hint';
- hint.textContent='Потяни, чтобы оглядеться';
+ hint.textContent=matchMedia('(pointer:coarse)').matches?'Проведи вбок, чтобы оглядеться':'Потяни мышью, чтобы оглядеться';
  surface.append(hint);
  if(!reduced)stage.append(surface);
  const canLook=()=>enhanced&&ready&&!failed&&currentActive&&current/storySplit()>.045&&section.getBoundingClientRect().top<=1&&current/storySplit()<.635;

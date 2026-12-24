@@ -41,7 +41,7 @@
 .delta-center-grab-zone.is-available{pointer-events:auto;cursor:grab}
 .delta-center-grab-zone.delta-looking{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .delta-center-grab-hint{position:absolute;right:clamp(16px,4vw,64px);bottom:clamp(18px,5vh,48px);color:#eaf4ff;background:#0a1828cf;border:1px solid #a1c8ec50;border-radius:20px;padding:8px 13px;font:500 13px/1.2 Arial,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s ease}
-@media (hover:hover) and (pointer:fine){.delta-center-grab-zone.is-available .delta-center-grab-hint{opacity:1}.delta-center-grab-zone.delta-looking .delta-center-grab-hint{opacity:0}}
+.delta-center-grab-zone.is-available:not(.delta-looking) .delta-center-grab-hint{opacity:1}
 
 
 
@@ -81,7 +81,7 @@
 .delta-center-stage .delta-center-poster{pointer-events:none}
 @media (pointer:coarse),(max-width:767px){
  .delta-center-stage .delta-center-grab-zone{pointer-events:auto;z-index:10;touch-action:pan-y pinch-zoom}
- .delta-center-stage .delta-center-grab-hint{display:none}
+ .delta-center-stage .delta-center-grab-hint{font-size:12px;bottom:max(18px,env(safe-area-inset-bottom));max-width:calc(100% - 32px);text-align:center}
 }
 .delta-native-underlay.phone-drive .delta-native-matte{
  background:linear-gradient(to bottom,#fff 0 calc(var(--phone-line) - var(--phone-road)/2),#101114 calc(var(--phone-line) - var(--phone-road)/2) calc(var(--phone-line) + var(--phone-road)/2),color-mix(in srgb,#fff,#0c0c0c calc(var(--phone-fill)*100%)) calc(var(--phone-line) + var(--phone-road)/2))

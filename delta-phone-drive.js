@@ -1,4 +1,4 @@
-import {truckDecals} from './delta-truck-decals.js?v=1';
+import {truckDecals} from './delta-truck-decals.js?v=2';
 // The phone plays the same turn locally, without another desktop GSAP page.
 export function phoneDrive(layer,stage){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');

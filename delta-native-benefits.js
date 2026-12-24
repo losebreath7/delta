@@ -1,4 +1,4 @@
-import {truckDecals} from './delta-truck-decals.js?v=1';
+import {truckDecals} from './delta-truck-decals.js?v=2';
 import {i as gsap,r as ScrollTrigger} from './native/vendor-gsap-GRoENYFU.js';
 import {Service} from './native/service.js';
 import {FrameSequence} from './native/frame-sequence-DVzLzLQ6.js';

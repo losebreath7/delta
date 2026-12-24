@@ -1,4 +1,4 @@
-import {truckDecals} from './delta-truck-decals.js?v=1';
+import {truckDecals} from './delta-truck-decals.js?v=2';
 /* Overhead photo for the approved industries. The exit, original junction,
  * road morph, angle and benefits are exclusively rendered by the native scene. */
 const clamp=x=>Math.max(0,Math.min(1,x));

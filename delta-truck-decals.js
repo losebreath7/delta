@@ -10,15 +10,11 @@ export function truckDecals(c,i,x,y,w,h){
  c.save();c.translate(x,y);c.scale(w/800,h/225);
  if(roof>2){
   // The roof is foreshortened as the camera descends towards the side.
-  const k=Math.max(0,Math.min(1,(i-15)/29));
-  const l=48-24*k,r=609+13*k,near=14+9*k*k*k;
-  c.fillStyle='#d6d6d6';
-  c.beginPath();c.moveTo(l+2,a+1);c.lineTo(r-2,a+1);
-  c.lineTo(622,b-2);c.lineTo(near+3,b-2);c.closePath();c.fill();
+  // Keep the original roof corrugations visible through the printed mark.
   c.save();c.translate(324,(a+b)/2);
   c.scale(1,roof/144);c.rotate(Math.PI/2);
   c.scale(132/182.2265,105/136.3188);c.translate(-91.11325,-68.1594);
-  c.fillStyle='#969696';c.fill(mark);c.restore();
+  c.fillStyle='rgba(77,77,77,.46)';c.fill(mark);c.restore();
  }
  if(side>1&&i<41){
   c.translate(285,b+side*.47);c.scale(286/421,side*.48/82);
