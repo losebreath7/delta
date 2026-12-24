@@ -1,0 +1,20 @@
+.delta-access-title{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%);overflow:hidden;white-space:nowrap;margin:-1px!important;padding:0!important}
+#delta-footer .privacy-note a,#delta-footer .privacy-note button{appearance:none;display:inline-block;background:none;padding:4px 8px;border:0;color:#a6b5c9;font:inherit;cursor:pointer;text-decoration:none}
+#delta-footer .privacy-note :is(button,a):hover{color:white;text-decoration:underline}
+#delta-storage[hidden]{display:none!important}
+#delta-storage{position:fixed;z-index:2147483600;bottom:calc(20px + env(safe-area-inset-bottom));right:20px;box-sizing:border-box;width:min(404px,100vw - 40px);padding:22px;border-radius:20px;border:1px solid #ffffff26;background:#0b0f17;box-shadow:0 12px 45px #0004;color:white;font:400 15px/1.45 'Exo 2',Arial,sans-serif;text-align:left;letter-spacing:normal;text-transform:none;max-height:85dvh;overflow:auto}
+.ds-head{display:flex;align-items:center;gap:11px;font-size:18px}
+.ds-head i{width:8px;height:8px;background:#5687f4;border-radius:50%;box-shadow:0 0 0 4px #5687f421}
+#delta-storage p{margin:10px 0 18px;font:inherit;color:#bac4d4}
+#delta-storage a,.delta-permission a{color:#92b6ff;text-underline-offset:3px;text-decoration:underline}
+.ds-options{display:flex;gap:10px}
+#delta-storage button{appearance:none;flex:1;background:transparent;cursor:pointer;font:500 15px/1.2 'Exo 2',Arial,sans-serif;border:1px solid #ffffff54;border-radius:30px;color:white;min-height:44px;padding:8px}
+#delta-storage button:last-child{background:#315fc4;border-color:#5489ff}
+#delta-storage button:hover{border-color:white}
+.delta-permission{display:flex;align-items:flex-start;gap:10px;margin-top:22px;font:400 15px/1.45 'Exo 2',Arial,sans-serif;text-align:left;cursor:pointer}
+.delta-permission input{appearance:auto!important;display:block;width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#315fc4}
+.inquiry-form .delta-permission{color:#344155}
+.inquiry-form .delta-permission a{color:#234da9}
+@media(max-width:600px){#delta-storage{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100vw - 24px);padding:17px;font-size:14px}.ds-head{font-size:16px}#delta-storage button{font-size:14px}}
+
+.delta-permission[hidden]{display:none!important}

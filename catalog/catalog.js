@@ -7,11 +7,14 @@ const MAX=999,STORAGE='delta-catalog-cart-v1';
 const clampQty=value=>Math.max(1,Math.min(MAX,Math.floor(Number(value)||1)));
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let cart=new Map(),category='Всё',query='',selected=null,toastTimer;
-try{const data=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(data))for(const entry of data){if(Array.isArray(entry)&&known.has(entry[0])&&Number.isFinite(entry[1])&&entry[1]>0)cart.set(entry[0],clampQty(entry[1]));}}catch{}
+let rememberCart=false;
+try{rememberCart=localStorage.getItem('delta-save-cart-v1')==='yes';
+if(!rememberCart)localStorage.removeItem(STORAGE);
+const data=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(data))for(const entry of data){if(Array.isArray(entry)&&known.has(entry[0])&&Number.isFinite(entry[1])&&entry[1]>0)cart.set(entry[0],clampQty(entry[1]));}}catch{}
 const bag='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14v14H5zM9 10V5a3 3 0 0 1 6 0v5"/></svg>';
 function qtyMarkup(q,prefix=''){return `<div class="catalog-quantity"><button type="button" data-${prefix}dec aria-label="Уменьшить количество">−</button><output aria-label="Количество">${q}</output><button type="button" data-${prefix}inc aria-label="Увеличить количество">+</button></div>`;}
 function countCart(){return [...cart.values()].reduce((a,b)=>a+b,0);}
-function updateCart(){try{localStorage.setItem(STORAGE,JSON.stringify([...cart]));}catch{}section.querySelector('[data-cart-count]').textContent=countCart();if(cartDialog.open)renderCart();}
+function updateCart(){try{if(rememberCart&&cart.size)localStorage.setItem(STORAGE,JSON.stringify([...cart]));else localStorage.removeItem(STORAGE);}catch{}section.querySelector('[data-cart-count]').textContent=countCart();if(cartDialog.open)renderCart();}
 function toast(text){const el=section.querySelector('.catalog-toast');el.textContent=text;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('is-visible'),2200);}
 function add(id,qty){cart.set(id,clampQty((cart.get(id)||0)+qty));updateCart();toast(`${known.get(id).name} — добавлено в корзину`);}
 function render(){const list=products.filter(p=>(category==='Всё'||p.category===category)&&(`${p.name} ${p.category} ${p.description}`).toLocaleLowerCase('ru').includes(query));
@@ -69,14 +72,15 @@ function openProduct(id){selected=id;const p=known.get(id);showGallery(p);produc
 grid.addEventListener('click',e=>{const card=e.target.closest('[data-product]');if(!card)return;const id=card.dataset.product;if(e.target.closest('[data-info]'))openProduct(id);if(e.target.closest('[data-inc]'))amounts.set(id,clampQty(amounts.get(id)+1));if(e.target.closest('[data-dec]'))amounts.set(id,Math.max(1,amounts.get(id)-1));if(e.target.closest('[data-add]')){add(id,amounts.get(id));const b=card.querySelector('[data-add]');b.classList.add('is-added');setTimeout(()=>b.classList.remove('is-added'),900);}card.querySelector('output').textContent=amounts.get(id);});
 productDialog.querySelector('[data-modal-add]').addEventListener('click',()=>{if(!selected)return;add(selected,amounts.get(selected));productDialog.querySelector('[data-modal-add]').textContent='Добавлено ✓';});
 const checkout=cartDialog.querySelector('[data-checkout]');
+const permission=cartDialog.querySelector('.delta-permission input');
 const orderNote=cartDialog.querySelector('.catalog-order-note');
 const copyOrder=orderNote.querySelector('[data-copy-order]');
 const orderText=orderNote.querySelector('textarea');
 function orderBody(){
- return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.'].join('\r\n');
+ return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.','','ФИО: ','','Даю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 24.12.2026 https://delta-losebreath.vercel.app/privacy.html#consent'].join('\r\n');
 }
 checkout.addEventListener('click',()=>{
- if(!cart.size)return;
+ if(!cart.size||!permission.reportValidity())return;
  const link='mailto:info@deltacs.kz?subject='+encodeURIComponent('DELTA — Покупка оборудования')+'&body='+encodeURIComponent(orderBody());
  orderNote.hidden=false;
  orderNote.querySelector('a').href=link;
@@ -90,6 +94,8 @@ copyOrder.addEventListener('click',async()=>{
 });
 function renderCart(){
  checkout.disabled=!cart.size;
+ permission.closest('label').hidden=!cart.size;
+ if(!cart.size)permission.checked=false;
  orderNote.hidden=true;
  orderText.hidden=true;
  copyOrder.textContent='Скопировать заказ';
@@ -97,7 +103,10 @@ const container=cartDialog.querySelector('.catalog-cart-items');container.innerH
 section.querySelector('.catalog-cart-open').addEventListener('click',()=>{renderCart();openDialog(cartDialog);});
 cartDialog.querySelector('[data-continue]').addEventListener('click',()=>cartDialog.close());
 cartDialog.querySelector('.catalog-cart-items').addEventListener('click',e=>{const row=e.target.closest('[data-cart-product]');if(!row)return;const id=row.dataset.cartProduct;if(e.target.closest('[data-remove]'))cart.delete(id);else if(e.target.closest('[data-cart-inc]'))cart.set(id,clampQty(cart.get(id)+1));else if(e.target.closest('[data-cart-dec]'))cart.set(id,Math.max(1,cart.get(id)-1));else return;const action=e.target.closest('button')?.getAttribute('aria-label');updateCart();const next=cartDialog.querySelector(`[data-cart-product="${id}"]`);if(next&&action)[...next.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===action)?.focus();});
-window.addEventListener('storage',event=>{if(event.key!==STORAGE)return;try{const next=JSON.parse(event.newValue||'[]');cart=new Map(Array.isArray(next)?next.filter(x=>Array.isArray(x)&&known.has(x[0])&&Number.isFinite(x[1])&&x[1]>0).map(([id,q])=>[id,clampQty(q)]):[]);section.querySelector('[data-cart-count]').textContent=countCart();if(cartDialog.open)renderCart();}catch{}});
+window.addEventListener('delta-save-cart',event=>{rememberCart=event.detail==='yes';updateCart()});
+window.addEventListener('storage',event=>{
+if(event.key==='delta-save-cart-v1'||event.key===null){rememberCart=event.newValue==='yes';return}
+if(!rememberCart||event.key!==STORAGE)return;try{const next=JSON.parse(event.newValue||'[]');cart=new Map(Array.isArray(next)?next.filter(x=>Array.isArray(x)&&known.has(x[0])&&Number.isFinite(x[1])&&x[1]>0).map(([id,q])=>[id,clampQty(q)]):[]);section.querySelector('[data-cart-count]').textContent=countCart();if(cartDialog.open)renderCart();}catch{}});
 function revealCatalog(){
  if(section.hidden){
   section.hidden=false;
