@@ -68,7 +68,32 @@ productDialog.addEventListener('keydown',e=>{
 function openProduct(id){selected=id;const p=known.get(id);showGallery(p);productDialog.querySelector('.catalog-detail-category').textContent=p.category;productDialog.querySelector('h2').textContent=p.name;const description=productDialog.querySelector('.catalog-detail-description');description.textContent=p.details;description.hidden=!p.details;const specs=productDialog.querySelector('.catalog-detail-specs');specs.replaceChildren();for(const s of p.specs||[]){const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=s.name;dd.textContent=s.value;row.append(dt,dd);specs.append(row);}specs.hidden=!specs.children.length;productDialog.querySelector('[data-modal-add]').textContent=`Добавить в корзину · ${amounts.get(id)} шт.`;openDialog(productDialog);strip.scrollLeft=0;}
 grid.addEventListener('click',e=>{const card=e.target.closest('[data-product]');if(!card)return;const id=card.dataset.product;if(e.target.closest('[data-info]'))openProduct(id);if(e.target.closest('[data-inc]'))amounts.set(id,clampQty(amounts.get(id)+1));if(e.target.closest('[data-dec]'))amounts.set(id,Math.max(1,amounts.get(id)-1));if(e.target.closest('[data-add]')){add(id,amounts.get(id));const b=card.querySelector('[data-add]');b.classList.add('is-added');setTimeout(()=>b.classList.remove('is-added'),900);}card.querySelector('output').textContent=amounts.get(id);});
 productDialog.querySelector('[data-modal-add]').addEventListener('click',()=>{if(!selected)return;add(selected,amounts.get(selected));productDialog.querySelector('[data-modal-add]').textContent='Добавлено ✓';});
-function renderCart(){const container=cartDialog.querySelector('.catalog-cart-items');container.innerHTML=cart.size?[...cart].map(([id,q])=>{const p=known.get(id);return `<article class="catalog-cart-row" data-cart-product="${id}"><img src="${p.image}" alt="${escape(p.name)}"><div><h3>${escape(p.name)}</h3><p>${escape(p.category)}</p>${qtyMarkup(q,'cart-')}</div><button type="button" class="catalog-cart-remove" data-remove aria-label="Удалить ${escape(p.name)}">Удалить</button></article>`;}).join(''):'<p>В корзине пока пусто</p>';cartDialog.querySelector('.catalog-cart-total').textContent=cart.size?`Товаров: ${countCart()} · Наименований: ${cart.size}`:'';}
+const checkout=cartDialog.querySelector('[data-checkout]');
+const orderNote=cartDialog.querySelector('.catalog-order-note');
+const copyOrder=orderNote.querySelector('[data-copy-order]');
+const orderText=orderNote.querySelector('textarea');
+function orderBody(){
+ return ['Здравствуйте! Хочу заказать оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.'].join('\r\n');
+}
+checkout.addEventListener('click',()=>{
+ if(!cart.size)return;
+ const link='mailto:office@deltacs.kz?subject='+encodeURIComponent('Заказ оборудования DELTA')+'&body='+encodeURIComponent(orderBody());
+ orderNote.hidden=false;
+ orderNote.querySelector('a').href=link;
+ orderNote.scrollIntoView({block:'nearest'});
+ window.location.href=link;
+});
+copyOrder.addEventListener('click',async()=>{
+ const body=orderBody();
+ try{await navigator.clipboard.writeText(body);copyOrder.textContent='Заказ скопирован';}
+ catch{orderText.value=body;orderText.hidden=false;orderText.focus();orderText.select();}
+});
+function renderCart(){
+ checkout.disabled=!cart.size;
+ orderNote.hidden=true;
+ orderText.hidden=true;
+ copyOrder.textContent='Скопировать заказ';
+const container=cartDialog.querySelector('.catalog-cart-items');container.innerHTML=cart.size?[...cart].map(([id,q])=>{const p=known.get(id);return `<article class="catalog-cart-row" data-cart-product="${id}"><img src="${p.image}" alt="${escape(p.name)}"><div><h3>${escape(p.name)}</h3><p>${escape(p.category)}</p>${qtyMarkup(q,'cart-')}</div><button type="button" class="catalog-cart-remove" data-remove aria-label="Удалить ${escape(p.name)}">Удалить</button></article>`;}).join(''):'<p>В корзине пока пусто</p>';cartDialog.querySelector('.catalog-cart-total').textContent=cart.size?`Товаров: ${countCart()} · Наименований: ${cart.size}`:'';}
 section.querySelector('.catalog-cart-open').addEventListener('click',()=>{renderCart();openDialog(cartDialog);});
 cartDialog.querySelector('[data-continue]').addEventListener('click',()=>cartDialog.close());
 cartDialog.querySelector('.catalog-cart-items').addEventListener('click',e=>{const row=e.target.closest('[data-cart-product]');if(!row)return;const id=row.dataset.cartProduct;if(e.target.closest('[data-remove]'))cart.delete(id);else if(e.target.closest('[data-cart-inc]'))cart.set(id,clampQty(cart.get(id)+1));else if(e.target.closest('[data-cart-dec]'))cart.set(id,Math.max(1,cart.get(id)-1));else return;const action=e.target.closest('button')?.getAttribute('aria-label');updateCart();const next=cartDialog.querySelector(`[data-cart-product="${id}"]`);if(next&&action)[...next.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===action)?.focus();});

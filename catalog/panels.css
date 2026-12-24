@@ -117,3 +117,15 @@ body:has(.catalog-dialog[open]) .body-inner{overflow:hidden!important}
  .photo-controls:not([hidden]){padding-bottom:10px}
  .photo-controls button{width:44px;height:44px}
 }
+
+.catalog-order-actions{display:flex;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.catalog-order-actions .catalog-primary{margin:0}
+.catalog-order-actions [data-continue]{background:transparent;box-shadow:inset 0 0 0 1px #ffffff80}
+.catalog-order-actions [data-checkout]{background:#295fda}
+.catalog-order-actions .catalog-primary:hover:enabled{background:#386fed}
+.catalog-order-actions button:disabled{opacity:.45;cursor:default}
+.catalog-order-note{margin-top:18px;font-size:15px;line-height:1.55;color:#c5cbd6}
+.catalog-order-note :is(button,a){color:#94baff;text-decoration:underline}
+.catalog-order-note button{background:none;border:0;padding:6px 0;font:inherit;cursor:pointer}
+.catalog-order-note textarea{width:100%;height:130px;padding:10px;font:inherit;color:white;background:#181b22}
+@media(max-width:767px){.catalog-order-actions{justify-content:center;gap:8px}.catalog-order-actions .catalog-primary{padding:10px 6px;font-size:clamp(13px,3.55vw,16px);flex:1;max-width:215px}}
