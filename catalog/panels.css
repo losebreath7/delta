@@ -27,7 +27,7 @@ dialog.catalog-dialog{
 .catalog-scroll{overflow:auto;overscroll-behavior:contain}
 .catalog-product-detail{min-height:100%;grid-template-columns:32% minmax(0,1fr);align-items:stretch;gap:0}
 .catalog-detail-image{background:#f1f4fa;isolation:isolate}
-.catalog-detail-image img{display:block;position:sticky;top:0;width:100%;height:calc(100dvh - 69px - env(safe-area-inset-top));padding:var(--pad);mix-blend-mode:multiply}
+
 .catalog-detail-copy,.catalog-basket .catalog-scroll{padding:var(--pad);padding-bottom:calc(var(--pad) + env(safe-area-inset-bottom))}
 .catalog-detail-copy{align-self:center;max-width:1100px}
 .catalog-dialog .catalog-detail-category{margin:0 0 16px;color:#90b3ff}
@@ -50,7 +50,7 @@ dialog.catalog-dialog{
  .catalog-head{grid-template-columns:1fr auto auto;padding-block:calc(5px + env(safe-area-inset-top)) 5px}
  .catalog-head .catalog-dialog-close{margin-right:10px}
  .catalog-product-detail{display:block}
- .catalog-detail-image img{position:static;height:clamp(150px,29dvh,310px);padding:14px}
+
  .catalog-detail-copy,.catalog-basket .catalog-scroll{text-align:center}
  .catalog-dialog h2{font-size:clamp(27px,7vw,42px);margin-bottom:16px}
  .catalog-detail-copy .catalog-detail-description{font-size:16px;margin-inline:auto}
@@ -101,3 +101,19 @@ dialog.catalog-dialog{
 html:has(.catalog-dialog[open]),
 body:has(.catalog-dialog[open]),
 body:has(.catalog-dialog[open]) .body-inner{overflow:hidden!important}
+
+.catalog-gallery{position:sticky;top:0;height:calc(100dvh - 69px - env(safe-area-inset-top));display:flex;flex-direction:column;justify-content:center;min-width:0}
+.photo-strip{display:flex;min-height:0;flex:1;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;mix-blend-mode:multiply}
+.photo-strip::-webkit-scrollbar{display:none}
+.catalog-gallery .photo-strip img{display:block;flex:0 0 100%;min-width:0;width:100%;height:100%;object-fit:contain;scroll-snap-align:start;padding:var(--pad);user-select:none}
+.photo-controls:not([hidden]){display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.3vw,26px);padding-bottom:clamp(12px,4dvh,48px);color:#111b2c}
+.photo-controls output{color:inherit;font:500 14px/1 "Exo 2",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.06em;min-width:65px;text-align:center}
+.photo-controls button{border:1px solid #111b2c42;background:transparent;color:inherit;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+@media(hover:hover){.photo-controls button:hover{background:#5687f4;color:white;border-color:#5687f4}}
+@media(max-width:767px){
+ .catalog-gallery{position:static;height:clamp(210px,35dvh,365px)}
+ .catalog-gallery:has(.photo-controls[hidden]){height:clamp(150px,29dvh,310px)}
+ .catalog-gallery .photo-strip img{padding:14px}
+ .photo-controls:not([hidden]){padding-bottom:10px}
+ .photo-controls button{width:44px;height:44px}
+}
