@@ -1,8 +1,22 @@
+import {truckDecals} from './delta-truck-decals.js?v=1';
 import {i as gsap,r as ScrollTrigger} from './native/vendor-gsap-GRoENYFU.js';
 import {Service} from './native/service.js';
 import {FrameSequence} from './native/frame-sequence-DVzLzLQ6.js';
 import {n as smoothScroll} from './native/lenis-_dxIi_hK.js';
 import {c as viewport,t as toPx} from './native/helpers-1Wl9fi6w.js';
+// Use the decoded frame index even during a cold load or a rapid reverse scroll.
+class BrandedSequence extends FrameSequence {
+ _renderFrame(value){
+  const i=Math.floor(Math.max(0,Math.min(value,this.totalFrames-1)));
+  if(i===this._lastRenderedRawFrame)return;
+  const actual=this._findBestFrame(i);
+  super._renderFrame(value);
+  if(actual<0||this._lastRenderedRawFrame!==i)return;
+  const image=this.images[actual];
+  const fit=this._computeDrawParams(image.naturalWidth,image.naturalHeight,this._displayWidth,this._displayHeight);
+  truckDecals(this.ctx,actual,fit.dx,fit.dy,fit.dw,fit.dh);
+ }
+}
 window.smoothScroll=smoothScroll;
 gsap.registerPlugin(ScrollTrigger);
 const service=new Service();
@@ -26,7 +40,7 @@ if(desktop){
  const names=await fetch('./assets/frames.json').then(r=>r.json());
  let ready;
  if(reordered)framesReady=new Promise(r=>{ready=r});
- sequence=new FrameSequence({
+ sequence=new BrandedSequence({
   canvas:document.querySelector('.home-service-truck-sq'),
   frames:names.map(name=>'assets/'+name),
   windowed:!reordered,onReady:ready,onProgress:loaded=>{document.documentElement.dataset.sourceFrames=String(loaded);},fit:'contain',clear:true,concurrency:6,progressive:true,lerp:1,
@@ -54,22 +68,12 @@ await framesReady;
 if(desktop&&reordered){
  const {bindSourceOutro}=await import('./delta-source-outro.js?v=25');
  sequence._st?.disable(false);
- // The source junction already wears the white DELTA roof mark. Keep
- // that same decal on the nearly overhead frames until the roof tilts away.
- const roof=new Image();roof.src='./assets/delta.svg';
- await roof.decode().catch(()=>{});
  let painted=-1;
  const renderSourceFrame=i=>{
   const frame=Math.round(i*(sequence.totalFrames-1));
   if(frame!==painted||sequence._lastRenderedRawFrame!==frame){
    sequence._lastRenderedRawFrame=-1;
    sequence._renderFrame(frame);
-   const still=sequence.images[frame],opacity=Math.min(1,Math.max(0,(frame-35)/8));
-   if(still?.naturalWidth&&roof.naturalWidth&&opacity){
-    const c=sequence.ctx,fit=sequence._computeDrawParams(still.naturalWidth,still.naturalHeight,sequence._displayWidth,sequence._displayHeight);
-    const w=fit.dw*.31,h=w*82/421;
-    c.save();c.globalAlpha=opacity;c.drawImage(roof,fit.dx+fit.dw*.392-w/2,fit.dy+fit.dh*.505-h/2,w,h);c.restore();
-   }
    painted=frame;
   }
   document.documentElement.dataset.sourceFrame=String(frame);

@@ -1,10 +1,10 @@
 import {updateEdges} from './delta-edges.js?v=2';
-import {phoneDrive} from './delta-phone-drive.js?v=3';
+import {phoneDrive} from './delta-phone-drive.js?v=4';
 import * as mapAlert from './delta-map-alert.js?v=3';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
 import {junction} from './delta-junction.js?v=32';
 import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=28';
-import {continuousTruck} from './delta-continuous-truck.js?v=24';
+import {continuousTruck} from './delta-continuous-truck.js?v=25';
 const section=document.querySelector('#situation-center');
 if(section){
  const stage=section.querySelector('.delta-center-stage'),frame=section.querySelector('iframe');

@@ -1,3 +1,4 @@
+import {truckDecals} from './delta-truck-decals.js?v=1';
 // The phone plays the same turn locally, without another desktop GSAP page.
 export function phoneDrive(layer,stage){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
@@ -14,8 +15,8 @@ export function phoneDrive(layer,stage){
  title.className='delta-phone-heading';
  title.append('НАШИ',document.createElement('br'),'ПРЕИМУЩЕСТВА');
  layer.append(canvas,title,copy);
- const logo=new Image(),profile=new Image();
- logo.src='assets/delta.svg';profile.src='delta-monitor-ready/opaque/truck.webp';
+ const profile=new Image();
+ profile.src='delta-monitor-ready/opaque/truck.webp';
  const frames=[],order=[44,0,22,11,33,...Array.from({length:45},(_,i)=>44-i).filter(i=>i%11)];
  let last='',rev=0,pose,started=false;
  const clamp=x=>Math.min(1,Math.max(0,x));
@@ -32,6 +33,7 @@ export function phoneDrive(layer,stage){
     await image.decode();
     const tile=document.createElement('canvas');tile.width=width;tile.height=Math.round(width*image.height/image.width);
     const c=tile.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(image,0,0,width,tile.height);
+    truckDecals(c,i,0,0,width,tile.height);
     frames[i]=tile;rev++;
    }catch{}finally{image.removeAttribute('src')}
    await new Promise(resolve=>setTimeout(resolve,32));
@@ -39,7 +41,7 @@ export function phoneDrive(layer,stage){
  }
  function paint(p){
   const w=stage.clientWidth,h=stage.clientHeight;
-  const key=[p,w,h,rev,profile.naturalWidth,logo.naturalWidth].join('/');
+  const key=[p,w,h,rev,profile.naturalWidth].join('/');
   if(key===last)return;last=key;
   const side=clamp((p-.505)/.145),q=ease(side);
   const travel=clamp((p-.65)/.235);
@@ -65,10 +67,6 @@ export function phoneDrive(layer,stage){
    for(let d=1;!frames[j]&&d<=44;d++)j=frames[i+d]?i+d:i-d;
    if(frames[j])ctx.drawImage(frames[j],0,0,cw,ch);
    else if(profile.naturalWidth)ctx.drawImage(profile,0,0,cw,ch);
-   if(logo.naturalWidth&&frames[j]&&j>35){
-    ctx.globalAlpha=clamp((j-35)/8);
-    const l=cw*.31;ctx.drawImage(logo,cw*.392-l/2,ch*.505-l*41/421,l,l*82/421);ctx.globalAlpha=1;
-   }
   }
   const pos=travel*articles.length;
   articles.forEach((a,i)=>{
