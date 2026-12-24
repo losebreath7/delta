@@ -24,7 +24,11 @@ export function createSectorPanels(stage,labels,compact=false){
  copy.append(count,heading,list);track.append(copy);
  // Advance the final four mobile captions without moving the route boundaries.
  const lead=compact?12:0;
- const cues=gates.map(g=>g>=830?g-lead:g);
+ const cues=gates.map((g,i)=>{
+  const key=labels[i]?.dataset.routeKey;
+  const extra=compact&&(key==='insurance'||key==='livestock')?10:0;
+  return g>=830?g-lead-extra:g;
+ });
  let last=-2;
  function paint(d,lift,view){
   const h=stage.clientHeight,w=stage.clientWidth;
