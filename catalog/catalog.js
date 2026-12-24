@@ -77,7 +77,7 @@ const orderNote=cartDialog.querySelector('.catalog-order-note');
 const copyOrder=orderNote.querySelector('[data-copy-order]');
 const orderText=orderNote.querySelector('textarea');
 function orderBody(){
- return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.','','ФИО: ','','Даю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 24.12.2026 https://delta-losebreath.vercel.app/privacy.html#consent'].join('\r\n');
+ return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.','','ФИО: ','','Даю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 24.12.2026 https://deltacs.kz/privacy.html#consent'].join('\r\n');
 }
 checkout.addEventListener('click',()=>{
  if(!cart.size||!permission.reportValidity())return;
