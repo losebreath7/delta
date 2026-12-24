@@ -29,15 +29,22 @@ export function createSectorPanels(stage,labels,compact=false){
   const extra=compact&&(key==='insurance'||key==='livestock')?10:0;
   return g>=830?g-lead-extra:g;
  });
+ // Keep one continuous shade between captions, even on reverse scroll.
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(10+t*(-15+6*t))};
+ const shadeEnd=compact?1092:1110;
  let last=-2;
  function paint(d,lift,view){
   const h=stage.clientHeight,w=stage.clientWidth;
   const dry=view?Math.max(174,125+view.anchorY*h/(view.scale*w)):Infinity;
   let index=view?cues.findLastIndex((g,i)=>d>=(i===1?Math.max(g,dry):g)):-1;
+  const shade=view?smooth((d-cues[0]+16)/21)*smooth((shadeEnd-d)/26)*smooth(1-lift/.48):0;
+  track.style.setProperty('--sector-shade',shade.toFixed(5));
+  track.hidden=!view;
+  copy.hidden=index<0;
+  if(index<0)track.style.transform='';
   if(index!==last){
    last=index;
    const source=labels[index];
-   track.hidden=!source;
    track.dataset.activeSector=source?.dataset.routeKey||'';
    if(!source)return;
    count.textContent='ОТРАСЛИ   /   '+String(index+1).padStart(2,'0')+' — '+labels.length;
