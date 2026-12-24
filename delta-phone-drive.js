@@ -12,7 +12,7 @@ export function phoneDrive(layer,stage){
  });
  const title=document.createElement('h2');
  title.className='delta-phone-heading';
- title.textContent=document.querySelector('.delta-benefits-heading')?.textContent.trim()||'НАШИ ПРЕИМУЩЕСТВА';
+ title.append('НАШИ',document.createElement('br'),'ПРЕИМУЩЕСТВА');
  layer.append(canvas,title,copy);
  const logo=new Image(),profile=new Image();
  logo.src='assets/delta.svg';profile.src='delta-monitor-ready/opaque/truck.webp';

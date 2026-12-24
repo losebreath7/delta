@@ -18,12 +18,21 @@
 #delta-links .dn-count b{font:700 1em/1 "Exo 2",sans-serif;letter-spacing:normal;font-variant-numeric:tabular-nums}
 #delta-links .dn-count small{font:400 .2449em/1 "Exo 2",sans-serif;letter-spacing:normal;color:inherit;white-space:nowrap}
 
-#delta-nav>button img{transition:transform .22s}
-@media(hover:hover){
- #delta-nav>button:hover img{transform:scale(1.09)}
+#delta-nav>button{--mark:28px}
+@media(max-width:800px){#delta-nav>button{--mark:24px}}
+#delta-nav>button img{display:none}
+#delta-nav>button::before{
+ content:"";width:var(--mark);aspect-ratio:182.2265/136.3188;background:white;
+ -webkit-mask:url("assets/delta-mark.svg") center/contain no-repeat;
+ mask:url("assets/delta-mark.svg") center/contain no-repeat;
+ transition:transform .22s
 }
-#delta-nav>button:active img{transform:scale(.94)}
-@media(prefers-reduced-motion:reduce){#delta-nav>button,#delta-nav>button img{transition:none}}
+@media(hover:hover){
+ #delta-nav:has(>button:hover){mix-blend-mode:normal}
+ #delta-nav>button:hover::before{background:var(--delta-blue,#5687f4);transform:scale(1.09)}
+}
+#delta-nav>button:active::before{transform:scale(.94)}
+@media(prefers-reduced-motion:reduce){#delta-nav>button,#delta-nav>button::before{transition:none}}
 #delta-links canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
 #delta-links .dn-meta{border-top:1px solid var(--edge);padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 #delta-links .dn-meta a{color:white;font-size:clamp(14px,1.22vw,22px);text-decoration:none}
@@ -50,6 +59,17 @@
 }
 @media(prefers-reduced-motion:no-preference){
  #delta-links[open]{animation:dn-show .34s cubic-bezier(.16,.86,.27,1)}
+ @media(forced-colors:none){
+  #delta-links[open] :is(.dn-list span,small,.dn-count b,.dn-meta a){
+   animation:dn-ink 1.2s linear backwards;
+  }
+  @keyframes dn-ink{
+   0%,50%,100%{background-image:linear-gradient(90deg,currentColor 30%,#0016cb 40%,transparent 50%);background-size:350% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+   0%{background-position:70% 0;animation-timing-function:cubic-bezier(.55,.085,.68,.53)}
+   50%{background-position:35% 0;animation-timing-function:cubic-bezier(.25,.46,.45,.94)}
+   100%{background-position:0 0}
+  }
+ }
  @keyframes dn-show{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 }
 @media(prefers-reduced-motion:reduce){#delta-links *{transition:none!important}}

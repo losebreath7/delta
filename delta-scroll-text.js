@@ -17,7 +17,7 @@ function joinWords(node){
 const reduced = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const skip = [
   'script','style','template','noscript','svg','canvas','textarea','select',
-  'delta-ink','delta-row','#delta-boot','.skip','.catalog-sr-only',
+  'delta-ink','delta-row','#delta-boot','#delta-links','.skip','.catalog-sr-only',
   '[contenteditable]','[data-speed]','[role=status]','.split-line',
   // These have their own GSAP timelines, synchronised to horizontal travel.
   '.home-service-wrap .home-service-title','.home-service-wrap .home-service-desc',

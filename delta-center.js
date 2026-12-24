@@ -1,9 +1,9 @@
 import {updateEdges} from './delta-edges.js?v=2';
-import {phoneDrive} from './delta-phone-drive.js?v=2';
+import {phoneDrive} from './delta-phone-drive.js?v=3';
 import * as mapAlert from './delta-map-alert.js?v=3';
 import {monitorHandoff} from './delta-monitor-handoff.js?v=4';
 import {junction} from './delta-junction.js?v=32';
-import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=24';
+import {createSectorPanels,routeDistance} from './delta-sector-panels.js?v=25';
 import {continuousTruck} from './delta-continuous-truck.js?v=24';
 const section=document.querySelector('#situation-center');
 if(section){
@@ -50,7 +50,7 @@ if(section){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const docRoot=document.documentElement;
  const routeLabels=[...document.querySelectorAll('.delta-route-index [data-route-key]')];
- const sectors=createSectorPanels(stage,routeLabels);
+ const sectors=createSectorPanels(stage,routeLabels,compact);
  if(!reduced){
   docRoot.classList.add('delta-road-enabled');
   // Reserve the final layout before swipe momentum or anchors are calculated.

@@ -11,7 +11,7 @@ export function routeDistance(fraction){
  const m=tangent(a-(marks[i-1]??(a-step))),n=tangent((marks[i+2]??(b+step))-b);
  return a+step*t*t*(3-2*t)+t*(1-t)*(m*(1-t)-n*t);
 }
-export function createSectorPanels(stage,labels){
+export function createSectorPanels(stage,labels,compact=false){
  const track=stage.querySelector('.delta-sector-track');
  const copy=document.createElement('div');
  copy.className='delta-sector-copy';
@@ -45,7 +45,9 @@ export function createSectorPanels(stage,labels){
   const gate=i=>i===1?Math.max(gates[i],dry):gates[i];
   const fade=index===1?2:5;
   const a=Math.min(1,(d-gate(index))/fade);
-  const b=index===gates.length-1?1:Math.min(1,(gate(index+1)-d)/fade);
+  // Clear the mobile caption ahead of the bend at 1094.
+  const exit=compact?Math.max(0,Math.min(1,(1086-d)/9)):1;
+  const b=index===gates.length-1?exit:Math.min(1,(gate(index+1)-d)/fade);
   copy.style.opacity=String(Math.min(a,b,Math.max(0,1-lift*4)));
   copy.style.transform='translateY('+((b-a)*10)+'px)';
   track.style.transform='translateY('+(-lift*h)+'px)';
