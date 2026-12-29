@@ -1,5 +1,6 @@
 const recipient=window.deltaPublic?.contacts.email||'info@deltacs.kz';
 for(const form of document.querySelectorAll('[data-inquiry-form]')){
+ const support=form.hasAttribute('data-support');
  const fullName=form.elements.namedItem('name');
  const phone=form.elements.namedItem('phone');
  const task=form.elements.namedItem('task');
@@ -44,9 +45,9 @@ for(const form of document.querySelectorAll('[data-inquiry-form]')){
     }catch(e){note.textContent=e.message==='429'?'Подождите минуту и попробуйте снова.':'Проверьте поля или напишите на '+recipient}finally{button.disabled=false}
     return;
   }
-  const body=['Здравствуйте! Хочу получить консультацию.\r\n','ФИО: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim(),'\r\nДаю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 29.12.2026 https://deltacs.kz/privacy.html#consent'].filter(Boolean).join('\r\n');
+  const body=[support?'Техническая поддержка':'Здравствуйте! Хочу получить консультацию.\r\n','ФИО: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim(),'\r\nДаю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 29.12.2026 https://deltacs.kz/privacy.html#consent'].filter(Boolean).join('\r\n');
   form.querySelector('.inquiry-note').textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на '+recipient+'.';
-  window.location.href='mailto:'+recipient+'?subject='+encodeURIComponent('DELTA — Запрос на консультацию')+'&body='+encodeURIComponent(body);
+  window.location.href='mailto:'+recipient+'?subject='+encodeURIComponent(support?'DELTA — Техподдержка':'DELTA — Запрос на консультацию')+'&body='+encodeURIComponent(body);
  });
 }
 const target=document.getElementById(location.hash.slice(1));
@@ -66,3 +67,11 @@ document.querySelector('.inquiry-home')?.addEventListener('click',event=>{
  else scroller.scrollTo({top:0,behavior:'instant'});
  document.querySelector('#top a[href="#contact-inquiry"]')?.focus({preventScroll:true});
 });
+
+const help=document.getElementById('delta-help');
+if(help){
+ const open=document.getElementById('open-help');
+ open.onclick=()=>{help.showModal();help.querySelector('input[name=name]').focus()};
+ help.querySelector('.dismiss').onclick=()=>help.close();
+ help.onclose=()=>open.focus({preventScroll:true});
+}

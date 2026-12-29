@@ -1,0 +1,28 @@
+#top .delta-services{display:grid;grid-template-columns:146fr 200fr 179fr;gap:4.65%;width:min(580px,100%);margin-top:clamp(18px,1.93vw,37px)}
+#top .delta-services>*{display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;white-space:nowrap;color:#c9c9c9;background:transparent;border:1px solid #929292;border-radius:99px;font:400 clamp(11px,.88vw,17px)/1 "Exo 2",sans-serif;padding:0;min-height:clamp(32px,1.83vw,35px)}
+#top .delta-services>*:is(:hover,:focus-visible){background:white;color:#101827;border-color:white}
+@media(min-width:1101px){#top .hero-copy{width:min(31.15vw,598px)}#top .delta-services{width:min(580px,31.15vw)}}
+@media(min-width:1101px) and (max-width:1399px){#top .delta-services{width:34vw;gap:2%}}
+@media(max-width:1100px){#top .delta-services{max-width:475px;gap:2%}#top .delta-services>*{font-size:13px}}
+@media(max-width:767px){
+.delta-intro #top .hero-stick{grid-template-rows:auto minmax(140px,1fr) auto auto auto auto;min-height:600px;height:auto;height:max(100svh,600px)}
+#top .delta-services{grid-area:6/1;width:min(100%,360px);margin-top:2px;gap:5px}
+#top .delta-services>*{min-height:38px;font-size:clamp(10px,2.95vw,12px)}}
+@media(max-width:365px){#top .delta-services{grid-template-columns:1fr 1fr}#top .delta-services button{grid-column:span 2}.delta-intro #top .hero-stick{min-height:665px}}
+#delta-help{box-sizing:border-box;width:min(460px,94vw);max-height:90svh;overscroll-behavior:contain;border:0;border-radius:24px;padding:clamp(20px,4vw,36px);color:#101827;background:white;font:16px/1.35 "Exo 2",sans-serif;margin:auto}
+#delta-help::backdrop{background:#030812c9}
+#delta-help h2{font:600 25px/1.2 "Exo 2",sans-serif;margin:0 0 8px}
+#delta-help label{display:block;margin:14px 0;font-size:14px}
+#delta-help a{color:#2958cd}
+#delta-help :is(input:not([type=checkbox]),textarea){box-sizing:border-box;display:block;width:100%;margin-top:5px;border:1px solid #ccd4e3;background:white;color:#111;border-radius:10px;font:16px/1.3 "Exo 2",sans-serif;padding:11px}
+#delta-help button{cursor:pointer;border:none;background:#295bea;color:white;border-radius:99px;padding:12px 22px}
+#delta-help .dismiss{float:right;padding:0;width:34px;height:34px;font-size:24px;color:#152135;background:#eef2fa}
+#delta-help .inquiry-note{margin:10px 0 0;font-size:14px}
+#top .hero-actions .btn-line{color:#719bff;border-color:#5687f4}
+#top .hero-actions .btn-fill{background:#5687f4;border-color:#5687f4;color:white}
+#top .hero-actions .btn:is(:hover,:focus-visible){background:white;border-color:white;color:#101827}
+@media(min-width:1101px){
+#top .hero-actions{display:grid;grid-template-columns:201fr 172fr;width:67.5%;gap:7.45%;margin-top:clamp(32px,3.33vw,64px)}
+#top .hero-actions .btn{width:100%;padding:0;min-height:clamp(40px,2.77vw,53px);font-size:clamp(14px,1.25vw,24px);letter-spacing:0}
+}
+@media(min-width:1600px) and (min-height:880px){#top .hero-copy{top:4.55svh}#top .hero-actions{margin-top:44px}}

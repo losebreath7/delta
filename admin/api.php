@@ -74,6 +74,7 @@ if(in_array($action,['session','login'],true)){
         'data'=>$auth&&is_file($db)?json_decode(file_get_contents($db),true,64,JSON_THROW_ON_ERROR):null]);
 }
 check($auth,'Сеанс истёк. Войдите заново.',401);
+if(str_starts_with($action,'promo')){require __DIR__.'/promo.php';promoAction($action,$dir);}
 if($action==='password'){
     $pwd=$_POST['new']??'';
     check(password_verify($_POST['current']??'',file_get_contents($pass)),'Текущий пароль неверный.');

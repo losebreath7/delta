@@ -10,7 +10,7 @@ if((empty($_SERVER['HTTPS'])||$_SERVER['HTTPS']==='off')&&!in_array($_SERVER['SE
 $d=published();
 $name=trim($_POST['name']??'');$phone=trim($_POST['phone']??'');$task=trim($_POST['task']??'');
 if(!$name||strlen($name)>400||strlen($task)>8000||!preg_match('/^\+?[0-9 ().–—-]{7,40}$/uD',$phone)||!preg_match('/^\d{7,15}$/D',preg_replace('/\D/','',$phone)))reject(422);
-$type='Консультация';
+$type=($_POST['support']??'')==='yes'?'Техподдержка':'Консультация';
 if(isset($_POST['cart'])){
     $type='Заказ';$cart=json_decode($_POST['cart'],true);
     if(!$cart||!is_array($cart)||count($cart)>500)reject(422);

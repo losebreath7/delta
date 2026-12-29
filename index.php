@@ -5,6 +5,9 @@ header('Cache-Control: no-cache');
 $d=published();
 $c=$d['contacts'];$t=$d['content'];$seo=$d['seo'];
 $s=file_get_contents(__DIR__.'/index.html');
+require __DIR__.'/admin/promo.php';
+$promo=promoState($dir);
+if($promo['id'])$s=strtr($s,['src="delta-promo.mp4"'=>'src="'.$promo['src'].'"','poster="delta-promo-poster.jpg"'=>'poster="'.$promo['poster'].'"']);
 function patch($pattern,$value){
     global $s;
     $s=preg_replace_callback($pattern,fn($m)=>$m[1].$value.$m[2],$s,1);
@@ -22,7 +25,7 @@ $org['address']['streetAddress']=$c['address'];$org['address']['addressLocality'
 $org['sameAs']=array_values(array_filter([$c['instagram'],$c['telegram']]));
 $schema['@graph'][1]['description']=$seo['description'];
 $schema['@graph'][]=['@type'=>'ItemList','name'=>'Оборудование DELTA','itemListElement'=>array_map(fn($p,$i)=>['@type'=>'ListItem','position'=>$i+1,'url'=>ORIGIN.productUrl($p),'name'=>$p['name']],$d['products'],array_keys($d['products']))];
-$s=strtr($s,['+7 747 317 32 54'=>h($c['phone']),'+77473173254'=>'+'.$phone,'77477279737'=>$wa,'+7 747 727 97 37'=>h($c['wa']),'info@deltacs.kz'=>h($c['email'])]);
+$s=strtr($s,['+7 747 317 32 54'=>h($c['phone']),'+77473173254'=>'+'.$phone,'+77477279737'=>'+'.$wa,'77477279737'=>$wa,'+7 747 727 97 37'=>h($c['wa']),'info@deltacs.kz'=>h($c['email'])]);
 patch('~(<script type="application/ld\+json">).*?(</script>)~',js($schema));
 patch('~(<h3>)Алматы(</h3>)~',h($c['city']));
 patch('~(<address>).*?(</address>)~',h($c['address']));

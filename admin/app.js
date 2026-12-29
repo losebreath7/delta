@@ -45,8 +45,8 @@ const sections={
 };
 let session={},leads=[];
 const demo=document.body.hasAttribute('data-demo');
-const actions={leads:'Заявки и заказы',contacts:'Контакты',content:'Тексты',seo:'SEO',settings:'Настройки'};
-const groups=[['Каталог',['products','categories']],['Сайт',['content','suppliers','certificates','contacts','seo']],['Управление',['leads','settings']]];
+const actions={promo:'Видео',leads:'Заявки и заказы',contacts:'Контакты',content:'Тексты',seo:'SEO',settings:'Настройки'};
+const groups=[['Каталог',['products','categories']],['Сайт',['content','promo','suppliers','certificates','contacts','seo']],['Управление',['leads','settings']]];
 const listBox=$('#list');
 async function commit(next){
   const body=new FormData();
@@ -59,6 +59,11 @@ function render(){
   $('#panel h1').textContent=actions[tab]||tabs[tab][0]+' · '+data[tab].length;
   $('#add').hidden=$('.tools').hidden=simple;
   listBox.onclick=null;
+  if(tab==='promo'){
+    const root=document.createElement('div');root.className='sheet';listBox.replaceChildren(root);
+    import('./video.js?v=1').then(m=>m.show(root,request)).catch(()=>root.textContent='Не удалось открыть раздел. Обновите страницу.');
+    return;
+  }
   if(sections[tab])return page();
   if(tab==='settings')return settings();
   if(tab==='leads')return inbox();
