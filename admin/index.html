@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>DELTA • Управление сайтом</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="bar"><strong><svg width="32" height="26" viewBox="0 0 32 26" fill="currentColor"><path d="M0 26 10 0h6L6 26zm32 0L22 0h-6l10 26zM7 26l9-10 9 10z"/></svg> DELTA</strong><a href="/" target="_blank" rel="noopener">На сайт ↗</a><button id="exit" hidden>Выйти</button></div></header>
+<main>
+<form id="login" hidden><h1>Вход в панель</h1><label id="setup" hidden>Код из файла .delta-cms/setup в папке над корнем сайта<input name="key" autocomplete="off"></label>
+<label><span id="pwd">Пароль</span><input type="password" name="password" required autocomplete="current-password"></label><button class="primary">Войти</button></form>
+<section id="panel" hidden><nav></nav>
+<div class="bar title"><h1></h1><button class="primary" id="add"></button></div>
+<div class="bar tools"><input type="search" placeholder="Поиск по названию" aria-label="Поиск по названию"><select aria-label="Фильтр по категории"></select></div>
+<div id="list"></div></section>
+</main>
+<dialog><form id="edit"><div class="bar"><h2></h2><button type="button" id="close" aria-label="Закрыть">✕</button></div><div id="fields"></div><footer><button id="remove" type="button">Удалить</button><button class="primary" id="save">Сохранить на сайте</button></footer><small role="alert"></small></form></dialog>
+<output role="status">Загрузка…</output>
+<script type="module" src="app.js"></script></html>
