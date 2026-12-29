@@ -1,27 +1,46 @@
 import initial from './initial.js';
 const $=s=>document.querySelector(s), panel=$('#panel'), login=$('#login'), dialog=$('dialog'), fields=$('#fields'), search=$('[type=search]'), filter=$('.tools select');
 const tabs={suppliers:['Поставщики','поставщика'],products:['Товары','товар'],categories:['Категории','категорию'],certificates:['Сертификаты','сертификат']};
-let data, version, csrf, tab='products', timer;
+let data, version, csrf, tab='promo', timer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notice(text){
   clearTimeout(timer);
   $('output').textContent=text;
   if(text) timer=setTimeout(()=>notice(''),4500);
 }
-async function request(action,body){
-  const res=await fetch('api.php?action='+action,body?{method:'POST',headers:{'X-CSRF':csrf},body}:{cache:'no-store'});
-  if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Для работы панели включите PHP 8.1+ на хостинге.');
-  const result=await res.json();
-  if(!res.ok) throw Error(result.error);
-  return result;
+let memory=structuredClone(initial),previous, examples=[{id:'one',name:'Пример заказа',phone:'+7 (000) 000-00-00',status:'Новая',type:'Заказ',date:new Date().toISOString(),task:'FMB920 × 2'},{id:'two',name:'Пример консультации',phone:'+7 (000) 000-00-00',status:'В работе',type:'Консультация',date:new Date(Date.now()-86400000).toISOString(),task:'Подберите датчик для грузовика.'}];
+const original={src:'/delta-promo.mp4',poster:'/delta-promo-poster.jpg',id:''};
+let promo=original,parts=[];
+function clearPromo(){
+ if(promo.id){URL.revokeObjectURL(promo.src);URL.revokeObjectURL(promo.poster)}
+ promo=original;parts=[];
 }
+async function request(action,body){
+ if(action==='promo')return promo;
+ if(action==='promo-start'){parts=[];return 'demo'}
+ if(action==='promo-chunk'){parts.push(body.get('file'));return true}
+ if(action==='promo-finish'){
+  const clip=new Blob(parts,{type:'video/mp4'});
+  clearPromo();
+  promo={id:'demo',src:URL.createObjectURL(clip),poster:URL.createObjectURL(body.get('file'))};
+  return promo;
+ }
+ if(action==='promo-reset'){clearPromo();return promo}
+
+ if(action==='upload')return URL.createObjectURL(body.get('image'));
+ if(action==='save'){previous=memory;memory=JSON.parse(body.get('data'));return 'demo'}
+ if(action==='restore'){[memory,previous]=[previous,memory];return true}
+ if(action==='status'){let l=examples.find(l=>l.id===body.get('id'));l.status=body.get('status');if(l.status==='Завершена')delete l.name;return l}
+ return {auth:true,data:structuredClone(memory),leads:examples,restore:!!previous,inbox:true}
+}
+$('#reset').onclick=()=>location.reload();
 async function start(body){
   try{
     const r=await request(body?'login':'session',body);
     csrf=r.csrf;
     version=r.version;
     login.hidden=r.auth;
-    $('#exit').hidden=panel.hidden=!r.auth;
+    $('#exit').hidden=true;panel.hidden=false;
     $('#setup').hidden=!r.setup;
     if(r.setup){
       $('#login h1').textContent='Первый вход';
@@ -81,7 +100,7 @@ function page(){
     const type=k==='email'?'email':['map','telegram','instagram'].includes(k)?'url':'text';
     return '<label>'+label+(!initial[target][k]?' · необязательно':'')+(['about','description','intro','heading','caption'].includes(k)?
       `<textarea ${attrs}>${esc(info[k])}</textarea>`:`<input type="${type}" ${attrs} value="${esc(info[k])}">`)+'</label>';
-  }).join('')+(preview?`<label>Обложка для соцсетей<img class="poster" src="/${esc(info.image)}" alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></label>`:'')+'<button class="primary">Сохранить</button></form>';
+  }).join('')+(preview?`<label>Обложка для соцсетей<img class="poster" src="${esc(info.image)}" alt=""><input type="file" accept="image/jpeg,image/png,image/webp"></label>`:'')+'<button class="primary">Сохранить</button></form>';
   const form=$('.sheet');
   if(preview){
     form.oninput=()=>{
@@ -140,7 +159,7 @@ function list(){
     const name=item.name??item;
     if(!name.toLowerCase().includes(search.value.trim().toLowerCase())||(!filter.hidden&&filter.value&&item.category!==filter.value)) return '';
     const subtitle=item.category??(tab==='categories'?'Товаров в категории — '+data.products.filter(p=>p.category===name).length:'');
-    return `<button class="row" data-index="${i}">${item.image?'<img loading="lazy" src="/'+esc(item.image)+'" alt="">':''}<span>${esc(name)}<small>${esc(subtitle)+(item.hidden?" · Скрыт":"")}</small></span></button>`;
+    return `<button class="row" data-index="${i}">${item.image?'<img loading="lazy" src="'+esc(item.image)+'" alt="">':''}<span>${esc(name)}<small>${esc(subtitle)+(item.hidden?" · Скрыт":"")}</small></span></button>`;
   }).join('')||'<p>Нет записей</p>';
 }
 $('nav').onclick=e=>{if(e.target.dataset.tab){tab=e.target.dataset.tab;search.value=filter.value='';render()}};
@@ -179,7 +198,7 @@ function edit(index,copy){
     const box=$(gallery?'#gallery':'#cover');
     const files=gallery?item.gallery||[]:item.image?[item.image]:[];
     box.innerHTML=`<label>${gallery?'Галерея товара':product?'Обложка товара':tab==='suppliers'?'Логотип':'Скан сертификата'} · JPG, PNG, WebP<input type="file" accept="image/jpeg,image/png,image/webp" ${gallery?'multiple':''}></label>
-    <div class="photos">${files.map((src,i)=>`<div><a href="/${esc(src)}" target="_blank" rel="noopener"><img src="/${esc(src)}" alt="Фото ${i+1}"></a>${gallery?`<button type="button" data-left="${i}" aria-label="Переместить влево" ${i?'':'disabled'}>←</button><button type="button" data-del="${i}" aria-label="Убрать фото">×</button>`:''}</div>`).join('')}</div>`;
+    <div class="photos">${files.map((src,i)=>`<div><a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="Фото ${i+1}"></a>${gallery?`<button type="button" data-left="${i}" aria-label="Переместить влево" ${i?'':'disabled'}>←</button><button type="button" data-del="${i}" aria-label="Убрать фото">×</button>`:''}</div>`).join('')}</div>`;
     box.onclick=e=>{
       const {del,left}=e.target.dataset;
       if(del!=null) files.splice(+del,1);
@@ -234,7 +253,7 @@ function edit(index,copy){
     busy(true);
     try{
       await commit(next);
-      dialog.close();search.value=filter.value='';render();notice(remove?'Удалено с сайта':'Сохранено на сайте');
+      dialog.close();search.value=filter.value='';render();notice(remove?'Удалено в демо':'Сохранено в демо');
     }catch(e){error(e.message)}finally{busy(false)}
   }
   $('#remove').onclick=()=>save(true);

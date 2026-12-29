@@ -43,10 +43,10 @@ export async function show(root,request){
  let state=await request('promo',new FormData()),url,video,jpg;
  root.innerHTML=`<h3>Видео о DELTA</h3>
  <video style="display:block;width:100%;max-height:42vh;border-radius:14px;background:#070a10" controls muted playsinline preload="none"></video>
- <label>Заменить ролик<input type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
+ <p>Деморежим. Видео обрабатывается на вашем устройстве и не отправляется на сайт клиента.</p><label>Заменить ролик<input type="file" accept="video/mp4,video/webm,video/quicktime,.mov"></label>
  <p>До 5 минут. Лучше всего подходит горизонтальное видео 16∶9. Браузер подготовит MP4 до 1080p без звука и обложку. Оригинал останется на компьютере.</p>
  <progress hidden max="1" style="width:100%;accent-color:#285bea"></progress>
- <p role="status"></p><div class="bar wrap"><button class="primary" disabled>Опубликовать видео</button><button class="reset">Вернуть исходный ролик</button></div>`;
+ <p role="status"></p><div class="bar wrap"><button class="primary" disabled>Применить в демо</button><button class="reset">Вернуть исходный ролик</button></div><p style="margin-top:24px">Первый экран с кнопками</p><div style="display:flex;flex-wrap:wrap;gap:20px"><a href="/" target="_blank" rel="noopener">Открыть сайт</a></div>`;
  const q=x=>root.querySelector(x),player=q('video'),file=q('input'),status=q('[role=status]'),bar=q('progress'),save=q('.primary'),reset=q('.reset');
  function release(){if(url)URL.revokeObjectURL(url);url=video=jpg=null}
  function current(){release();player.src=state.src;player.poster=state.poster;reset.hidden=!state.id;save.disabled=true;file.value=''}
@@ -82,7 +82,7 @@ export async function show(root,request){
     progress('Загрузка',Math.min(1,(offset+step)/size));
    }
    if(!root.isConnected)return;
-   state=await post('finish',{id,file:jpg});current();status.textContent='Видео опубликовано.';
+   state=await post('finish',{id,file:jpg});current();status.textContent='Ролик заменён только в демо до обновления страницы.';
   }catch(e){status.textContent='Проверьте загрузку. '+e.message}
   finally{busy(false)}
  };
