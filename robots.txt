@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://deltacs.kz/sitemap.xml
+Sitemap: https://deltacs.kz/sitemap.php

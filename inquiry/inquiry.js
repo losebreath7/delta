@@ -1,3 +1,4 @@
+const recipient=window.deltaPublic?.contacts.email||'info@deltacs.kz';
 for(const form of document.querySelectorAll('[data-inquiry-form]')){
  const fullName=form.elements.namedItem('name');
  const phone=form.elements.namedItem('phone');
@@ -28,14 +29,24 @@ for(const form of document.querySelectorAll('[data-inquiry-form]')){
  task.addEventListener('input',syncScroll);
  new ResizeObserver(syncScroll).observe(task);
  window.addEventListener('pageshow',syncScroll);
- form.addEventListener('submit',event=>{
+ form.addEventListener('submit',async event=>{
   checkName();checkPhone();
   if(!form.reportValidity()){event.preventDefault();return;}
   event.preventDefault();
   const data=new FormData(form);
-  const body=['Здравствуйте! Хочу получить консультацию.\r\n','ФИО: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim(),'\r\nДаю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 24.12.2026 https://deltacs.kz/privacy.html#consent'].filter(Boolean).join('\r\n');
-  form.querySelector('.inquiry-note').textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на info@deltacs.kz.';
-  window.location.href='mailto:info@deltacs.kz?subject='+encodeURIComponent('DELTA — Запрос на консультацию')+'&body='+encodeURIComponent(body);
+  if(window.deltaInbox){
+    const button=form.querySelector('button'),note=form.querySelector('.inquiry-note');
+    button.disabled=true;note.textContent='Отправляем…';data.set('consent','yes');
+    try{
+      const res=await fetch('/request.php',{method:'POST',headers:{'X-Delta':'1'},body:data});
+      if(!res.ok||await res.json()!==true)throw Error(res.status);
+      form.reset();note.textContent='Заявка принята. Мы свяжемся с вами.';
+    }catch(e){note.textContent=e.message==='429'?'Подождите минуту и попробуйте снова.':'Проверьте поля или напишите на '+recipient}finally{button.disabled=false}
+    return;
+  }
+  const body=['Здравствуйте! Хочу получить консультацию.\r\n','ФИО: '+data.get('name').trim(),'Телефон: '+data.get('phone').trim(),data.get('task').trim(),'\r\nДаю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 29.12.2026 https://deltacs.kz/privacy.html#consent'].filter(Boolean).join('\r\n');
+  form.querySelector('.inquiry-note').textContent='Подтвердите отправку в почтовом приложении. Если оно не открылось, напишите на '+recipient+'.';
+  window.location.href='mailto:'+recipient+'?subject='+encodeURIComponent('DELTA — Запрос на консультацию')+'&body='+encodeURIComponent(body);
  });
 }
 const target=document.getElementById(location.hash.slice(1));

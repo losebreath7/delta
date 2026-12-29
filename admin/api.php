@@ -19,7 +19,7 @@ function writeFileSafe($file,$bytes){
 }
 set_exception_handler(function($e){error_log('Delta CMS: '.$e->getMessage());reply(['error'=>'Ошибка сервера. Проверьте права на папку данных.'],500);});
 umask(0077);
-$dir=dirname(__DIR__,2).'/.delta-cms';
+require __DIR__.'/model.php';
 $db="$dir/catalog.json";
 $pass="$dir/password";
 $key="$dir/setup";
@@ -32,12 +32,7 @@ if($action==='media'){
     header('Cache-Control: public, max-age=31536000, immutable');
     readfile("$dir/$name"); exit;
 }
-if($action==='public'){
-    if(!is_file($db)) reply(null);
-    $content=file_get_contents($db);
-    check($content!==false,'Ошибка чтения',500);
-    echo $content; exit;
-}
+if($action==='public')reply(published());
 check(!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off' || in_array($_SERVER['SERVER_NAME'],['localhost','127.0.0.1'],true),'Откройте панель по HTTPS.',403);
 if(!is_dir($dir)&&!mkdir($dir,0700)&&!is_dir($dir)) throw new RuntimeException('storage');
 if(!is_dir("$dir/sessions")&&!mkdir("$dir/sessions",0700)&&!is_dir("$dir/sessions")) throw new RuntimeException('sessions');
@@ -74,9 +69,43 @@ if($auth) $_SESSION['until']=time()+1800;
 $version=is_file($db)?hash_file('sha256',$db):'initial';
 if(in_array($action,['session','login'],true)){
     reply(['csrf'=>$_SESSION['csrf'],'setup'=>!is_file($pass),'auth'=>$auth,'version'=>$version,
+        'inbox'=>is_file("$dir/enable-inbox"),'restore'=>$auth&&is_file("$dir/previous.json"),
+        'leads'=>$auth?array_map(fn($f)=>json_decode(file_get_contents($f),true),glob("$dir/leads/*.json")?:[]):[],
         'data'=>$auth&&is_file($db)?json_decode(file_get_contents($db),true,64,JSON_THROW_ON_ERROR):null]);
 }
 check($auth,'Сеанс истёк. Войдите заново.',401);
+if($action==='password'){
+    $pwd=$_POST['new']??'';
+    check(password_verify($_POST['current']??'',file_get_contents($pass)),'Текущий пароль неверный.');
+    check(strlen($pwd)>=12&&strlen($pwd)<=72,'Новый пароль должен занимать от 12 до 72 байт.');
+    writeFileSafe($pass,password_hash($pwd,PASSWORD_DEFAULT));
+    $_SESSION['auth']=hash_file('sha256',$pass);
+    session_regenerate_id(true);
+    reply(true);
+}
+if($action==='restore'){
+    check(($_POST['version']??'')===$version,'Обновите страницу.',409);
+    check(is_file("$dir/previous.json"),'Пока нет сохранённых копий.');
+    $old=file_get_contents("$dir/previous.json");
+    $record=json_decode($old,true,64,JSON_THROW_ON_ERROR);
+    check(isset($record['products'],$record['categories'],$record['certificates']));
+    $current=file_get_contents($db);
+    writeFileSafe($db,$old);
+    writeFileSafe("$dir/previous.json",$current);
+    reply(true);
+}
+if($action==='status'){
+    $id=$_POST['id']??'';
+    check(preg_match('/^[a-f0-9]{32}$/D',$id)&&is_file("$dir/leads/$id.json"),'Заявка не найдена.');
+    $file="$dir/leads/$id.json";
+    $lead=json_decode(file_get_contents($file),true);
+    $status=$_POST['status']??'';
+    check(in_array($status,['Новая','В работе','Завершена'],true));
+    $lead['status']=$status;
+    if($status==='Завершена') $lead=array_intersect_key($lead,array_flip(['id','type','status','date']));
+    writeFileSafe($file,js($lead));
+    reply($lead);
+}
 if($action==='upload'){
     $f=$_FILES['image']??[];
     check(($f['error']??1)===0&&$f['size']<=8388608,'Загрузите изображение до 8 МБ в пределах лимита хостинга.');
@@ -115,6 +144,25 @@ foreach($data['products'] as $p){
     foreach(array_merge([$p['image']??null],$p['gallery']??[]) as $i) check(imageOk($i,'products'),'Проверьте фотографии товара.');
 }
 foreach($data['certificates'] as $c) check(labelOk($c['name']??null)&&imageOk($c['image']??null,'certificates'),'Укажите название и изображение сертификата.');
-if(is_file($db)) writeFileSafe("$dir/previous.json",file_get_contents($db));
+$data+=$defaults;
+foreach(['contacts','seo','content'] as $group){
+    foreach($defaults[$group] as $k=>$def){
+        $value=$data[$group][$k]??null;
+        check(is_string($value)&&strlen($value)<6000&&($def===''||trim($value)!==''),'Заполните обязательные поля.');
+    }
+}
+$c=$data['contacts'];
+check(filter_var($c['email'],FILTER_VALIDATE_EMAIL)&&preg_match('/^[a-zA-Z0-9._+-]+@[a-zA-Z0-9.-]+$/D',$c['email']),'Проверьте почту.');
+foreach(['phone','wa'] as $k) check(preg_match('/^\+?[0-9 ()-]{7,30}$/D',$c[$k])&&preg_match('/^\d{7,15}$/D',preg_replace('/\D/','',$c[$k])),'Проверьте номер телефона.');
+foreach(['map','telegram','instagram'] as $k)check(!$c[$k]||(str_starts_with($c[$k],'https://')&&filter_var($c[$k],FILTER_VALIDATE_URL)),'Для ссылки нужен полный адрес https://');
+check($data['seo']['image']==='assets/freight.webp'||imageOk($data['seo']['image'],'assets'),'Проверьте обложку.');
+check(items($data['suppliers']));
+foreach($data['suppliers'] as $a)check(labelOk($a['name'])&&(in_array($a['image'],array_column($defaults['suppliers'],'image'),true)||imageOk($a['image'],'partners')),'Добавьте логотип.');
+foreach($data['products'] as $p){
+    check(is_bool($p['hidden']??false)&&is_string($p['seoTitle']??'')&&is_string($p['seoDescription']??''));
+    check(is_string($p['description'])&&is_string($p['details']));
+}
+$raw=js(array_intersect_key($data,$defaults));
+writeFileSafe("$dir/previous.json",is_file($db)?file_get_contents($db):js($defaults));
 writeFileSafe($db,$raw);
 reply(hash('sha256',$raw));

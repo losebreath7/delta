@@ -1,8 +1,10 @@
+const recipient=window.deltaPublic?.contacts.email||'info@deltacs.kz';
 import {categories as initialCategories,products as initialProducts} from './products.js?v=catalog38';
 let categories=initialCategories, products=initialProducts;
+if(window.deltaPublic){categories=["Всё",...window.deltaPublic.categories];products=window.deltaPublic.products;}
 try {
-  const response=await fetch('/admin/api.php?action=public',{cache:'no-store',signal:AbortSignal.timeout(6000)});
-  const data=response.ok && response.headers.get('content-type')?.includes('application/json') ? await response.json() : null;
+  const response=window.deltaPublic?null:await fetch('/admin/api.php?action=public',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+  const data=window.deltaPublic||(response.ok && response.headers.get('content-type')?.includes('application/json') ? await response.json() : null);
   if(data){
     const grid=document.querySelector('#certificates .cert-grid');
     const template=grid.querySelector('a');
@@ -39,7 +41,7 @@ function updateCart(){try{if(rememberCart&&cart.size)localStorage.setItem(STORAG
 function toast(text){const el=section.querySelector('.catalog-toast');el.textContent=text;el.classList.add('is-visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('is-visible'),2200);}
 function add(id,qty){cart.set(id,clampQty((cart.get(id)||0)+qty));updateCart();toast(`${known.get(id).name} — добавлено в корзину`);}
 function render(){const list=products.filter(p=>(category==='Всё'||p.category===category)&&(`${p.name} ${p.category} ${p.description}`).toLocaleLowerCase('ru').includes(query));
- grid.innerHTML=list.map(p=>`<article class="catalog-card" data-product="${escape(p.id)}" aria-label="${escape(p.name)}"><div class="catalog-card-image"><img src="${escape(p.image)}" alt="${escape(p.name)}" loading="lazy" decoding="async" width="260" height="180"></div><h3>${escape(p.name)}</h3><p class="catalog-card-description">${escape(p.description)}</p><div class="catalog-card-controls"><button type="button" class="catalog-round" data-info aria-label="Характеристики ${escape(p.name)}">i</button>${qtyMarkup(amounts.get(p.id))}<button type="button" class="catalog-round" data-add aria-label="Добавить ${escape(p.name)} в корзину">${bag}</button></div></article>`).join('');
+ grid.innerHTML=list.map(p=>`<article class="catalog-card" data-product="${escape(p.id)}" aria-label="${escape(p.name)}"><div class="catalog-card-image"><img src="${escape(p.image)}" alt="${escape(p.name)}" loading="lazy" decoding="async" width="260" height="180"></div><h3>${window.deltaPublic?'<a href="/product.php?id='+encodeURIComponent(p.id)+'">'+escape(p.name)+'</a>':escape(p.name)}</h3><p class="catalog-card-description">${escape(p.description)}</p><div class="catalog-card-controls"><button type="button" class="catalog-round" data-info aria-label="Характеристики ${escape(p.name)}">i</button>${qtyMarkup(amounts.get(p.id))}<button type="button" class="catalog-round" data-add aria-label="Добавить ${escape(p.name)} в корзину">${bag}</button></div></article>`).join('');
  empty.hidden=list.length>0;result.textContent=`Найдено товаров: ${list.length}`;
  requestAnimationFrame(()=>{window.dispatchEvent(new Event('delta:catalog-layout'));});
 }
@@ -98,11 +100,24 @@ const orderNote=cartDialog.querySelector('.catalog-order-note');
 const copyOrder=orderNote.querySelector('[data-copy-order]');
 const orderText=orderNote.querySelector('textarea');
 function orderBody(){
- return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.','','ФИО: ','','Даю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 24.12.2026 https://deltacs.kz/privacy.html#consent'].join('\r\n');
+ return ['Здравствуйте! Хочу купить оборудование:', '', ...Array.from(cart,([id,q])=>known.get(id).name+' — '+q+' шт.'),'','Всего: '+countCart()+' шт.','','ФИО: ','','Даю согласие ИП Габдулину Т. Р. на сбор и обработку моих персональных данных по условиям от 29.12.2026 https://deltacs.kz/privacy.html#consent'].join('\r\n');
 }
-checkout.addEventListener('click',()=>{
+const buyer=document.querySelector('#buyer'), statusNote=document.querySelector('#order-status');
+checkout.addEventListener('click',async()=>{
  if(!cart.size||!permission.reportValidity())return;
- const link='mailto:info@deltacs.kz?subject='+encodeURIComponent('DELTA — Покупка оборудования')+'&body='+encodeURIComponent(orderBody());
+ if(window.deltaInbox){
+   const [name,phone]=buyer.querySelectorAll('input');
+   if(!name.reportValidity()||!phone.reportValidity())return;
+   checkout.disabled=true;statusNote.textContent='Отправляем…';
+   try{
+     const res=await fetch('/request.php',{method:'POST',headers:{'X-Delta':'1'},body:new URLSearchParams({name:name.value,phone:phone.value,consent:'yes',cart:JSON.stringify(Object.fromEntries(cart))})});
+     if(!res.ok||await res.json()!==true)throw Error(res.status);
+     cart.clear();updateCart();renderCart();name.value=phone.value='';permission.checked=false;
+     statusNote.textContent='Заказ принят. Мы свяжемся с вами.';
+   }catch(e){statusNote.textContent=e.message==='429'?'Подождите минуту и попробуйте снова.':'Проверьте имя и телефон или напишите на '+recipient;checkout.disabled=false}
+   return;
+ }
+ const link='mailto:'+recipient+'?subject='+encodeURIComponent('DELTA — Покупка оборудования')+'&body='+encodeURIComponent(orderBody());
  orderNote.hidden=false;
  orderNote.querySelector('a').href=link;
  orderNote.scrollIntoView({block:'nearest'});
@@ -114,6 +129,8 @@ copyOrder.addEventListener('click',async()=>{
  catch{orderText.value=body;orderText.hidden=false;orderText.focus();orderText.select();}
 });
 function renderCart(){
+ buyer.hidden=!window.deltaInbox||!cart.size;
+ if(cart.size)statusNote.textContent='';
  checkout.disabled=!cart.size;
  permission.closest('label').hidden=!cart.size;
  if(!cart.size)permission.checked=false;
@@ -164,3 +181,6 @@ render();updateCart();section.dataset.catalogReady='true';
 let fluidLoaded=false;
 const fluidObserver=new IntersectionObserver(entries=>{if(!entries.some(e=>e.isIntersecting)||fluidLoaded)return;fluidLoaded=true;fluidObserver.disconnect();import('./liquid-ether.js').then(({mountLiquidEther})=>{const container=section.querySelector('.liquid-ether');mountLiquidEther(container,{colors:['#5687f4','#0e2a57','#5687f4'],mouseForce:18,cursorSize:160,persistence:0.48,autoDemo:true,autoSpeed:0.5,autoIntensity:4.2,intensity:1.55,viscosity:0.22,resolution:0.55,clickBurst:true,bounceEdges:true,intro:true,lightMode:false});if(['webgl2-unavailable','float-unavailable'].includes(container.dataset.liquidState))import('./liquid-fallback.js').then(({mountFallback})=>mountFallback(container));}).catch(error=>{section.dataset.liquidError=error.message;console.error('Liquid Ether:',error);fluidLoaded=false;});},{root:innerWidth<=767?document.querySelector('.body-inner'):null,rootMargin:'300px 0px'});
 fluidObserver.observe(section);
+
+const deepId=new URLSearchParams(location.search).get('item');
+if(known.has(deepId))openProduct(deepId);
